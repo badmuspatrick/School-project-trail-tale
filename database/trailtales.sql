@@ -1,0 +1,73 @@
+-- TrailTales database setup
+-- Run this script as a MariaDB user with permission to create databases.
+
+CREATE DATABASE IF NOT EXISTS trailtales
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE trailtales;
+
+DROP VIEW IF EXISTS user_authorities;
+DROP TABLE IF EXISTS user_roles;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS roles;
+DROP TABLE IF EXISTS user_groups;
+
+CREATE TABLE user_groups
+(
+    group_id SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name     VARCHAR(20) NOT NULL,
+    PRIMARY KEY (group_id),
+    UNIQUE KEY uq_user_groups_name (name)
+) ENGINE = InnoDB;
+
+CREATE TABLE roles
+(
+    role_id SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name    VARCHAR(45) NOT NULL,
+    PRIMARY KEY (role_id),
+    UNIQUE KEY uq_roles_name (name)
+) ENGINE = InnoDB;
+
+CREATE TABLE users
+(
+    user_id  BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL,
+    password VARCHAR(500) NOT NULL,
+    enabled  BOOLEAN NOT NULL DEFAULT TRUE,
+    group_id SMALLINT UNSIGNED NOT NULL,
+    PRIMARY KEY (user_id),
+    UNIQUE KEY uq_users_username (username),
+    CONSTRAINT fk_users_group
+        FOREIGN KEY (group_id) REFERENCES user_groups (group_id)
+) ENGINE = InnoDB;
+
+CREATE TABLE user_roles
+(
+    user_id BIGINT UNSIGNED NOT NULL,
+    role_id SMALLINT UNSIGNED NOT NULL,
+    PRIMARY KEY (user_id, role_id),
+    CONSTRAINT fk_user_roles_user
+        FOREIGN KEY (user_id) REFERENCES users (user_id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_user_roles_role
+        FOREIGN KEY (role_id) REFERENCES roles (role_id)
+        ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+INSERT INTO user_groups (name)
+VALUES ('ADULT'),
+       ('CHILD');
+
+INSERT INTO roles (name)
+VALUES ('USER'),
+       ('ADMIN'),
+       ('SUPERUSER');
+
+CREATE SQL SECURITY INVOKER VIEW user_authorities AS
+SELECT u.username AS username,
+       CONCAT('ROLE_', r.name) AS authority
+FROM users u
+         INNER JOIN user_roles ur ON u.user_id = ur.user_id
+         INNER JOIN roles r ON ur.role_id = r.role_id
+WHERE u.enabled = TRUE;
