@@ -54,6 +54,12 @@ CREATE TABLE user_roles
         FOREIGN KEY (role_id) REFERENCES roles (role_id)
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
+CREATE TABLE IF NOT EXISTS trails (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    description TEXT NOT NULL,
+    location VARCHAR(255) NOT NULL
+);
 
 INSERT INTO user_groups (name)
 VALUES ('ADULT'),
@@ -63,6 +69,12 @@ INSERT INTO roles (name)
 VALUES ('USER'),
        ('ADMIN'),
        ('SUPERUSER');
+INSERT INTO trails (name, description, location)
+VALUES (
+        'Green Trail',
+        'A circular walk through a garden and open meadows',
+        'Bute Park'
+       );
 
 CREATE SQL SECURITY INVOKER VIEW user_authorities AS
 SELECT u.username AS username,
