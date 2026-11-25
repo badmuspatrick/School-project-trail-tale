@@ -4,12 +4,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -22,7 +18,8 @@ public class SecurityConfig {
             "/index",
             "/",
             "/discover",
-            "/leaderboard"
+            "/leaderboard",
+            "/styles/**"
     };
 
     private static final String[] ENDPOINTS_MEMBER = {
@@ -48,7 +45,8 @@ public class SecurityConfig {
                 .requestMatchers(ENDPOINTS_ADMIN).hasRole("ADMIN")
                 .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login")
-                        .defaultSuccessUrl("/index", true))
+                .defaultSuccessUrl("/index", true)
+                .failureUrl("/login?error"))
                 .httpBasic(basic -> basic.disable()).build();
     }
 
