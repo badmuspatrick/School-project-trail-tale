@@ -7,6 +7,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -37,8 +39,10 @@ public class SecurityConfig {
     // Disables the default Spring Security form and enforces the ENDPOINTS_WHITELIST
     // Taken and modified from 7 Security-1 Tutorial.
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http.authorizeHttpRequests(request -> request
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, DatabaseUserDetailsService userDetailsService) throws Exception {
+        return http
+                .userDetailsService(userDetailsService)
+                .authorizeHttpRequests(request -> request
                 .requestMatchers(ENDPOINTS_WHITELIST).permitAll()
                 .requestMatchers(ENDPOINTS_MEMBER).hasRole("USER")
                 .requestMatchers(ENDPOINTS_ADMIN).hasRole("ADMIN")
@@ -48,24 +52,9 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable()).build();
     }
 
-    // Create dummy profiles for now.
-    // Taken from 7 Security-1 Tutorial.
     @Bean
-    public UserDetailsService userDetailsService() {
-        UserDetails user =
-                User.withDefaultPasswordEncoder()
-                        .username("user")
-                        .password("password")
-                        .roles("USER")
-                        .accountLocked(false)
-                        .build();
-        UserDetails admin =
-                User.withDefaultPasswordEncoder()
-                        .username("admin")
-                        .password("password")
-                        .roles("ADMIN")
-                        .build();
-        return new InMemoryUserDetailsManager(user, admin);
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }
 
