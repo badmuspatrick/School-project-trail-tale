@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --color-background: #ffffff;
+    --color-surface: #ffffff;
+    --color-text: #000000;
+    --color-primary: #000000;
+    --color-border: #000000;
+    --color-text-inverted: #ffffff;
+    --color-error-border: #8c0e0e;
+
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+
+    --font-family: 'DM Sans', sans-serif;
+    --font-size-p: 12px;
+    --font-size-h1: 32px;
+    --font-size-h2: 20px;
+    --font-size-h3: 16px;
+    --font-size-h4: 14px;
+}

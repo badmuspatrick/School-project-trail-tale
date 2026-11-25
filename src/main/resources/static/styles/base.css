@@ -1,0 +1,25 @@
+body {
+    font-family: var(--font-family);
+    font-size: var(--font-size-p);
+    margin: 0;
+}
+
+input, button, select, textarea {
+    font: inherit;
+}
+
+h1 {
+    font-size: var(--font-size-h1);
+}
+
+h2 {
+    font-size: var(--font-size-h2);
+}
+
+h3 {
+    font-size: var(--font-size-h3);
+}
+
+h4 {
+    font-size: var(--font-size-h4);
+}
