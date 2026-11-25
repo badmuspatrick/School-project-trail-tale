@@ -7,7 +7,7 @@
     background: var(--color-background);
 }
 
-.navigation-bar p {
+.navigation-bar > p {
     margin: 0;
     font-size: var(--font-size-h1);
 }

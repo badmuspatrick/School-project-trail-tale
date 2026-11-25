@@ -22,12 +22,27 @@
                     <div class="account-dropdown-menu">
                         <a th:href="@{/account}">My Account</a>
 
-                        <form th:action="@{/logout}" method="post"
-                        onsubmit="return confirm('Are you sure you want to log out?');">
+                        <button type="button" onclick="document.getElementById('logout-dialog').showModal()">
+                            Log out
+                        </button>
+                    </div>
+                </details>
+                <!-- Dialog box opens to confirm that the user wants to log out -->
+                <!-- Might want to make this a reusable fragment later -->
+                <dialog id="logout-dialog" class="confirm-dialog">
+
+                    <h1>Log out?</h1>
+                    <p>Are you sure you want to log out of your account?</p>
+
+                    <div class="dialog-actions">
+                        <button type="button" onclick="document.getElementById('logout-dialog').close()">
+                            Cancel
+                        </button>
+                        <form th:action="@{/logout}" method="post">
                             <button type="submit">Log out</button>
                         </form>
                     </div>
-                </details>
+                </dialog>
             </li>
         </ul>
     </nav>
