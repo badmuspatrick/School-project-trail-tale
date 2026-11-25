@@ -23,3 +23,15 @@ h3 {
 h4 {
     font-size: var(--font-size-h4);
 }
+
+.status-message {
+    background: var(--color-primary);
+    color: var(--color-text-inverted);
+    padding: var(--spacing-md);
+    position: fixed;
+    bottom: var(--spacing-lg);
+    right: var(--spacing-lg);
+    z-index: 1000;
+    font-size: var(--font-size-h2);
+
+}

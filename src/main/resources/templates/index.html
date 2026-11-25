@@ -2,9 +2,23 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
     <title>Test</title>
 </head>
 <body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+
+<!-- Logout message if /index?logout -->
+<div th:if="${param.logout != null}"
+     class="status-message" role="status">
+    You have been successfully logged out.
+</div>
+
 <h1>This is the main page</h1>
 </body>
+<script th:src="@{/scripts/status-message.js}" defer></script>
 </html>
