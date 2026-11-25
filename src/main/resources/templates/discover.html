@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <titl>Discover Trails</titl>
 </head>
 <body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 <h1>
     This will let you search for different trails, in different areas.
 </h1>

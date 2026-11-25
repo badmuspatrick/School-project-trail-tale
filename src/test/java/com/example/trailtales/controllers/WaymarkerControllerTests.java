@@ -1,0 +1,45 @@
+package com.example.trailtales.controllers;
+
+import com.example.trailtales.models.Waymarker;
+import com.example.trailtales.repositories.WaymarkerRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.ui.ConcurrentModel;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+public class WaymarkerControllerTests {
+
+    private final WaymarkerRepository waymarkerRepository = mock(WaymarkerRepository.class);
+    private final WaymarkerController waymarkerController;
+
+    public WaymarkerControllerTests() {
+        waymarkerController = new WaymarkerController(waymarkerRepository);
+    }
+
+    @Test
+    void correctCodeFindsWaymarker() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setAccessCode("ABC123");
+        oakTree.setName("Oak Tree");
+
+        when(waymarkerRepository.findByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+
+        String page = waymarkerController.showWaymarker("ABC123", new ConcurrentModel());
+
+        assertEquals("waymarker", page);
+    }
+
+    @Test
+    void unknownCodeRedirectsToErrorPage() {
+
+        when(waymarkerRepository.findByAccessCode("NOPE")).thenReturn(Optional.empty());
+
+        String page = waymarkerController.showWaymarker("NOPE", new ConcurrentModel());
+
+        assertEquals("waymarkerNotFound", page);
+    }
+}

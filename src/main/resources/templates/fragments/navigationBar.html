@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="navigationBar" class="navigation-bar">
+    <p>
+        <a th:href="@{/index}">TrailTales</a>
+    </p>
+
+    <nav aria-label="Main navigation">
+        <ul>
+            <!-- For guest users -->
+            <li sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="login-link">Log in / Sign Up</a>
+            </li>
+            <!-- Authenticated users -->
+            <li sec:authorize="isAuthenticated()">
+                <details class="account-dropdown">
+                    <summary sec:authentication="name"></summary>
+
+                    <div class="account-dropdown-menu">
+                        <a th:href="@{/account}">My Account</a>
+
+                        <button type="button" onclick="document.getElementById('logout-dialog').showModal()">
+                            Log out
+                        </button>
+                    </div>
+                </details>
+                <!-- Dialog box opens to confirm that the user wants to log out -->
+                <!-- Might want to make this a reusable fragment later -->
+                <dialog id="logout-dialog" class="confirm-dialog">
+
+                    <h1>Log out?</h1>
+                    <p>Are you sure you want to log out of your account?</p>
+
+                    <div class="dialog-actions">
+                        <button type="button" onclick="document.getElementById('logout-dialog').close()">
+                            Cancel
+                        </button>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit">Log out</button>
+                        </form>
+                    </div>
+                </dialog>
+            </li>
+        </ul>
+    </nav>
+</header>
+</body>
