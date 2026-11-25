@@ -31,7 +31,8 @@ public class SecurityConfig {
 
     // Admin only pages
     private static final String[] ENDPOINTS_ADMIN = {
-            "/admin"
+            "/admin",
+            "/admin/**"
     };
 
 
