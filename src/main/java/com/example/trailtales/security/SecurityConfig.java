@@ -15,6 +15,7 @@ public class SecurityConfig {
     // Whitelisted pages (ANYBODY including Guest)
     private static final String[] ENDPOINTS_WHITELIST = {
             "/login",
+            "/waymarker/**",
             "/index",
             "/",
             "/discover",
