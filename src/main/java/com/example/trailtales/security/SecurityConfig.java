@@ -19,7 +19,8 @@ public class SecurityConfig {
             "/",
             "/discover",
             "/leaderboard",
-            "/styles/**"
+            "/styles/**",
+            "/scripts/**"
     };
 
     private static final String[] ENDPOINTS_MEMBER = {
@@ -45,8 +46,12 @@ public class SecurityConfig {
                 .requestMatchers(ENDPOINTS_ADMIN).hasRole("ADMIN")
                 .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login")
-                .defaultSuccessUrl("/index", true)
-                .failureUrl("/login?error"))
+                    .defaultSuccessUrl("/index", true)
+                    .failureUrl("/login?error"))
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/index?logout")
+                        .permitAll())
                 .httpBasic(basic -> basic.disable()).build();
     }
 

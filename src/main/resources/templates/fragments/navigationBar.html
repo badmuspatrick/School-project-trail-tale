@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="navigationBar" class="navigation-bar">
+    <p>
+        <a th:href="@{/index}">TrailTales</a>
+    </p>
+
+    <nav aria-label="Main navigation">
+        <ul>
+            <!-- For guest users -->
+            <li sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="login-link">Log in / Sign Up</a>
+            </li>
+            <!-- Authenticated users -->
+            <li sec:authorize="isAuthenticated()">
+                <details class="account-dropdown">
+                    <summary sec:authentication="name"></summary>
+
+                    <div class="account-dropdown-menu">
+                        <a th:href="@{/account}">My Account</a>
+
+                        <form th:action="@{/logout}" method="post"
+                        onsubmit="return confirm('Are you sure you want to log out?');">
+                            <button type="submit">Log out</button>
+                        </form>
+                    </div>
+                </details>
+            </li>
+        </ul>
+    </nav>
+</header>
+</body>

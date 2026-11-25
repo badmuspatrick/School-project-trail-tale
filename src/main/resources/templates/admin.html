@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <title>Admin Panel</title>
 </head>
 <body>
+<header th:fragment="navigationBar" class="navigation-bar">
 <h1>
     Admin test!
 </h1>
