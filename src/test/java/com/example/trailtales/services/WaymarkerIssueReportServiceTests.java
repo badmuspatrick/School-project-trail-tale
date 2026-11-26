@@ -3,6 +3,7 @@ package com.example.trailtales.services;
 import com.example.trailtales.models.UserProfile;
 import com.example.trailtales.models.UserStats;
 import com.example.trailtales.models.UserType;
+import com.example.trailtales.models.WaymarkerIssueReportResult;
 import com.example.trailtales.models.WaymarkerIssueType;
 import com.example.trailtales.repositories.WaymarkerIssueReportRepository;
 import org.junit.jupiter.api.Test;
@@ -30,9 +31,36 @@ class WaymarkerIssueReportServiceTests {
         when(repository.findWaymarkerIdByAccessCode("ABC123"))
                 .thenReturn(Optional.of(3));
 
-        service.submitReport(" ABC123 ", WaymarkerIssueType.DAMAGED, reporter);
+        WaymarkerIssueReportResult result = service.submitReport(
+                " ABC123 ",
+                WaymarkerIssueType.DAMAGED,
+                reporter
+        );
 
+        org.junit.jupiter.api.Assertions.assertEquals(
+                WaymarkerIssueReportResult.CREATED,
+                result
+        );
         verify(repository).save(3, 7L, WaymarkerIssueType.DAMAGED);
+    }
+
+    @Test
+    void doesNotCreateDuplicateActiveReport() {
+        when(repository.findWaymarkerIdByAccessCode("ABC123"))
+                .thenReturn(Optional.of(3));
+        when(repository.hasActiveReport(3, WaymarkerIssueType.DAMAGED))
+                .thenReturn(true);
+
+        WaymarkerIssueReportResult result = service.submitReport(
+                "ABC123",
+                WaymarkerIssueType.DAMAGED,
+                reporter
+        );
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                WaymarkerIssueReportResult.ALREADY_REPORTED,
+                result
+        );
     }
 
     @Test

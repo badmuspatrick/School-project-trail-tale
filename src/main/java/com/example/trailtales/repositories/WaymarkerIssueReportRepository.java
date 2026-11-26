@@ -18,7 +18,7 @@ public class WaymarkerIssueReportRepository {
 
     public Optional<Integer> findWaymarkerIdByAccessCode(String accessCode) {
         List<Integer> waymarkerIds = jdbc.queryForList(
-                "SELECT id FROM waymarkers WHERE access_code = ?",
+                "SELECT id FROM waymarkers WHERE access_code = ? FOR UPDATE",
                 Integer.class,
                 accessCode
         );
@@ -42,6 +42,25 @@ public class WaymarkerIssueReportRepository {
                 issueType.name(),
                 IssueReportStatus.OPEN.name()
         );
+    }
+
+    public boolean hasActiveReport(int waymarkerId, WaymarkerIssueType issueType) {
+        Integer activeReports = jdbc.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM waymarker_issue_reports
+                WHERE waymarker_id = ?
+                  AND issue_type = ?
+                  AND status IN (?, ?)
+                """,
+                Integer.class,
+                waymarkerId,
+                issueType.name(),
+                IssueReportStatus.OPEN.name(),
+                IssueReportStatus.IN_PROGRESS.name()
+        );
+
+        return activeReports != null && activeReports > 0;
     }
 
     public List<WaymarkerIssueReport> findByStatus(IssueReportStatus status) {

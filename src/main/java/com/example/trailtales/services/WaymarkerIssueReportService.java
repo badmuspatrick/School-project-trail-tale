@@ -3,10 +3,12 @@ package com.example.trailtales.services;
 import com.example.trailtales.models.IssueReportStatus;
 import com.example.trailtales.models.UserProfile;
 import com.example.trailtales.models.WaymarkerIssueReport;
+import com.example.trailtales.models.WaymarkerIssueReportResult;
 import com.example.trailtales.models.WaymarkerIssueType;
 import com.example.trailtales.repositories.WaymarkerIssueReportRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -16,7 +18,8 @@ public class WaymarkerIssueReportService {
 
     private final WaymarkerIssueReportRepository repository;
 
-    public void submitReport(
+    @Transactional
+    public WaymarkerIssueReportResult submitReport(
             String accessCode,
             WaymarkerIssueType issueType,
             UserProfile reporter
@@ -38,7 +41,12 @@ public class WaymarkerIssueReportService {
                         "No waymarker was found for that access code."
                 ));
 
+        if (repository.hasActiveReport(waymarkerId, issueType)) {
+            return WaymarkerIssueReportResult.ALREADY_REPORTED;
+        }
+
         repository.save(waymarkerId, reporter.id(), issueType);
+        return WaymarkerIssueReportResult.CREATED;
     }
 
     public List<WaymarkerIssueReport> findReports(IssueReportStatus status) {

@@ -2,6 +2,7 @@ package com.example.trailtales.controllers;
 
 import com.example.trailtales.models.IssueReportStatus;
 import com.example.trailtales.models.WaymarkerIssueReport;
+import com.example.trailtales.models.WaymarkerIssueReportResult;
 import com.example.trailtales.models.WaymarkerIssueType;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.WaymarkerIssueReportService;
@@ -30,11 +31,17 @@ public class WaymarkerIssueReportController {
             RedirectAttributes redirectAttributes
     ) {
         try {
-            service.submitReport(accessCode, issueType, currentUser.getProfile());
-            redirectAttributes.addFlashAttribute(
-                    "reportSuccess",
-                    "Thank you. We are looking into this issue."
+            WaymarkerIssueReportResult result = service.submitReport(
+                    accessCode,
+                    issueType,
+                    currentUser.getProfile()
             );
+
+            String message = result == WaymarkerIssueReportResult.CREATED
+                    ? "Thank you. Your report has been received and we are looking into it."
+                    : "This issue has already been brought to our attention and is currently being worked on.";
+
+            redirectAttributes.addFlashAttribute("reportSuccess", message);
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute("reportError", exception.getMessage());
         }
