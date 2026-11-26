@@ -3,6 +3,8 @@ package com.example.trailtales.services;
 import com.example.trailtales.models.RegistrationForm;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,9 +13,21 @@ public class SignUpService {
     public List<String> validateRegistration(RegistrationForm registrationForm) {
         List<String> errors = new ArrayList<>();
 
+        LocalDate dateOfBirth = registrationForm.getDateOfBirth();
+
+        // Using: https://stackoverflow.com/questions/14892536/to-check-if-the-date-is-after-the-specified-date
+        ZoneId zone = ZoneId.of("Europe/London");
+        LocalDate today = LocalDate.now(zone);
         String username = registrationForm.getUsername();
         String password = registrationForm.getPassword();
         String confirmPassword = registrationForm.getConfirmPassword();
+
+        // Validate DOB.
+        if(dateOfBirth == null) {
+            errors.add("Date of birth is required.");
+        } else if (dateOfBirth.isAfter(today)) {
+            errors.add("Date cannot be in the future.");
+        }
 
         // Validate username
         if (username == null || username.isBlank()) {
