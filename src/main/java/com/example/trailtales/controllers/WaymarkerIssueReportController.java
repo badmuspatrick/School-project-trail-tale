@@ -39,7 +39,7 @@ public class WaymarkerIssueReportController {
             redirectAttributes.addFlashAttribute("reportError", exception.getMessage());
         }
 
-        return "redirect:/account";
+        return "redirect:/waymarker/" + accessCode;
     }
 
     @GetMapping("/admin/waymarker-reports")

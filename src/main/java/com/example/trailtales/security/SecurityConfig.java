@@ -42,7 +42,6 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, DatabaseUserDetailsService userDetailsService) throws Exception {
         return http
                 .userDetailsService(userDetailsService)
-                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(request -> request
                 .requestMatchers(ENDPOINTS_WHITELIST).permitAll()
                 .requestMatchers(ENDPOINTS_MEMBER).hasRole("USER")
