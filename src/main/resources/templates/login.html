@@ -7,12 +7,13 @@
     <link rel="stylesheet" th:href="@{/styles/base.css}">
     <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <script th:src="@{/scripts/pages/login.js}" defer></script>
+    <script th:src="@{/scripts/status-message.js}" defer></script>
     <title>Log in or Sign up</title>
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 <main class="login-page">
-    <div class="login-container">
+    <div th:data-show-register="${showRegisterForm == true}" class="login-container">
         <h1>TrailTales</h1>
         <h2 id="form-title">Log in to your account</h2>
 
@@ -32,6 +33,13 @@
             Incorrect username or password. Please try again.
         </div>
 
+        <!-- Sign up error messages -->
+        <div th:if="${registrationErrors != null}" class="login-error">
+            <ul>
+                <li th:each="error : ${registrationErrors}" th:text="${error}"></li>
+            </ul>
+        </div>
+
         <!-- Log in form -->
         <form th:action="@{/login}" method="post" class="login-form" id="login-form">
             <div class="form-group">
@@ -47,7 +55,7 @@
         </form>
 
         <!-- Sign in form -->
-        <form th:action="@{/register}" method="post"
+        <form th:action="@{/signup}" method="post"
               id="signup-form" class="login-form" hidden>
             <div class="form-group">
                 <label for="signup-username">Username</label>

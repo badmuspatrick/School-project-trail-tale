@@ -17,6 +17,7 @@ public class SecurityConfig {
             "/login",
             "/waymarker/**",
             "/index",
+            "/signup",
             "/",
             "/discover",
             "/leaderboard",
