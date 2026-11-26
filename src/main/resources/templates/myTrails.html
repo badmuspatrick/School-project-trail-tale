@@ -2,12 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <title>My Trails</title>
 </head>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 <h1>
-This is where a logged-in user can see their discovered trails.
+    This is where a logged-in user can see their discovered trails.
 </h1>
-<body>
-
 </body>
 </html>

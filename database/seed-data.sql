@@ -66,3 +66,20 @@ SELECT u.user_id, r.role_id
 FROM users u
          INNER JOIN roles r ON r.name = 'SUPERUSER'
 WHERE u.username = 'superuser';
+
+INSERT INTO waymarkers (name, description, access_code, latitude, longitude, image_path)
+VALUES ('Old Oak Tree',
+        'A huge oak tree near the start of the trail. Look out for squirrels in its branches.',
+        'ABC123', 51.4869, -3.2720, NULL),
+       ('Duck Pond',
+        'A quiet pond where you can often spot ducks, moorhens and the occasional heron.',
+        'DEF456', 51.4875, -3.2735, NULL),
+       ('Stone Bridge',
+        'An old stone bridge over the stream. Listen for the water running underneath.',
+        'GHI789', 51.4881, -3.2748, NULL)
+ON DUPLICATE KEY UPDATE
+    name = VALUES(name),
+    description = VALUES(description),
+    latitude = VALUES(latitude),
+    longitude = VALUES(longitude),
+    image_path = VALUES(image_path);

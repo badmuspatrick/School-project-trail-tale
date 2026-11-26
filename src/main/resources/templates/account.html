@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <title>My Account</title>
 </head>
 <body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 <h1>
     This is where a user can see and manage their account.
 </h1>
