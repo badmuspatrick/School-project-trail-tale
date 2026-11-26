@@ -42,4 +42,27 @@ public class WaymarkerControllerTests {
 
         assertEquals("waymarkerNotFound", page);
     }
+
+    @Test
+    void enteredCodeReturnsStoredCode() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setAccessCode("ABC123");
+        oakTree.setName("Oak Tree");
+
+        when(waymarkerRepository.findByAccessCode("abc123")).thenReturn(Optional.of(oakTree));
+
+        String codeResponse = waymarkerController.codeToWaymarker("abc123");
+
+        assertEquals("ABC123", codeResponse);
+    }
+
+    @Test
+    void unknownEnteredCodeReturnsEmpty() {
+
+        when(waymarkerRepository.findByAccessCode("NOPE")).thenReturn(Optional.empty());
+
+        String codeResponse = waymarkerController.codeToWaymarker("NOPE");
+
+        assertEquals("", codeResponse);
+    }
 }
