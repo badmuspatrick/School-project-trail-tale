@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title th:text="${waymarker.name}"></title>
@@ -7,5 +7,26 @@
 <body>
 <h1 th:text="${waymarker.name}"></h1>
 <p th:text="${waymarker.description}"></p>
+<details sec:authorize="isAuthenticated()">
+    <summary>Report issue</summary>
+    <form th:action="@{/account/waymarker-reports}" method="post">
+        <input type="hidden" name="accessCode" th:value="${waymarker.accessCode}">
+
+        <label for="issueType">What's wrong?</label>
+        <select id="issueType" name="issueType">
+            <option value="DAMAGED">QR code damaged</option>
+            <option value="MISSING">QR code missing</option>
+        </select>
+
+        <button type="submit">Send report</button>
+    </form>
+</details>
+
+<p th:if="${reportSuccess}" th:text="${reportSuccess}">Thank you. We are looking into this issue.</p>
+<p th:if="${reportError}" th:text="${reportError}">There was a problem submitting the report.</p>
+
+<p sec:authorize="isAnonymous()">
+    <a th:href="@{/login}">Log in</a> to report an issue.
+</p>
 </body>
 </html>

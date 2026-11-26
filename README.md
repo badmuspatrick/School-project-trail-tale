@@ -13,6 +13,7 @@ It creates the `trailtales` database and these tables:
 - `user_groups`: the `ADULT` and `CHILD` user groups.
 - `roles`: the `USER`, `ADMIN`, and `SUPERUSER` roles.
 - `user_roles`: the many-to-many relationship between users and roles.
+- `waymarker_issue_reports`: authenticated reports of missing or damaged QR waymarkers.
 
 It also creates the `user_authorities` view, which exposes authorities in the
 `ROLE_USER` format expected by Spring Security.

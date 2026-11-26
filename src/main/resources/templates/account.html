@@ -10,8 +10,24 @@
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<h1>
-    This is where a user can see and manage their account.
-</h1>
+<main>
+    <h1>My Account</h1>
+
+    <p th:if="${reportSuccess}" th:text="${reportSuccess}">Thank you. We are looking into this issue.</p>
+    <p th:if="${reportError}" th:text="${reportError}">There was a problem submitting the report.</p>
+
+    <p>
+        Username:
+        <span th:text="${userProfile.username}">username</span>
+    </p>
+    <p>
+        User type:
+        <span th:text="${userProfile.userType}">CHILD</span>
+    </p>
+    <p>
+        Trails completed:
+        <span th:text="${userProfile.stats.trailsCompleted}">0</span>
+    </p>
+</main>
 </body>
 </html>
