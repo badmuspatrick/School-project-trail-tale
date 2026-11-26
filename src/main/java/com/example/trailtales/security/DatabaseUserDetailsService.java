@@ -1,12 +1,13 @@
 package com.example.trailtales.security;
 
+import com.example.trailtales.models.UserProfile;
+import com.example.trailtales.models.UserStats;
+import com.example.trailtales.models.UserType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,18 +25,25 @@ public class DatabaseUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) {
 
 
-        // Query string for retrieving the user's details.
+        // Retrieve the database row and create an application profile before
+        // creating Spring Security's UserDetails object.
         String userSql = """
-                SELECT username, password, enabled
-                FROM users
-                WHERE username = ?
+                SELECT u.user_id, u.username, u.password, u.enabled, ug.name AS user_type
+                FROM users u
+                JOIN user_groups ug ON ug.group_id = u.group_id
+                WHERE u.username = ?
                 """;
 
-        // Run that user query string through jdbc.
         List<Account> accounts = jdbc.query(
                 userSql,
-                (rs, rownumber) -> new Account(
-                        rs.getString("username"),
+                (rs, rowNumber) -> new Account(
+                        new UserProfile(
+                                rs.getLong("user_id"),
+                                rs.getString("username"),
+                                UserType.valueOf(rs.getString("user_type")),
+                                // Progress data is not persisted yet.
+                                new UserStats(0)
+                        ),
                         rs.getString("password"),
                         rs.getBoolean("enabled")
                 ),
@@ -62,7 +70,7 @@ public class DatabaseUserDetailsService implements UserDetailsService {
         List<String> roles = jdbc.queryForList(
                 rolesSql,
                 String.class,
-                account.username()
+                account.profile().username()
         );
 
         // Handle no roles returned.
@@ -72,16 +80,18 @@ public class DatabaseUserDetailsService implements UserDetailsService {
             );
         }
 
-        // Convert the retrieved account into a UserDetails object.
-        return User.withUsername(account.username())
-                .password(account.password())
-                .disabled(!account.enabled())
-                .roles(roles.toArray(String[]::new))
-                .build();
+        // Keep the profile attached to the authenticated principal so
+        // controllers can use it without querying the user again.
+        return new TrailTalesUserDetails(
+                account.profile(),
+                account.password(),
+                account.enabled(),
+                roles.toArray(String[]::new)
+        );
     }
 
     private record Account(
-            String username,
+            UserProfile profile,
             String password,
             boolean enabled
     ) {
