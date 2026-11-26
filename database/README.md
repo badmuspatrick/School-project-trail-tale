@@ -92,7 +92,7 @@ Create a local environment file:
 cp .env.example .env
 ```
 
-The local `.env` should contain:
+The local `../.env` should contain:
 
 ```env
 DB_HOST=localhost
@@ -102,7 +102,7 @@ DB_USERNAME=trailtale
 DB_PASSWORD=team-4
 ```
 
-Do not commit `.env`. It is ignored by Git. Commit changes to `.env.example`
+Do not commit `../.env`. It is ignored by Git. Commit changes to `.env.example`
 if the required environment variable names change.
 
 ## 6. Connect through IntelliJ IDEA

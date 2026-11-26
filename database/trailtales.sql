@@ -59,6 +59,8 @@ CREATE TABLE IF NOT EXISTS trails (
     name VARCHAR(150) NOT NULL,
     description TEXT NOT NULL,
     location VARCHAR(255) NOT NULL
+
+
 );
 
 INSERT INTO user_groups (name)
