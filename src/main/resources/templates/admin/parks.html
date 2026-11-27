@@ -20,6 +20,11 @@
 <main>
     <h1>Manage Parks</h1>
 
+    <p th:if="${errorMessage != null}"
+       th:text="${errorMessage}"
+       role="alert">
+    </p>
+
     <p>View and manage the parks on TrailTales.</p>
 
     <p th:if="${#lists.isEmpty(parks)}">
@@ -39,7 +44,12 @@
         <tbody>
         <tr th:each="park : ${parks}">
             <td th:text="${park.id}"></td>
-            <td th:text="${park.name}"></td>
+            <td>
+                <a th:href="@{/admin/parks/{id}(id=${park.id})}"
+                   th:text="${park.name}">
+                    Park Name
+                </a>
+            </td>
             <td th:text="${park.location}"></td>
             <td th:text="${park.description}"></td>
         </tr>
