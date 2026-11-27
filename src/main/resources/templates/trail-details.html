@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width-device-width, initial-scale=1">
+    <title>Trail Details | TrailTales</title>
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <script th:src="@{/scripts/trail-details.js}" defer></script>
+</head>
+<body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<main>
+    <p id="trail-status" role="status">Loading trail…</p>
+    <section id="trail-details" hidden>
+        <h1 id="trail-name"></h1>
+        <p id="trail-description"></p>
+        <dl>
+            <dt>Location</dt>
+            <dd id="trail-location"></dd>
+            <dt>Waymarkers</dt>
+            <dd id="waymarker-count"></dd>
+        </dl>
+    </section>
+</main>
+
+</body>
+</html>

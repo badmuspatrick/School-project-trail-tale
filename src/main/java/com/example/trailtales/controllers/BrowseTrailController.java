@@ -39,7 +39,7 @@ public class BrowseTrailController {
                 row.getString("name"),
                 row.getString("description"),
                 row.getString("location"),
-                row.getLong("waymarker-count")
+                row.getLong("waymarker_count")
         ),
                 id).stream().findFirst().orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Trail not found")
@@ -47,7 +47,7 @@ public class BrowseTrailController {
         }
 
         public record TrailDetails(
-                long id, String name, String description, String location, long waymarkercount
+                long id, String name, String description, String location, long waymarkerCount
         ){}
 
     public record TrailSummary(long id, String name) {}

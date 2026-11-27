@@ -29,7 +29,7 @@ async function loadTrails() {
             const link = document.createElement('a');
             const query = new URLSearchParams({ id });
 
-            link.href = `trail-details.html?${query}`;
+            link.href = `trail-details?${query}`;
             link.textContent = name;
             item.append(link);
             return item;

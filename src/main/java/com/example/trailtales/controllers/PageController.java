@@ -31,4 +31,10 @@ public class PageController {
     public String myTrails() {
         return "myTrails";
     }
+
+    @GetMapping("/browsetrails")
+    public String browsetrails() {return "browsetrails";}
+
+    @GetMapping("/trail-details")
+    public String showTrailDetails() {return "trail-details";}
 }
