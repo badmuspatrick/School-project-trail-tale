@@ -71,3 +71,8 @@
     background: var(--color-primary);
     color: var(--color-text-inverted);
 }
+
+.navigation-bar li:not(:first-child) {
+    border-left:1px solid var(--color-border);
+    padding-left: var(--spacing-md);
+}

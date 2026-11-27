@@ -8,6 +8,7 @@ CREATE DATABASE IF NOT EXISTS trailtales
 USE trailtales;
 
 DROP VIEW IF EXISTS user_authorities;
+DROP TABLE IF EXISTS waymarker_issue_reports;
 DROP TABLE IF EXISTS user_roles;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS roles;
@@ -74,6 +75,23 @@ CREATE TABLE waymarkers
     image_path VARCHAR(255),
     PRIMARY KEY (id)
 );
+
+CREATE TABLE waymarker_issue_reports
+(
+    report_id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    waymarker_id        INT NOT NULL,
+    reported_by_user_id BIGINT UNSIGNED NOT NULL,
+    issue_type          VARCHAR(20) NOT NULL,
+    status              VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+    created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (report_id),
+    CONSTRAINT fk_issue_reports_waymarker
+        FOREIGN KEY (waymarker_id) REFERENCES waymarkers (id),
+    CONSTRAINT fk_issue_reports_user
+        FOREIGN KEY (reported_by_user_id) REFERENCES users (user_id),
+    KEY idx_issue_reports_status (status),
+    KEY idx_issue_reports_created_at (created_at)
+) ENGINE = InnoDB;
 
 INSERT INTO user_groups (name)
 VALUES ('ADULT'),

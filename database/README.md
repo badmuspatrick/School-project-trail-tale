@@ -32,7 +32,8 @@ mariadb -u root -p < database/trailtales.sql
 ```
 
 The script creates the `trailtales` database, users, roles, adult/child
-groups, user-role relationships, and the `user_authorities` view.
+groups, user-role relationships, waymarkers, issue reports, and the
+`user_authorities` view.
 
 > The schema script drops and recreates TrailTales tables. Run it only during
 > initial setup or when you intentionally want to reset local data.

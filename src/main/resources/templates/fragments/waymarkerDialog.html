@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+    <th:block th:fragment="waymarkerDialog">
+        <dialog id="waymarker-dialog" class="confirm-dialog">
+            <h1>Enter a TrailTales Code</h1>
+
+            <form id="code-submit-form" th:action="@{/waymarker}" method="get">
+                <input type="text" id="accessCodeInput" name="accessCodeInput" placeholder="i.e. ABC123">
+
+                <p id="code-submit-error-message" role="alert" hidden></p>
+
+                <div class="dialog-actions">
+                    <button type="submit">Confirm</button>
+                    <button type="button" onclick="document.getElementById('waymarker-dialog').close()">Cancel</button>
+                </div>
+            </form>
+        </dialog>
+        <script th:src="@{/scripts/waymarkerDialog.js}" defer></script>
+    </th:block>
+</body>
+</html>
