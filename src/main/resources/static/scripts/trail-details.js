@@ -26,6 +26,12 @@ async function loadTrailDetails() {
         document.getElementById('trail-location').textContent = trail.location;
         document.getElementById('waymarker-count').textContent = trail.waymakerCount;
 
+        const mapLink = document.getElementById('trail-map-link');
+        const mapUrl = new URL(mapLink.href);
+        mapUrl.searchParams.set('id', id);
+        mapLink.href = mapUrl.href;
+
+
         details.hidden = false;
         status.textContent = '';
 

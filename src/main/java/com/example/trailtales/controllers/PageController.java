@@ -37,4 +37,7 @@ public class PageController {
 
     @GetMapping("/trail-details")
     public String showTrailDetails() {return "trail-details";}
+
+    @GetMapping("/trail-map")
+    public String showTrailMap() {return "trail-map";}
 }
