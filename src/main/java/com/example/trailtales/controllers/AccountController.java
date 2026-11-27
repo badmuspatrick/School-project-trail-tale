@@ -10,7 +10,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.ServletException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Controller
@@ -20,7 +23,7 @@ public class AccountController {
     private final PasswordEncoder passwordEncoder;
     private final SignUpService signUpService;
 
-    // This route acts for login AND signup
+    // This route authenticates users for login.
     @GetMapping("/login")
     public String login(Authentication authentication) {
 
@@ -41,9 +44,10 @@ public class AccountController {
     // Modified from 6. Implement User Registration Feature:
     // https://www.codejava.net/frameworks/spring-boot/user-registration-and-login-tutorial
     @PostMapping("/signup")
-    public String processSignUp(RegistrationForm registrationForm, Model model) {
+    public String processSignUp(RegistrationForm registrationForm, Model model,
+                                HttpServletRequest httpServletRequest) {
 
-        System.out.println("Registration request recieved");
+        System.out.println("Registration request received");
 
         List<String> errors = signUpService.validateRegistration(registrationForm);
 
@@ -54,9 +58,24 @@ public class AccountController {
             return "login";
         }
 
-        String encodedPassword = passwordEncoder.encode(registrationForm.getPassword());
+        // Create the account calling createAccount from SignUpService
+        signUpService.createAccount(registrationForm, passwordEncoder);
 
-        return "redirect:/login";
+        // RESOURCE USED:
+        // https://docs.spring.io/spring-security/reference/servlet/integrations/servlet-api.html#servletapi-login
+        // Partially modified implementation
+        // This authenticates the user immediately after sign-up, so you dont have to log in after
+        // ...creating an account successfully
+        try{
+            httpServletRequest.login(
+                    registrationForm.getUsername(),
+                    registrationForm.getPassword()
+            );
+        } catch (ServletException e) {
+            return "redirect:/login?signupSuccess";
+        }
+
+        return "redirect:/index?signupSuccess";
     }
 }
 

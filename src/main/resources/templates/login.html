@@ -41,6 +41,11 @@
             </ul>
         </div>
 
+        <!-- In case the automatic log in doesnt work, tell the user the account was created -->
+        <div th:if="${param.signupSuccess}" class="status-message">
+            Account created successfully. Please log in.
+        </div>
+
         <!-- Log in form -->
         <form th:action="@{/login}" method="post" class="login-form" id="login-form">
             <div class="form-group">

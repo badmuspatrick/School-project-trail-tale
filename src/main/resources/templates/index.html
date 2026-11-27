@@ -18,6 +18,11 @@
     You have been successfully logged out.
 </div>
 
+<!-- Let the user know they're logged in -->
+<div th:if="${param.signupSuccess}" class="status-message">
+    Welcome! Your account was created and you are logged in.
+</div>
+
 <h1>This is the main page</h1>
 </body>
 <script th:src="@{/scripts/status-message.js}" defer></script>
