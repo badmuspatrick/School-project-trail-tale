@@ -20,9 +20,18 @@
 <main>
     <h1>Manage Parks</h1>
 
+    <p>
+        <a th:href="@{/admin/parks/create}">Add Park</a>
+    </p>
+
     <p th:if="${errorMessage != null}"
        th:text="${errorMessage}"
        role="alert">
+    </p>
+
+    <p th:if="${successMessage != null}"
+       th:text="${successMessage}"
+       role="status">
     </p>
 
     <p>View and manage the parks on TrailTales.</p>

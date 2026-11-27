@@ -6,9 +6,8 @@ import org.springframework.ui.Model;
 import com.example.trailtales.services.ParkService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Optional;
@@ -47,6 +46,45 @@ private final ParkService parkService;
         model.addAttribute("park", park.get());
 
         return "admin/park-details";
+    }
+
+    @GetMapping("/create")
+    public String showCreateParkForm(Model model) {
+        model.addAttribute("park", new Park());
+        return "admin/park-form";
+    }
+
+
+    @PostMapping
+    public String createPark(
+            @ModelAttribute("park") Park park,
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute(
+                    "errorMessage",
+                    "Please check the form values and try again."
+            );
+            return "admin/park-form";
+        }
+
+        try {
+            parkService.createPark(park);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Park created successfully."
+            );
+
+            return "redirect:/admin/parks";
+
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("errorMessage", exception.getMessage());
+
+            return "admin/park-form";
+        }
     }
 
 }
