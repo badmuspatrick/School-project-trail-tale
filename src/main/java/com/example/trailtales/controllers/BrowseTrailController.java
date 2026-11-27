@@ -32,7 +32,6 @@ public class BrowseTrailController {
             FROM waymarkers w
             WHERE w.id = t.id) AS waymarker_count
             FROM trails t
-            JOIN parks p ON p.id = t.park_id
             WHERE t.id = ?
             """;
         return jdbc.query(sql, (row, rowNumber) -> new TrailDetails(
@@ -65,9 +64,18 @@ public class BrowseTrailController {
                     row.getLong("id"),
                     row.getString("name"),
                     row.getString("description"),
-                    row.get
-                    )
-                    )
+                    row.getObject("latitude", Double.class),
+                    row.getObject("longitude", Double.class)
+                    ),
+                    trailId
+                    );
     
     }
+    public record TrailWaymarker(
+            long id,
+            String name,
+            String description,
+            Double latitude,
+            Double longitude
+    ){}
     }
