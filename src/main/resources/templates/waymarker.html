@@ -2,9 +2,14 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
     <title th:text="${waymarker.name}"></title>
 </head>
 <body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 <h1 th:text="${waymarker.name}"></h1>
 <p th:text="${waymarker.description}"></p>
 <details sec:authorize="isAuthenticated()">
