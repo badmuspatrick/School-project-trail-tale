@@ -50,7 +50,7 @@ public class SignUpService {
 
         // Validate password
         if (password == null || password.isBlank()) {
-            errors.add("Password is required");
+            errors.add("Password is required.");
         } else if (password.length() < 8) {
             errors.add("Password is too simple, use more than 8 characters.");
         }
