@@ -4,6 +4,9 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 public class BrowseTrailController {
@@ -21,5 +24,31 @@ public class BrowseTrailController {
                 )
         );
     }
+    @GetMapping("/api/trails/{id}")
+    public TrailDetails getTrailDetails(@PathVariable("id") long id) {
+        String sql = """
+            SELECT t.id, t.name, t.description, t.location,
+            (SELECT COUNT(*)
+            FROM waymarkers w
+            WHERE w.id = t.id) AS waymarker_count
+            FROM trails t
+            WHERE t.id = ?
+            """;
+        return jdbc.query(sql, (row, rowNumber) -> new TrailDetails(
+                row.getLong("id"),
+                row.getString("name"),
+                row.getString("description"),
+                row.getString("location"),
+                row.getLong("waymarker-count")
+        ),
+                id).stream().findFirst().orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Trail not found")
+            );
+        }
+
+        public record TrailDetails(
+                long id, String name, String description, String location, long waymarkercount
+        ){}
+
     public record TrailSummary(long id, String name) {}
 }

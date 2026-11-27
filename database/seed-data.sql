@@ -67,6 +67,22 @@ FROM users u
          INNER JOIN roles r ON r.name = 'SUPERUSER'
 WHERE u.username = 'superuser';
 
+INSERT INTO trails (id, name, description, location)
+VALUES ('2',
+        'Costell Coch',
+        'A paved, and smooth gravel loop around a historic Victorian lake. Great for strollers, '
+        'wheelchairs, and casual walks, with plenty of birdlife, a boat station.',
+       'Cathays'),
+        (
+         '3',
+         'Cardiff Castle',
+         'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. ' ||
+         'Easy city-center walking with cafes and visitor facilities nearby.', 'Roath'),
+        ('4',
+         'Pontcanna Fields',
+         'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. ' ||
+         'Easy city-center walking with cafes and visitor facilities nearby.', 'Newport');
+
 INSERT INTO waymarkers (name, description, access_code, latitude, longitude, image_path)
 VALUES ('Old Oak Tree',
         'A huge oak tree near the start of the trail. Look out for squirrels in its branches.',
