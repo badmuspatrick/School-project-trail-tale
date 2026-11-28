@@ -24,13 +24,14 @@ public class BrowseTrailController {
                 )
         );
     }
+    // Dan: I just changed w.id to w.trail_id because we now have a foreign key
     @GetMapping("/api/trails/{id}")
     public TrailDetails getTrailDetails(@PathVariable("id") long id) {
         String sql = """
             SELECT t.id, t.name, t.description, t.location,
             (SELECT COUNT(*)
             FROM waymarkers w
-            WHERE w.id = t.id) AS waymarker_count
+            WHERE w.trail_id = t.id) AS waymarker_count
             FROM trails t
             WHERE t.id = ?
             """;

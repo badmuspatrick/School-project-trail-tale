@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS roles;
 DROP TABLE IF EXISTS user_groups;
 
 DROP TABLE IF EXISTS waymarkers;
+DROP TABLE IF EXISTS trails;
 
 CREATE TABLE user_groups
 (
@@ -67,13 +68,15 @@ CREATE TABLE trails (
 CREATE TABLE waymarkers
 (
     id INT AUTO_INCREMENT NOT NULL,
+    trail_id INT NOT NULL,
     name VARCHAR(150) NOT NULL,
     description TEXT,
     access_code VARCHAR(20) NOT NULL UNIQUE,
     latitude DOUBLE,
     longitude DOUBLE,
     image_path VARCHAR(255),
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    FOREIGN KEY (trail_id) REFERENCES trails(id)
 );
 
 CREATE TABLE waymarker_issue_reports
@@ -101,13 +104,6 @@ INSERT INTO roles (name)
 VALUES ('USER'),
        ('ADMIN'),
        ('SUPERUSER');
-INSERT INTO trails (id, name, description, location)
-VALUES (
-        '1',
-        'Bute Trail',
-        'A circular walk through a garden and open meadows',
-        'Cardiff'
-        );
 
 CREATE SQL SECURITY INVOKER VIEW user_authorities AS
 SELECT u.username AS username,
