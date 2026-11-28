@@ -6,6 +6,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.Optional;
 
@@ -18,16 +20,35 @@ public class WaymarkerController {
         this.waymarkerRepository = waymarkerRepository;
     }
 
+    private Waymarker findWaymarker(String accessCode) {
+        Optional<Waymarker> result = waymarkerRepository.findByAccessCode(accessCode);
+
+        return result.orElse(null);
+    }
+
     @GetMapping("/waymarker/{accessCode}")
     public String showWaymarker(@PathVariable String accessCode, Model model) {
 
-        Optional<Waymarker> result = waymarkerRepository.findByAccessCode(accessCode);
+        Waymarker waymarker = findWaymarker(accessCode);
 
-        if (result.isEmpty()) {
+        if (waymarker == null) {
             return "waymarkerNotFound";
         }
 
-        model.addAttribute("waymarker", result.get());
+        model.addAttribute("waymarker", waymarker);
         return "waymarker";
+    }
+
+    @GetMapping("/waymarker")
+    @ResponseBody
+    public String codeToWaymarker(@RequestParam String accessCodeInput) {
+
+        Waymarker waymarker = findWaymarker(accessCodeInput);
+
+        if (waymarker == null) {
+            return "";
+        }
+
+        return waymarker.getAccessCode();
     }
 }

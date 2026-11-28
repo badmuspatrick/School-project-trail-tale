@@ -2,7 +2,6 @@ package com.example.trailtales.controllers;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.security.core.Authentication;
 
 @Controller
 public class PageController {
@@ -10,11 +9,6 @@ public class PageController {
     @GetMapping("/index")
     public String index() {
         return "index";
-    }
-
-    @GetMapping("/account")
-    public String account() {
-        return "account";
     }
 
     @GetMapping("/discover")

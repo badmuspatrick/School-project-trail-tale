@@ -3,9 +3,12 @@ package com.example.trailtales.controllers;
 import com.example.trailtales.models.RegistrationForm;
 import com.example.trailtales.services.SignUpService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import com.example.trailtales.models.WaymarkerIssueType;
+import com.example.trailtales.security.TrailTalesUserDetails;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -76,6 +79,16 @@ public class AccountController {
         }
 
         return "redirect:/index?signupSuccess";
+    }
+
+    @GetMapping("/account")
+    public String account(
+            @AuthenticationPrincipal TrailTalesUserDetails currentUser,
+            Model model
+    ) {
+        model.addAttribute("userProfile", currentUser.getProfile());
+        model.addAttribute("issueTypes", WaymarkerIssueType.values());
+        return "account";
     }
 }
 

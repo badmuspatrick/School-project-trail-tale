@@ -10,6 +10,13 @@
 
     <nav aria-label="Main navigation">
         <ul>
+            <!-- Button to open the waymarker code input dialog -->
+            <li>
+                <button type="button" onclick="document.getElementById('waymarker-dialog').showModal()">
+                    Enter Waymarker Code
+                </button>
+                <th:block th:replace="~{fragments/waymarkerDialog :: waymarkerDialog}"></th:block>
+            </li>
             <!-- For guest users -->
             <li sec:authorize="isAnonymous()">
                 <a th:href="@{/login}" class="login-link">Log in / Sign Up</a>
