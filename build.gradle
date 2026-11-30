@@ -48,6 +48,8 @@ tasks.register('startLocalMariaDb') {
 	description = 'Starts the local MariaDB service on macOS or Windows and waits for port 3306.'
 
 	doLast {
+		logger.lifecycle("Starting local MariaDB on ${localDbHost}:${localDbPort}...")
+
 		if (localOsName.contains('mac')) {
 			project.providers.exec {
 				commandLine 'brew', 'services', 'start', 'mariadb'
@@ -90,9 +92,14 @@ if ($service.Status -ne 'Running') {
 		if (!connected) {
 			throw new GradleException("MariaDB did not become available at ${localDbHost}:${localDbPort}.")
 		}
+
+		logger.lifecycle("MariaDB is ready at ${localDbHost}:${localDbPort}.")
 	}
 }
 
 tasks.named('bootRun') {
 	dependsOn tasks.named('startLocalMariaDb')
+	doFirst {
+		logger.lifecycle('Starting the TrailTales Spring Boot server on port 8080...')
+	}
 }
