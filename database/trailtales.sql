@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS roles;
 DROP TABLE IF EXISTS user_groups;
 
 DROP TABLE IF EXISTS waymarkers;
+DROP TABLE IF EXISTS trails;
 
 CREATE TABLE user_groups
 (
@@ -57,17 +58,25 @@ CREATE TABLE user_roles
         FOREIGN KEY (role_id) REFERENCES roles (role_id)
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
+CREATE TABLE trails (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    description TEXT NOT NULL,
+    location VARCHAR(255) NOT NULL
+) ENGINE =InnoDB;
 
 CREATE TABLE waymarkers
 (
     id INT AUTO_INCREMENT NOT NULL,
+    trail_id INT NOT NULL,
     name VARCHAR(150) NOT NULL,
     description TEXT,
     access_code VARCHAR(20) NOT NULL UNIQUE,
     latitude DOUBLE,
     longitude DOUBLE,
     image_path VARCHAR(255),
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    FOREIGN KEY (trail_id) REFERENCES trails(id)
 );
 
 CREATE TABLE waymarker_issue_reports

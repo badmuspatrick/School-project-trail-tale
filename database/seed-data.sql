@@ -67,16 +67,40 @@ FROM users u
          INNER JOIN roles r ON r.name = 'SUPERUSER'
 WHERE u.username = 'superuser';
 
-INSERT INTO waymarkers (name, description, access_code, latitude, longitude, image_path)
+INSERT INTO trails (id, name, description, location)
+VALUES ('1',
+    'Bute Trail',
+    'A circular walk through a garden and open meadows',
+    'Cardiff'
+    ),
+    ('2',
+    'Costell Coch',
+    'A paved, and smooth gravel loop around a historic Victorian lake. Great for strollers, '
+    'wheelchairs, and casual walks, with plenty of birdlife, a boat station.',
+    'Cathays'),
+    (
+    '3',
+    'Cardiff Castle',
+    'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. '
+    'Easy city-center walking with cafes and visitor facilities nearby.', 'Roath'),
+    ('4',
+    'Pontcanna Fields',
+    'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. '
+    'Easy city-center walking with cafes and visitor facilities nearby.', 'Newport');
+
+INSERT INTO waymarkers (name, description, access_code, latitude, longitude, image_path, trail_id)
 VALUES ('Old Oak Tree',
         'A huge oak tree near the start of the trail. Look out for squirrels in its branches.',
-        'ABC123', 51.4869, -3.2720, NULL),
+        'ABC123', 51.4869, -3.2720, NULL, 1),
        ('Duck Pond',
         'A quiet pond where you can often spot ducks, moorhens and the occasional heron.',
-        'DEF456', 51.4875, -3.2735, NULL),
+        'DEF456', 51.4875, -3.2735, NULL, 2),
        ('Stone Bridge',
         'An old stone bridge over the stream. Listen for the water running underneath.',
-        'GHI789', 51.4881, -3.2748, NULL)
+        'GHI789', 51.4881, -3.2748, NULL, 3),
+        ('Testing Waymarker',
+         'This is a test.',
+         'JKL901', 51.4959, -3.2033, NULL, 3)
 ON DUPLICATE KEY UPDATE
     name = VALUES(name),
     description = VALUES(description),
