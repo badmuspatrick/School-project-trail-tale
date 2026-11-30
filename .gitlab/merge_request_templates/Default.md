@@ -1,14 +1,15 @@
-What and why?
+### What and why?
 
 Include a description of what you did, and why it was done here.
 
 Closes #
-How to test
+
+### How to test
 
 * [ ] Test 1 (PLEASE INCLUDE TESTS!)
 * [ ] Test 2 
 
-Definition of Done
+### Definition of Done
 
 * [ ] All acceptance criteria met, and marked as complete on the issue in GitLab
 * [ ] Manually tested for each of the entries in the acceptance criteria
@@ -18,7 +19,7 @@ Definition of Done
 * [ ] Documentation updated to reflect any changes
 * [ ] Any AI-assisted code has been reviewed and tested, and the author can explain it
 
-AI use
+### AI use
 
 * [ ] No AI tools used
 * [ ] AI used: If yes how and where?
