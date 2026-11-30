@@ -40,3 +40,75 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+tasks.named('processResources') {
+	from('database/seed-data.sql') {
+		into 'db'
+		rename { 'seed-data.sql' }
+	}
+}
+
+def localOsName = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+def localDbHost = System.getenv('DB_HOST') ?: '127.0.0.1'
+def localDbPort = Integer.parseInt(System.getenv('DB_PORT') ?: '3306')
+
+tasks.register('startLocalMariaDb') {
+	group = 'application'
+	description = 'Starts the local MariaDB service on macOS or Windows and waits for port 3306.'
+
+	doLast {
+		logger.lifecycle("Starting local MariaDB on ${localDbHost}:${localDbPort}...")
+
+		if (localOsName.contains('mac')) {
+			project.providers.exec {
+				commandLine 'brew', 'services', 'start', 'mariadb'
+			}.result.get()
+		} else if (localOsName.contains('windows')) {
+			def windowsStartScript = '''
+$service = Get-Service | Where-Object { $_.Name -match 'MariaDB' } | Select-Object -First 1
+if ($null -eq $service) {
+    Write-Error 'No MariaDB Windows service was found.'
+    exit 1
+}
+if ($service.Status -ne 'Running') {
+    Start-Service -Name $service.Name
+}
+'''
+
+			project.providers.exec {
+				commandLine 'powershell', '-NoProfile', '-NonInteractive', '-Command', windowsStartScript
+			}.result.get()
+		} else {
+			logger.lifecycle('Automatic MariaDB startup is only configured for macOS and Windows; continuing without starting it.')
+			return
+		}
+
+		def connected = false
+		for (int attempt = 0; attempt < 30 && !connected; attempt++) {
+			def socket = new java.net.Socket()
+			try {
+				socket.connect(new java.net.InetSocketAddress(localDbHost, localDbPort), 500)
+				connected = true
+			} catch (java.io.IOException ignored) {
+				Thread.sleep(500)
+			} finally {
+				if (!socket.isClosed()) {
+					socket.close()
+				}
+			}
+		}
+
+		if (!connected) {
+			throw new GradleException("MariaDB did not become available at ${localDbHost}:${localDbPort}.")
+		}
+
+		logger.lifecycle("MariaDB is ready at ${localDbHost}:${localDbPort}.")
+	}
+}
+
+tasks.named('bootRun') {
+	dependsOn tasks.named('startLocalMariaDb')
+	doFirst {
+		logger.lifecycle('Starting the TrailTales Spring Boot server on port 8080...')
+	}
+}
