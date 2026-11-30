@@ -199,4 +199,81 @@ class ParkServiceTest {
         verify(parkRepository, never()).delete(any(Park.class));
     }
 
+
+    @Test
+    void createParkRejectsInvalidLatitude() {
+        Park park = new Park();
+        park.setName("Test Park");
+        park.setLocation("Cardiff");
+        park.setLatitude(91.0);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> parkService.createPark(park)
+        );
+
+        assertEquals(
+                "Latitude must be between -90 and 90.",
+                exception.getMessage()
+        );
+
+        verify(parkRepository, never()).save(any(Park.class));
+    }
+
+
+    @Test
+    void createParkRejectsInvalidLongitude() {
+        Park park = new Park();
+        park.setName("Test Park");
+        park.setLocation("Cardiff");
+        park.setLongitude(181.0);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> parkService.createPark(park)
+        );
+
+        assertEquals(
+                "Longitude must be between -180 and 180.",
+                exception.getMessage()
+        );
+
+        verify(parkRepository, never()).save(any(Park.class));
+    }
+
+
+    @Test
+    void createParkAcceptsCoordinateBoundaryValues() {
+        Park minimumPark = new Park();
+        minimumPark.setName("Minimum Coordinates Park");
+        minimumPark.setLocation("Test Location");
+        minimumPark.setLatitude(-90.0);
+        minimumPark.setLongitude(-180.0);
+
+        Park maximumPark = new Park();
+        maximumPark.setName("Maximum Coordinates Park");
+        maximumPark.setLocation("Test Location");
+        maximumPark.setLatitude(90.0);
+        maximumPark.setLongitude(180.0);
+
+        assertDoesNotThrow(() -> parkService.createPark(minimumPark));
+        assertDoesNotThrow(() -> parkService.createPark(maximumPark));
+
+        verify(parkRepository).save(minimumPark);
+        verify(parkRepository).save(maximumPark);
+    }
+    
+    @Test
+    void createParkAcceptsMissingCoordinates() {
+        Park park = new Park();
+        park.setName("Park Without Coordinates");
+        park.setLocation("Cardiff");
+
+        // Latitude and Longitude are intentionally left null.
+
+        assertDoesNotThrow(() -> parkService.createPark(park));
+
+        verify(parkRepository).save(park);
+    }
+
 }
