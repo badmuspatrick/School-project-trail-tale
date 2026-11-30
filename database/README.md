@@ -32,8 +32,8 @@ Create it once using a local MariaDB administrator account:
 mariadb -u root -p -e "CREATE DATABASE IF NOT EXISTS trailtales CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
 
-On later starts, Spring Boot runs `src/main/resources/db/schema.sql` and
-`src/main/resources/db/data.sql` automatically.
+On later starts, Spring Boot runs `src/main/resources/db/schema.sql` and the
+Gradle-copied `database/seed-data.sql` automatically.
 
 > `database/trailtales.sql` remains available as a destructive reset script.
 > Run it only when you intentionally want to reset local data. Normal

@@ -39,6 +39,13 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+tasks.named('processResources') {
+	from('database/seed-data.sql') {
+		into 'db'
+		rename { 'seed-data.sql' }
+	}
+}
+
 def localOsName = System.getProperty('os.name').toLowerCase(Locale.ROOT)
 def localDbHost = System.getenv('DB_HOST') ?: '127.0.0.1'
 def localDbPort = Integer.parseInt(System.getenv('DB_PORT') ?: '3306')

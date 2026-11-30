@@ -43,15 +43,10 @@ FLUSH PRIVILEGES;
 
 Replace `<password-from-.env>` before running the SQL command.
 
-After the schema has been created, run the sample login data as the
-`trailtale` database user:
-
-```bash
-mariadb -h 127.0.0.1 -P 3306 -u trailtale -p trailtales < database/seed-data.sql
-```
-
-The sample accounts are `admin`/`admin`, `user`/`user`, and
-`superuser`/`user`. These passwords are for local development only.
+The sample accounts and waymarkers in `database/seed-data.sql` are loaded
+automatically when the application starts. The sample accounts are
+`admin`/`admin`, `user`/`user`, and `superuser`/`user`. These passwords are for
+local development only.
 
 Use a firewall or VPN to restrict access to the MariaDB server. Replace this
 development password before using the database outside the team environment.
