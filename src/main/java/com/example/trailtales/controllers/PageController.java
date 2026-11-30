@@ -25,4 +25,13 @@ public class PageController {
     public String myTrails() {
         return "myTrails";
     }
+
+    @GetMapping("/browsetrails")
+    public String browsetrails() {return "browsetrails";}
+
+    @GetMapping("/trail-details")
+    public String showTrailDetails() {return "trail-details";}
+
+    @GetMapping("/trail-map")
+    public String showTrailMap() {return "trail-map";}
 }
