@@ -37,7 +37,7 @@
     font: inherit;
 }
 
-.login-form button {
+.login-form button[type="submit"] {
     padding: var(--spacing-md);
     background: var(--color-primary);
     color: var(--color-text-inverted);
@@ -50,4 +50,45 @@
     padding: var(--spacing-md);
     border: 1px solid var(--color-error-border);
     margin-bottom: var(--spacing-md);
+}
+
+.account-toggle {
+    display: flex;
+    border: 1px solid var(--color-border);
+    margin-bottom: var(--spacing-lg);
+}
+
+.account-toggle button {
+    flex: 1;
+    padding: var(--spacing-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: none;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.account-toggle button.active {
+    background: var(--color-primary);
+    color: var(--color-text-inverted);
+}
+
+.login-form[hidden] {
+    display: none;
+}
+
+.text-link {
+    background: none;
+    border: none;
+    padding: var(--spacing-sm);
+    color: var(--color-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.account-switch {
+    text-align: center;
+    justify-content: center;
 }
