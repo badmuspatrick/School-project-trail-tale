@@ -49,6 +49,9 @@
                    th:field="*{location}"
                    maxlength="150"
                    required>
+            <p id="location-error"
+               role="alert"
+               hidden></p>
         </div>
 
         <div>
@@ -66,6 +69,9 @@
                    min="-90"
                    max="90"
                    step="any">
+            <p id="latitude-error"
+               role="alert"
+               hidden></p>
         </div>
 
         <div>

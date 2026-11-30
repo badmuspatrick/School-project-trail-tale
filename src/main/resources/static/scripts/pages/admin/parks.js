@@ -3,6 +3,9 @@ $(document).ready(function () {
     const nameInput = $('#name');
     const nameError = $('#name-error');
 
+    const locationInput = $("#location");
+    const locationError = $("#location-error");
+
     function validateParkName() {
         const name = nameInput.val().trim();
 
@@ -21,10 +24,32 @@ $(document).ready(function () {
     nameInput.on('input', function () {
         validateParkName();
     })
-    //stop the form from submitting if the name is invalid
-    nameInput.closest("form").on("submit", function (e) {
-        if (!validateParkName()) {
-            e.preventDefault();
+    //stop the form from submitting if the name or location is invalid
+    nameInput.closest("form").on("submit", function (event) {
+        const isNameValid = validateParkName();
+        const isLocationValid = validateParkLocation();
+
+        if (!isNameValid || !isLocationValid) {
+            event.preventDefault();
         }
     })
+
+    function validateParkLocation() {
+        const location = locationInput.val().trim();
+
+        if (location.length === 0) {
+            locationError.text("Park location cannot be empty or contain only spaces.");
+            locationError.prop("hidden", false);
+            return false;
+        }
+
+        locationError.text("");
+        locationError.prop("hidden", true);
+        return true;
+    }
+    locationInput.on("input", function () {
+        validateParkLocation();
+    });
+
 })
+
