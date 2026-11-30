@@ -1,5 +1,10 @@
 package com.example.trailtales.controllers;
 
+import com.example.trailtales.models.RegistrationForm;
+import com.example.trailtales.services.SignUpService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import com.example.trailtales.models.WaymarkerIssueType;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import org.springframework.security.core.Authentication;
@@ -7,13 +12,25 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.ServletException;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Controller
+@RequiredArgsConstructor
 public class AccountController {
-    // Stop an authenticated user accessing /login without signing out.
+
+    private final PasswordEncoder passwordEncoder;
+    private final SignUpService signUpService;
+
+    // This route authenticates users for login.
     @GetMapping("/login")
     public String login(Authentication authentication) {
 
+        // Stop an authenticated user accessing /login without signing out.
         // Just redirect back to /index
         if (authentication != null && authentication.isAuthenticated()) {
             return "redirect:/index";
@@ -25,6 +42,43 @@ public class AccountController {
     @GetMapping("/admin")
     public String admin() {
         return "admin";
+    }
+
+    // Modified from 6. Implement User Registration Feature:
+    // https://www.codejava.net/frameworks/spring-boot/user-registration-and-login-tutorial
+    @PostMapping("/signup")
+    public String processSignUp(RegistrationForm registrationForm, Model model,
+                                HttpServletRequest httpServletRequest) {
+
+        System.out.println("Registration request received");
+
+        List<String> errors = signUpService.validateRegistration(registrationForm);
+
+        if (!errors.isEmpty()) {
+            model.addAttribute("registrationErrors", errors);
+            model.addAttribute("showRegisterForm", true);
+
+            return "login";
+        }
+
+        // Create the account calling createAccount from SignUpService
+        signUpService.createAccount(registrationForm, passwordEncoder);
+
+        // RESOURCE USED:
+        // https://docs.spring.io/spring-security/reference/servlet/integrations/servlet-api.html#servletapi-login
+        // Partially modified implementation
+        // This authenticates the user immediately after sign-up, so you dont have to log in after
+        // ...creating an account successfully
+        try{
+            httpServletRequest.login(
+                    registrationForm.getUsername(),
+                    registrationForm.getPassword()
+            );
+        } catch (ServletException e) {
+            return "redirect:/login?signupSuccess";
+        }
+
+        return "redirect:/index?signupSuccess";
     }
 
     @GetMapping("/account")

@@ -7,20 +7,48 @@
     <link rel="stylesheet" th:href="@{/styles/base.css}">
     <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+    <script th:src="@{/scripts/pages/login.js}" defer></script>
+    <script th:src="@{/scripts/status-message.js}" defer></script>
+    <script th:src="@{/scripts/get-present-date.js}" defer></script>
     <title>Log in or Sign up</title>
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 <main class="login-page">
-    <div class="login-container">
+    <div th:data-show-register="${showRegisterForm == true}" class="login-container">
         <h1>TrailTales</h1>
-        <h2>Log in to your account</h2>
+        <h2 id="form-title">Log in to your account</h2>
 
+        <div class="account-toggle">
+            <button type="button" id="login-toggle"
+                    class="active">
+                Log in
+            </button>
+
+            <button type="button" id="signup-toggle">
+                Sign Up
+            </button>
+        </div>
+
+        <!-- Incorrect username/password message -->
         <div th:if="${param.error}" class="login-error">
             Incorrect username or password. Please try again.
         </div>
 
-        <form th:action="@{/login}" method="post" class="login-form">
+        <!-- Sign up error messages -->
+        <div th:if="${registrationErrors != null}" class="login-error">
+            <ul>
+                <li th:each="error : ${registrationErrors}" th:text="${error}"></li>
+            </ul>
+        </div>
+
+        <!-- In case the automatic log in doesnt work, tell the user the account was created -->
+        <div th:if="${param.signupSuccess}" class="status-message">
+            Account created successfully. Please log in.
+        </div>
+
+        <!-- Log in form -->
+        <form th:action="@{/login}" method="post" class="login-form" id="login-form">
             <div class="form-group">
                 <label for="username">Username</label>
                 <input type="text" id="username" name="username" placeholder="Enter your username" required>
@@ -30,6 +58,31 @@
                 <input type="password" id="password" name="password" placeholder="Enter your password" required>
             </div>
             <button type="submit">Log in</button>
+            <p class="account-switch">Don't have an account?<button type="button" id="signup-link" class="text-link">Sign up</button></p>
+        </form>
+
+        <!-- Sign in form -->
+        <form th:action="@{/signup}" method="post"
+              id="signup-form" class="login-form" hidden>
+            <div class="form-group">
+                <label for="signup-username">Date of Birth:</label>
+                <!-- I asked ChatGPT what is a reasonable minimum DOB here. It said 1900 -->
+                <input type="date" id="signup-date-of-birth" name="dateOfBirth" min="1900-01-01" max="2026-11-26"/>
+            </div>
+            <div class="form-group">
+                <label for="signup-username">Username</label>
+                <input type="text" id="signup-username" name="username" placeholder="Enter a username" required>
+            </div>
+            <div class="form-group">
+                <label for="signup-password">Password</label>
+                <input type="password" id="signup-password" name="password" placeholder="Enter a password" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm-password">Confirm password</label>
+                <input type="password" id="confirm-password" name="confirmPassword" placeholder="Re-enter password" required>
+            </div>
+            <button type="submit">Create my account</button>
+            <p class="account-switch">Already have an account?<button type="button" id="login-link" class="text-link">Log in</button></p>
         </form>
     </div>
 </main>

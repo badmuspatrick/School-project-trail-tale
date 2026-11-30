@@ -18,6 +18,7 @@ public class SecurityConfig {
             "/login",
             "/waymarker/**",
             "/index",
+            "/signup",
             "/",
             "/discover",
             "/leaderboard",
@@ -54,7 +55,7 @@ public class SecurityConfig {
                 .requestMatchers(ENDPOINTS_ADMIN).hasRole("ADMIN")
                 .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login")
-                    .defaultSuccessUrl("/index", true)
+                    .defaultSuccessUrl("/index?loginSuccess", true)
                     .failureUrl("/login?error"))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
