@@ -1,11 +1,38 @@
 package com.example.trailtales.repositories;
 
 import com.example.trailtales.models.Waymarker;
-import org.springframework.data.jpa.repository.JpaRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
-public interface WaymarkerRepository extends JpaRepository<Waymarker, Integer> {
+@Repository
+@RequiredArgsConstructor
+public class WaymarkerRepository {
 
-    Optional<Waymarker> findByAccessCode(String code);
+    private final JdbcTemplate jdbc;
+
+    public Optional<Waymarker> findWaymarkerByAccessCode(String accessCode) {
+        List<Waymarker> waymarkerList = jdbc.query(
+                "SELECT * FROM waymarkers WHERE access_code = ?",
+                (rs, rowNumber) -> {
+                    Waymarker waymarker = new Waymarker();
+
+                    waymarker.setId(rs.getInt("id"));
+                    waymarker.setName(rs.getString("name"));
+                    waymarker.setAccessCode(rs.getString("access_code"));
+                    waymarker.setDescription(rs.getString("description"));
+                    waymarker.setImagePath(rs.getString("image_path"));
+                    waymarker.setLatitude(rs.getDouble("latitude"));
+                    waymarker.setLongitude(rs.getDouble("longitude"));
+
+                    return waymarker;
+                },
+                accessCode
+        );
+
+        return waymarkerList.stream().findFirst();
+    }
 }
