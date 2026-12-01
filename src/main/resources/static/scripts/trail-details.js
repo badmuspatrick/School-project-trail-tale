@@ -35,8 +35,8 @@ async function loadTrailDetails() {
 
         details.hidden = false;
         status.textContent = '';
-        const map = initialiseMap();
-        await loadWaymarkers(id);
+        const map = await initialiseMap(id);
+        // await loadWaymarkers(id); - dont need to call this anymore
 
     } catch {
         status.textContent = 'We could not load this trail. Please check your connection and try again.';
@@ -73,31 +73,51 @@ async function loadWaymarkers(id) {
         status.textContent = items.length === 0
             ? 'No waymarkers have been added to this trail yet.'
             : '';
-    } catch {
+
+        // Dan: just added this to return the waymarker array and added JS errors.
+        return waymarkers;
+    } catch (error) {
+        console.error(error);
         status.textContent = 'We couldn’t load the waymarkers. Please try again.';
     }
 }
 
-// Resource used to learn the Leaflet map methods: https://leafletjs.com/reference-1.9.4.html#marker
+// Resource used to learn the Leaflet map methods and options: https://leafletjs.com/reference-1.9.4.html#marker
 
-function initialiseMap() {
-    // Create leaflet map and use setview to set the coordinates and zoom
-    const map = L.map('trail-map').setView(
-        [51.4816, -3.1791],
-        14
-    );
+async function initialiseMap(id) {
+    const status = document.getElementById('trail-map-message');
 
-    // Loads the actual map/tile from openstreetmap
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19, attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    status.textContent = "Map loading...";
 
-    L.marker([51.4816, -3.1791], {title: "Cardiff"}).bindTooltip('Cardiff', {
-        permanent: true,
-        direction: 'top'}).addTo(map)
+    try {
+        // Create leaflet map and use setview to set the coordinates and zoom
+        const map = L.map('trail-map').setView(
+            [51.4816, -3.1791],
+            14
+        );
 
-    return map;
+        // Loads the actual map/tile from openstreetmap
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19, attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Load waymarkers from Gak's loadWaymarkers fucntion
+        const waymarkers = await loadWaymarkers(id);
+
+        // Plot each waymarker on the map
+        waymarkers.forEach(waymarker => {
+            const label = document.createElement('span');
+            label.textContent = waymarker.name;
+
+            L.marker([waymarker.latitude, waymarker.longitude], {title: waymarker.name}).bindTooltip(
+                label, {permanent: true, direction: 'top'}).addTo(map);
+        });
+        return map;
+    } catch (error) {
+        console.error("Map failed to load:", error);
+        status.textContent = "We couldn't load the map. Please refresh and try again.";
+    }
 }
 
 loadTrailDetails();
