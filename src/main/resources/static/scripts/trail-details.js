@@ -106,7 +106,8 @@ async function initialiseMap(id) {
             const label = document.createElement('span');
             label.textContent = `${waymarker.trailOrder}. ${waymarker.name}`;
 
-            L.marker([waymarker.latitude, waymarker.longitude], {title: waymarker.name}).bindTooltip(
+            L.marker([waymarker.latitude, waymarker.longitude], {title: waymarker.trailOrder + ". "
+            + waymarker.name}).bindTooltip(
                 label, {permanent: true, direction: 'top'}).addTo(map);
         });
 
