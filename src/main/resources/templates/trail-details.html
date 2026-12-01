@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/styles/base.css}">
     <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/trailDetails.css}">
     <!-- Leaflet (maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -21,7 +22,6 @@
     <section id="trail-details" hidden>
         <h1 id="trail-name"></h1>
         <p id="trail-description"></p>
-        <h2>Trail Map</h2>
         <div class="trail-map-container">
             <div id="trail-map"></div>
             <p id="trail-map-message" role="status" hidden></p>
