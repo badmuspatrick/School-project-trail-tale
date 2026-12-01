@@ -21,7 +21,7 @@ public class WaymarkerController {
     }
 
     private Waymarker findWaymarker(String accessCode) {
-        Optional<Waymarker> result = waymarkerRepository.findByAccessCode(accessCode);
+        Optional<Waymarker> result = waymarkerRepository.findWaymarkerByAccessCode(accessCode);
 
         return result.orElse(null);
     }
