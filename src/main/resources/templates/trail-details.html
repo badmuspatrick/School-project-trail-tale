@@ -24,6 +24,13 @@
         <p id="trail-description"></p>
         <div class="trail-map-container">
             <div id="trail-map"></div>
+            <div id="trail-map-placeholder" hidden>
+                <div class="map-empty-message">
+                    <img id="no-waymarkers-icon" th:src="@{/assets/icons/unavailable-location-svgrepo-com.svg}" alt="No waymarkers found">
+                    <h2>No waymarkers available.</h2>
+                    <p>This trail does not have any waymarkers yet.</p>
+                </div>
+            </div>
             <p id="trail-map-message" role="status" hidden></p>
         </div>
         <dl>

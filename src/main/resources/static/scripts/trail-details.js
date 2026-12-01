@@ -87,6 +87,21 @@ async function loadWaymarkers(id) {
 async function initialiseMap(id) {
     const status = document.getElementById('trail-map-message');
 
+    // Load waymarkers from Gak's loadWaymarkers fucntion
+    const waymarkers = await loadWaymarkers(id);
+
+    if(!waymarkers) {
+        return;
+    }
+
+    // Display a placeholder image if no waymarkers are found.
+    // This avoids unnecessarily loading map tiles if no waymarkers are found.
+    if (waymarkers.length === 0) {
+        document.getElementById('trail-map').hidden = true;
+        document.getElementById('trail-map-placeholder').hidden = false;
+        return;
+    }
+
     status.textContent = "Map loading...";
 
     try {
@@ -97,9 +112,6 @@ async function initialiseMap(id) {
             maxZoom: 19, attribution:
                 '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
-
-        // Load waymarkers from Gak's loadWaymarkers fucntion
-        const waymarkers = await loadWaymarkers(id);
 
         // Plot each waymarker on the map
         waymarkers.forEach(waymarker => {
