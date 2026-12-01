@@ -1,0 +1,615 @@
+.index-page {
+    --index-blue: #204a7b;
+    --index-blue-dark: #183d67;
+    --index-green: #26764f;
+    --index-map-green: #c5dcbd;
+    --index-map-bg: #e8ede8;
+    --index-ink: #171717;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 0;
+    background: #000;
+    color: var(--index-ink);
+}
+
+.index-page *,
+.index-page *::before,
+.index-page *::after {
+    box-sizing: border-box;
+}
+
+.trail-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: #303030;
+    box-shadow: none;
+}
+
+.index-page .navigation-bar {
+    min-height: 96px;
+    padding: 22px 24px;
+    border: 0;
+    border-radius: 0;
+    background: var(--index-blue);
+    color: #fff;
+}
+
+.index-page .navigation-bar > p {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 32px);
+    font-weight: 700;
+}
+
+.index-page .navigation-bar > p a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+}
+
+.index-page .brand-mark,
+.index-page .account-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+}
+
+.index-page .brand-mark svg,
+.index-page .account-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+}
+
+.index-page .brand-label-index {
+    display: inline;
+}
+
+.index-page .brand-label-default {
+    display: none;
+}
+
+.index-page .navigation-bar nav ul {
+    gap: 14px;
+}
+
+.index-page .navigation-bar nav li:first-child {
+    display: none;
+}
+
+.index-page .navigation-bar li:not(:first-child) {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.index-page .navigation-bar .login-link,
+.index-page .navigation-bar .account-dropdown summary,
+.index-page .navigation-bar .nav-icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-size: 0;
+}
+
+.index-page .navigation-bar .nav-icon-link {
+    padding: 4px;
+}
+
+.index-page .navigation-bar .nav-icon-link .nav-icon {
+    width: 29px;
+    height: 29px;
+}
+
+.index-page .navigation-bar .login-link .account-icon,
+.index-page .navigation-bar .account-dropdown .account-icon {
+    width: 34px;
+    height: 34px;
+}
+
+.index-page .navigation-bar .account-dropdown summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.index-page .navigation-bar .account-dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+.index-page .navigation-bar .account-dropdown-menu {
+    right: 0;
+    top: calc(100% + 12px);
+    overflow: hidden;
+    min-width: 180px;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.index-page .main-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin: 0;
+}
+
+.index-page .exploring-park {
+    padding: 0 22px 22px;
+    background: var(--index-blue);
+}
+
+.index-page .section-eyebrow {
+    margin: 0;
+    padding: 22px 22px 6px;
+    border-radius: 23px 23px 0 0;
+    background: #fff;
+    color: #666;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.index-page .location-selector {
+    position: relative;
+    background: #fff;
+    border-radius: 0 0 23px 23px;
+}
+
+.index-page .location-selector summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 88px;
+    padding: 8px 22px 22px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.index-page .location-selector summary::-webkit-details-marker {
+    display: none;
+}
+
+.index-page .park-icon {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    color: var(--index-green);
+}
+
+.index-page .park-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.index-page .park-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.index-page .park-name {
+    font-size: clamp(23px, 2.2vw, 29px);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.index-page .park-location {
+    margin-top: 7px;
+    color: #777;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.index-page .location-chevron {
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    border-right: 2px solid #111;
+    border-bottom: 2px solid #111;
+    transform: rotate(45deg) translateY(-3px);
+    transition: transform 160ms ease;
+}
+
+.index-page .location-selector[open] .location-chevron {
+    transform: rotate(225deg) translate(-2px, -2px);
+}
+
+.index-page .location-options {
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: 5;
+    padding: 0 22px 18px;
+    border-radius: 0 0 23px 23px;
+    background: #fff;
+}
+
+.index-page .location-options button {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 0;
+    border: 0;
+    border-top: 1px solid #e4e4e4;
+    background: transparent;
+    color: var(--index-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.index-page .location-options button span {
+    color: #777;
+}
+
+.index-page .trail-map {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    background: var(--index-map-bg);
+}
+
+.index-page .map-surface {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    flex: 0 0 440px;
+    min-height: 440px;
+    overflow: hidden;
+    background: var(--index-map-bg);
+}
+
+.index-page #trail-map {
+    z-index: 0;
+    width: 100%;
+    height: 440px;
+    min-height: 440px;
+}
+
+.index-page .map-loading-overlay {
+    position: absolute;
+    z-index: 1000;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--index-map-bg);
+    color: #4f5e55;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.index-page .map-surface:not(.map-loading) .map-loading-overlay {
+    display: none;
+}
+
+.index-page .map-loading-spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid #c5d5c8;
+    border-top-color: var(--index-green);
+    border-radius: 50%;
+    animation: map-spinner 800ms linear infinite;
+}
+
+@keyframes map-spinner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.index-page .nearby-badge {
+    position: absolute;
+    z-index: 4;
+    top: 30px;
+    left: 30%;
+    padding: 13px 24px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #4f5e55;
+    font-size: clamp(14px, 1.7vw, 19px);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.index-page .park-shape {
+    position: absolute;
+    top: 0;
+    right: 28%;
+    bottom: 0;
+    width: 47%;
+    background: var(--index-map-green);
+    clip-path: polygon(42% 0, 100% 0, 100% 100%, 0 100%, 23% 66%, 49% 37%);
+}
+
+.index-page .map-road {
+    position: absolute;
+    z-index: 1;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.9);
+    transform-origin: left center;
+}
+
+.index-page .road-one {
+    top: 22%;
+    left: 28%;
+    width: 43%;
+    transform: rotate(13deg);
+}
+
+.index-page .road-two {
+    top: 75%;
+    left: 25%;
+    width: 55%;
+    transform: rotate(-12deg);
+}
+
+.index-page .road-three {
+    top: 59%;
+    left: 45%;
+    width: 48%;
+    transform: rotate(8deg);
+}
+
+.index-page .trail-route {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.index-page .trail-route path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.index-page .route-shadow {
+    stroke: rgba(255, 255, 255, 0.96);
+    stroke-width: 5.4;
+}
+
+.index-page .route-line {
+    stroke: #a4784d;
+    stroke-width: 1.5;
+    stroke-dasharray: 3.2 2.3;
+}
+
+.index-page .waymarker {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: clamp(38px, 4.4vw, 58px);
+    height: clamp(38px, 4.4vw, 58px);
+    border: 5px solid #fff;
+    border-radius: 50%;
+    background: var(--index-green);
+    color: #fff;
+    font-size: clamp(16px, 1.7vw, 23px);
+    font-weight: 700;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+.index-page .waymarker-one { bottom: 22%; left: 40%; }
+.index-page .waymarker-two { bottom: 43%; left: 46%; }
+.index-page .waymarker-three { top: 27%; left: 58%; }
+.index-page .waymarker-four { top: 14%; left: 68%; }
+
+.index-page .user-location {
+    position: absolute;
+    z-index: 4;
+    right: 53%;
+    bottom: 16%;
+    width: 24px;
+    height: 24px;
+    border: 5px solid #fff;
+    border-radius: 50%;
+    background: #2469d8;
+    box-shadow: 0 0 0 10px rgba(94, 157, 199, 0.42);
+}
+
+.index-page .trail-info {
+    padding: 28px 22px 26px;
+    background: #303030;
+    color: #f7f7f7;
+}
+
+.index-page .trail-progress {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.index-page .trail-progress h2 {
+    margin: 0;
+    font-size: clamp(23px, 2.2vw, 29px);
+    line-height: 1.15;
+}
+
+.index-page .trail-progress p {
+    margin: 9px 0 0;
+    color: #eee;
+    font-size: clamp(16px, 1.7vw, 20px);
+}
+
+.index-page .trail-progress strong {
+    margin-top: 7px;
+    color: #00bd60;
+    font-size: clamp(24px, 2.6vw, 34px);
+    font-weight: 500;
+}
+
+.index-page .waymarker-progress {
+    height: 13px;
+    margin: 23px 0 21px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #1b1b1b;
+}
+
+.index-page .waymarker-progress span {
+    display: block;
+    width: 33.333%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--index-green);
+}
+
+.index-page .scan-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 64px;
+    border: 0;
+    border-radius: 35px;
+    background: #fff;
+    color: #111;
+    font-size: clamp(18px, 2vw, 24px);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.index-page .scan-button:hover {
+    background: #e8f0eb;
+}
+
+.index-page .scan-icon {
+    position: relative;
+    width: 23px;
+    height: 23px;
+    border: 3px solid currentColor;
+    border-radius: 4px;
+}
+
+.index-page .scan-icon::before,
+.index-page .scan-icon::after {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    content: "";
+}
+
+.index-page .scan-icon::before {
+    top: -4px;
+    left: -4px;
+    border-right: 3px solid #111;
+    border-bottom: 3px solid #111;
+}
+
+.index-page .scan-icon::after {
+    right: -4px;
+    bottom: -4px;
+    border-top: 3px solid #111;
+    border-left: 3px solid #111;
+}
+
+.index-page .centre-map-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 21px 0 0;
+    border: 0;
+    background: transparent;
+    color: #d7d7d7;
+    font-size: clamp(16px, 1.7vw, 21px);
+    cursor: pointer;
+}
+
+.index-page .centre-icon {
+    font-size: 26px;
+    line-height: 0.7;
+}
+
+@media (max-width: 640px) {
+    .trail-shell {
+        min-height: 100svh;
+    }
+
+    .index-page .navigation-bar {
+        border-radius: 0;
+    }
+
+    .index-page .exploring-park {
+        padding-right: 12px;
+        padding-bottom: 12px;
+        padding-left: 12px;
+    }
+
+    .index-page .section-eyebrow {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .index-page .location-selector summary {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .index-page .park-location {
+        font-size: 16px;
+    }
+
+    .index-page .nearby-badge {
+        top: 18px;
+        left: 18px;
+        padding: 10px 15px;
+    }
+
+    .index-page .map-surface {
+        height: 310px;
+        flex-basis: 310px;
+        min-height: 310px;
+    }
+
+    .index-page #trail-map {
+        height: 310px;
+        min-height: 310px;
+    }
+
+    .index-page .park-shape {
+        right: 7%;
+        width: 69%;
+    }
+
+    .index-page .waymarker-one { left: 34%; }
+    .index-page .waymarker-two { left: 42%; }
+    .index-page .waymarker-three { left: 58%; }
+    .index-page .waymarker-four { left: 72%; }
+
+    .index-page .user-location {
+        right: 38%;
+    }
+
+    .index-page .trail-info {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+}
