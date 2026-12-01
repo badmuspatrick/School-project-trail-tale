@@ -97,10 +97,17 @@ VALUES ('Old Oak Tree',
         'DEF456', 51.4875, -3.2735, NULL, 2),
        ('Stone Bridge',
         'An old stone bridge over the stream. Listen for the water running underneath.',
+
+        'GHI789', 51.4881, -3.2748, NULL),
+       ('Fern Grove',
+        'A peaceful area filled with ferns and woodland plants.',
+        'JKL012', 51.4890, -3.2755, NULL)
+
         'GHI789', 51.4881, -3.2748, NULL, 3),
         ('Testing Waymarker',
          'This is a test.',
          'JKL901', 51.4959, -3.2033, NULL, 3)
+
 ON DUPLICATE KEY UPDATE
     name = VALUES(name),
     description = VALUES(description),

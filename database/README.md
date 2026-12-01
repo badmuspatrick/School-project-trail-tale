@@ -22,21 +22,23 @@ brew services start mariadb
 
 If MariaDB is already installed, only the second command is needed.
 
-## 2. Create the database and tables
+## 2. Create the local database
 
-From the project root, run the schema script using a local MariaDB
-administrator account:
+The application initializes the tables and seed data automatically when it
+starts. The database itself must exist before Spring Boot can connect to it.
+Create it once using a local MariaDB administrator account:
 
 ```bash
-mariadb -u root -p < database/trailtales.sql
+mariadb -u root -p -e "CREATE DATABASE IF NOT EXISTS trailtales CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
 
-The script creates the `trailtales` database, users, roles, adult/child
-groups, user-role relationships, waymarkers, issue reports, and the
-`user_authorities` view.
+On later starts, Spring Boot runs `src/main/resources/db/schema.sql` and the
+Gradle-copied `database/seed-data.sql` automatically.
 
-> The schema script drops and recreates TrailTales tables. Run it only during
-> initial setup or when you intentionally want to reset local data.
+> `database/trailtales.sql` remains available as a destructive reset script.
+> Run it only when you intentionally want to reset local data. Normal
+> application startup uses the idempotent scripts under
+> `src/main/resources/db/`.
 
 ## 3. Create the local application user
 
@@ -50,12 +52,12 @@ Run:
 
 ```sql
 CREATE USER IF NOT EXISTS 'trailtale'@'127.0.0.1'
-IDENTIFIED BY 'team-4';
+IDENTIFIED BY '<local-db-password>';
 
 ALTER USER 'trailtale'@'127.0.0.1'
-IDENTIFIED BY 'team-4';
+IDENTIFIED BY '<local-db-password>';
 
-GRANT SELECT, INSERT, UPDATE, DELETE
+GRANT ALL PRIVILEGES
 ON trailtales.*
 TO 'trailtale'@'127.0.0.1';
 
@@ -65,17 +67,20 @@ EXIT;
 
 These credentials are for local development only.
 
-## 4. Load sample login accounts
+## 4. Start the application
 
 Run:
 
 ```bash
-mariadb -h 127.0.0.1 -P 3306 \
-  -u trailtale -p trailtales \
-  < database/seed-data.sql
+bash gradlew bootRun
 ```
 
-When prompted, enter `team-4`.
+On macOS, Gradle starts MariaDB through Homebrew. On Windows, it starts the
+installed MariaDB Windows service. Gradle waits for MariaDB to accept TCP
+connections before Spring Boot starts.
+
+The application then creates the tables and populates the sample accounts and
+waymarkers during startup. No separate seed command is required.
 
 The sample accounts are:
 
@@ -96,11 +101,11 @@ cp .env.example .env
 The local `../.env` should contain:
 
 ```env
-DB_HOST=localhost
+DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=trailtales
 DB_USERNAME=trailtale
-DB_PASSWORD=team-4
+DB_PASSWORD=<local-db-password>
 ```
 
 Do not commit `../.env`. It is ignored by Git. Commit changes to `.env.example`
@@ -118,7 +123,7 @@ Host:     127.0.0.1
 Port:     3306
 Database: trailtales
 User:     trailtale
-Password: team-4
+Password: <local-db-password>
 ```
 
 Click **Test Connection**, download the MariaDB driver if prompted, and then

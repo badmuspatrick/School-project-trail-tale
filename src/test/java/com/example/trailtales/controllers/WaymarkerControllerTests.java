@@ -26,7 +26,7 @@ public class WaymarkerControllerTests {
         oakTree.setAccessCode("ABC123");
         oakTree.setName("Oak Tree");
 
-        when(waymarkerRepository.findByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
 
         String page = waymarkerController.showWaymarker("ABC123", new ConcurrentModel());
 
@@ -36,7 +36,7 @@ public class WaymarkerControllerTests {
     @Test
     void unknownCodeRedirectsToErrorPage() {
 
-        when(waymarkerRepository.findByAccessCode("NOPE")).thenReturn(Optional.empty());
+        when(waymarkerRepository.findWaymarkerByAccessCode("NOPE")).thenReturn(Optional.empty());
 
         String page = waymarkerController.showWaymarker("NOPE", new ConcurrentModel());
 
@@ -49,7 +49,7 @@ public class WaymarkerControllerTests {
         oakTree.setAccessCode("ABC123");
         oakTree.setName("Oak Tree");
 
-        when(waymarkerRepository.findByAccessCode("abc123")).thenReturn(Optional.of(oakTree));
+        when(waymarkerRepository.findWaymarkerByAccessCode("abc123")).thenReturn(Optional.of(oakTree));
 
         String codeResponse = waymarkerController.codeToWaymarker("abc123");
 
@@ -59,7 +59,7 @@ public class WaymarkerControllerTests {
     @Test
     void unknownEnteredCodeReturnsEmpty() {
 
-        when(waymarkerRepository.findByAccessCode("NOPE")).thenReturn(Optional.empty());
+        when(waymarkerRepository.findWaymarkerByAccessCode("NOPE")).thenReturn(Optional.empty());
 
         String codeResponse = waymarkerController.codeToWaymarker("NOPE");
 
