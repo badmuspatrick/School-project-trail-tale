@@ -35,6 +35,7 @@ async function loadTrailDetails() {
 
         details.hidden = false;
         status.textContent = '';
+        const map = initialiseMap();
         await loadWaymarkers(id);
 
     } catch {
@@ -76,4 +77,27 @@ async function loadWaymarkers(id) {
         status.textContent = 'We couldn’t load the waymarkers. Please try again.';
     }
 }
+
+// Resource used to learn the Leaflet map methods: https://leafletjs.com/reference-1.9.4.html#marker
+
+function initialiseMap() {
+    // Create leaflet map and use setview to set the coordinates and zoom
+    const map = L.map('trail-map').setView(
+        [51.4816, -3.1791],
+        14
+    );
+
+    // Loads the actual map/tile from openstreetmap
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    L.marker([51.4816, -3.1791], {title: "Cardiff"}).bindTooltip('Cardiff', {
+        permanent: true,
+        direction: 'top'}).addTo(map)
+
+    return map;
+}
+
 loadTrailDetails();

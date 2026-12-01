@@ -41,7 +41,13 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+// trailtales had been forgotten
 tasks.named('processResources') {
+	from('database/trailtales.sql') {
+		into 'db'
+		rename { 'schema.sql'}
+	}
+
 	from('database/seed-data.sql') {
 		into 'db'
 		rename { 'seed-data.sql' }
