@@ -91,14 +91,16 @@ async function initialiseMap(id) {
     const waymarkers = await loadWaymarkers(id);
 
     if(!waymarkers) {
+        showMapPlaceholder("Unable to load waymarkers",
+            "Please check your connection and try again.");
         return;
     }
 
     // Display a placeholder image if no waymarkers are found.
     // This avoids unnecessarily loading map tiles if no waymarkers are found.
     if (waymarkers.length === 0) {
-        document.getElementById('trail-map').hidden = true;
-        document.getElementById('trail-map-placeholder').hidden = false;
+        showMapPlaceholder("No waymarkers found",
+            "This trail does not have any waymarkers yet.")
         return;
     }
 
@@ -139,8 +141,16 @@ async function initialiseMap(id) {
         return map;
     } catch (error) {
         console.error("Map failed to load:", error);
-        status.textContent = "We couldn't load the map. Please refresh and try again.";
+        showMapPlaceholder("Unable to load map", "Please try again later.")
     }
+}
+
+// Used to display error or status messages relating to the map or waymarkers
+function showMapPlaceholder(title, description) {
+    document.getElementById('trail-map').hidden = true;
+    document.getElementById('trail-map-placeholder').hidden = false;
+    document.getElementById('map-placeholder-title').textContent = title;
+    document.getElementById('map-placeholder-description').textContent = description;
 }
 
 loadTrailDetails();
