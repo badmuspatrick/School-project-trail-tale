@@ -108,7 +108,9 @@ async function initialiseMap(id) {
 
             L.marker([waymarker.latitude, waymarker.longitude], {title: waymarker.trailOrder + ". "
             + waymarker.name}).bindTooltip(
-                label, {permanent: true, direction: 'top'}).addTo(map);
+                label, {permanent: true, direction: 'top'}).addTo(map).on('click', () => {
+                    window.location.href = '/waymarkers/' + waymarker.id; // We use ID instead of access_code
+            });
         });
 
         // Use fit bounds to fit the map viewport around every waymarker
