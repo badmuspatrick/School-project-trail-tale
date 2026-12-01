@@ -90,11 +90,7 @@ async function initialiseMap(id) {
     status.textContent = "Map loading...";
 
     try {
-        // Create leaflet map and use setview to set the coordinates and zoom
-        const map = L.map('trail-map').setView(
-            [51.4816, -3.1791],
-            14
-        );
+        const map = L.map('trail-map');
 
         // Loads the actual map/tile from openstreetmap
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -113,6 +109,18 @@ async function initialiseMap(id) {
             L.marker([waymarker.latitude, waymarker.longitude], {title: waymarker.name}).bindTooltip(
                 label, {permanent: true, direction: 'top'}).addTo(map);
         });
+
+        // Use fit bounds to fit the map viewport around every waymarker
+        if(waymarkers.length > 0) {
+            const coordinates = waymarkers.map(waymarker => [
+                waymarker.latitude,
+                waymarker.longitude
+            ]);
+            map.fitBounds(coordinates, {
+                padding: [50, 50],
+                maxZoom: 17
+            });
+        }
         return map;
     } catch (error) {
         console.error("Map failed to load:", error);
