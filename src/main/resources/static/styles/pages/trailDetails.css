@@ -1,5 +1,61 @@
 #trail-details {
     width: 90%;
-    max-width: 1000px;
+    max-width: 1500px;
     margin: 20px auto;
+}
+
+.trail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    margin: 12px 0 20px;
+    font-size: var(--font-size-p);
+}
+
+.trail-map-selection, .trail-waymarkers-section {
+    margin-top: var(--spacing-xl);
+}
+
+.trail-map-selection h2, .trail-waymarkers-section h2 {
+    margin-bottom: var(--spacing-sm);
+}
+
+#waymarker-list {
+    list-style: none;
+    padding: 0;
+    counter-reset: waymarker;
+}
+
+#waymarker-list li {
+    counter-increment: waymarker;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid #d8d8d8;
+}
+
+#waymarker-list li::before {
+    content: counter(waymarker);
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    color: var(--color-text-inverted);
+    font-weight: 600;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--spacing-sm);
+    border-radius: 4px;
+    background-color: var(--color-primary);
+    color: var(--color-text-inverted);
+    text-decoration: none;
+    font-weight: 500;
 }

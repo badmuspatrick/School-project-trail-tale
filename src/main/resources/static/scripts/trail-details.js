@@ -27,10 +27,11 @@ async function loadTrailDetails() {
         // Dan: Waymarker was spelt wrong so the count didnt render.
         document.getElementById('waymarker-count').textContent = trail.waymarkerCount;
 
-        const mapLink = document.getElementById('trail-map-link');
-        const mapUrl = new URL(mapLink.href);
-        mapUrl.searchParams.set('id', id);
-        mapLink.href = mapUrl.href;
+        // No longer needed V
+        // const mapLink = document.getElementById('trail-map-link');
+        // const mapUrl = new URL(mapLink.href);
+        // mapUrl.searchParams.set('id', id);
+        // mapLink.href = mapUrl.href;
 
 
         details.hidden = false;

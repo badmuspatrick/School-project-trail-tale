@@ -20,28 +20,34 @@
 <main>
     <p id="trail-status" role="status">Loading trail…</p>
     <section id="trail-details" hidden>
+        <a th:href="@{/browsetrails}" class="back-button">← Back to trails</a>
         <h1 id="trail-name"></h1>
-        <p id="trail-description"></p>
-        <div class="trail-map-container">
-            <div id="trail-map"></div>
-            <div id="trail-map-placeholder" hidden>
-                <div class="map-empty-message">
-                    <img id="no-waymarkers-icon" th:src="@{/assets/icons/unavailable-location-svgrepo-com.svg}" alt="No waymarkers found">
-                    <h2 id="map-placeholder-title"></h2>
-                    <p id="map-placeholder-description"></p>
-                </div>
-            </div>
-            <p id="trail-map-message" role="status" hidden></p>
+        <div class="trail-meta">
+            <span id="trail-location"></span>
+            <span>
+                <span id="waymarker-count"></span> waymarkers
+            </span>
         </div>
-        <dl>
-            <dt>Location</dt>
-            <dd id="trail-location"></dd>
-            <dt>Waymarkers</dt>
-            <dd id="waymarker-count"></dd>
-        </dl>
-        <p id="waymarker-status" role="status"></p>
-        <ul id="waymarker-list" aria-label="Waymarkers on this trail"></ul>
-        <a id="trail-map-link" th:href="@{/trail-map}">View Map</a>
+        <p id="trail-description"></p>
+        <section class="trail-map-selection">
+            <h2>Explore the trail</h2>
+            <div class="trail-map-container">
+                <div id="trail-map"></div>
+                <div id="trail-map-placeholder" hidden>
+                    <div class="map-empty-message">
+                        <img id="no-waymarkers-icon" th:src="@{/assets/icons/unavailable-location-svgrepo-com.svg}" alt="No waymarkers found">
+                        <h2 id="map-placeholder-title"></h2>
+                        <p id="map-placeholder-description"></p>
+                    </div>
+                </div>
+                <p id="trail-map-message" role="status" hidden></p>
+            </div>
+        </section>
+        <section class="trail-waymarkers-section">
+            <h2>Waymarkers</h2>
+            <p id="waymarker-status" role="status"></p>
+            <ul id="waymarker-list" aria-label="Waymarkers on this trail"></ul>
+        </section>
     </section>
 </main>
 
