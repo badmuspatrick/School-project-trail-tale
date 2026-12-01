@@ -104,7 +104,7 @@ async function initialiseMap(id) {
         // Plot each waymarker on the map
         waymarkers.forEach(waymarker => {
             const label = document.createElement('span');
-            label.textContent = waymarker.name;
+            label.textContent = `${waymarker.trailOrder}. ${waymarker.name}`;
 
             L.marker([waymarker.latitude, waymarker.longitude], {title: waymarker.name}).bindTooltip(
                 label, {permanent: true, direction: 'top'}).addTo(map);
