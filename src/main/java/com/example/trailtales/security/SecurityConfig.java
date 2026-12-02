@@ -28,7 +28,6 @@ public class SecurityConfig {
             "/api/trails/**",
             "/trail-details/**",
             "/trail-map/**",
-            "/waymarker/**",
             "/waymarkers/**",
             "/assets/**",
     };
