@@ -17,4 +17,11 @@ public class WaymarkerCollectionRepository {
         Integer count = jdbc.queryForObject(sql, Integer.class, user_id, waymarker_id);
         return count != null && count > 0;
     }
+
+    public void createCollectionRecord(Long user_id, Integer waymarker_id) {
+        String sql = "INSERT INTO user_waymarker_collections (collected_by_user_id, waymarker_id) " +
+                "VALUES (?, ?)";
+
+        jdbc.update(sql, user_id, waymarker_id);
+    }
 }
