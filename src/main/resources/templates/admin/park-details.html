@@ -54,8 +54,16 @@
         <a th:href="@{/admin/parks/{id}/edit(id=${park.id})}">
             Edit Park
         </a>
+    <form id="delete-park-form"
+          th:action="@{/admin/parks/{id}/delete(id=${park.id})}"
+          method="post">
+
+        <button type="submit">Delete Park</button>
+
+    </form>
     </p>
 </main>
-
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script th:src="@{/scripts/pages/admin/park-delete.js}"></script>
 </body>
 </html>

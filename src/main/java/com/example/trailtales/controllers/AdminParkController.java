@@ -158,4 +158,28 @@ private final ParkService parkService;
         }
     }
 
+
+    @PostMapping("/{id}/delete")
+    public String deletePark(
+            @PathVariable Integer id,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            parkService.deletePark(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Park deleted successfully."
+            );
+
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    exception.getMessage()
+            );
+        }
+
+        return "redirect:/admin/parks";
+    }
+
 }
