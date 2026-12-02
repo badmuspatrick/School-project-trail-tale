@@ -17,4 +17,5 @@ public class Waymarker {
     private Double longitude;
     private Double latitude;
     private String imagePath;
+    private int trailOrder;
 }

@@ -27,15 +27,17 @@ async function loadTrailDetails() {
         // Dan: Waymarker was spelt wrong so the count didnt render.
         document.getElementById('waymarker-count').textContent = trail.waymarkerCount;
 
-        const mapLink = document.getElementById('trail-map-link');
-        const mapUrl = new URL(mapLink.href);
-        mapUrl.searchParams.set('id', id);
-        mapLink.href = mapUrl.href;
+        // No longer needed V
+        // const mapLink = document.getElementById('trail-map-link');
+        // const mapUrl = new URL(mapLink.href);
+        // mapUrl.searchParams.set('id', id);
+        // mapLink.href = mapUrl.href;
 
 
         details.hidden = false;
         status.textContent = '';
-        await loadWaymarkers(id);
+        const map = await initialiseMap(id);
+        // await loadWaymarkers(id); - dont need to call this anymore
 
     } catch {
         status.textContent = 'We could not load this trail. Please check your connection and try again.';
@@ -72,8 +74,96 @@ async function loadWaymarkers(id) {
         status.textContent = items.length === 0
             ? 'No waymarkers have been added to this trail yet.'
             : '';
-    } catch {
+
+        // Dan: just added this to return the waymarker array and added JS errors.
+        return waymarkers;
+    } catch (error) {
+        console.error(error);
         status.textContent = 'We couldn’t load the waymarkers. Please try again.';
     }
 }
+
+// Resource used to learn the Leaflet map methods and options: https://leafletjs.com/reference-1.9.4.html#marker
+
+async function initialiseMap(id) {
+    const status = document.getElementById('trail-map-message');
+
+    // Load waymarkers from Gak's loadWaymarkers fucntion
+    const waymarkers = await loadWaymarkers(id);
+
+    if(!waymarkers) {
+        showMapPlaceholder("Unable to load waymarkers",
+            "Please check your connection and try again.");
+        return;
+    }
+
+    // Display a placeholder image if no waymarkers are found.
+    // This avoids unnecessarily loading map tiles if no waymarkers are found.
+    if (waymarkers.length === 0) {
+        showMapPlaceholder("No waymarkers found",
+            "This trail does not have any waymarkers yet.")
+        return;
+    }
+
+    status.textContent = "Map loading...";
+
+    try {
+        const map = L.map('trail-map');
+
+        // Loads the actual map/tile from openstreetmap
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19, attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Plot each waymarker on the map
+        waymarkers.forEach(waymarker => {
+            const label = document.createElement('span');
+            label.textContent = `${waymarker.trailOrder} . ${waymarker.name}`;
+
+            const popup = document.createElement('div');
+            popup.className = 'waymarker-popup';
+
+            const title = document.createElement('h3');
+            title.textContent = `${waymarker.trailOrder}. ${waymarker.name}`;
+
+            const link = document.createElement('a');
+            link.textContent = 'View waymarker';
+            link.href = '/waymarkers/' + waymarker.id;
+            link.className = 'waymarker-popup-link';
+            popup.append(title, link);
+
+            L.marker([waymarker.latitude, waymarker.longitude], {
+                title: waymarker.name
+            }).bindTooltip(label, {
+                permanent: true, direction: 'top'
+            }).bindPopup(popup).addTo(map);
+        });
+
+        // Use fit bounds to fit the map viewport around every waymarker
+        if(waymarkers.length > 0) {
+            const coordinates = waymarkers.map(waymarker => [
+                waymarker.latitude,
+                waymarker.longitude
+            ]);
+            map.fitBounds(coordinates, {
+                padding: [50, 50],
+                maxZoom: 17
+            });
+        }
+        return map;
+    } catch (error) {
+        console.error("Map failed to load:", error);
+        showMapPlaceholder("Unable to load map", "Please try again later.")
+    }
+}
+
+// Used to display error or status messages relating to the map or waymarkers
+function showMapPlaceholder(title, description) {
+    document.getElementById('trail-map').hidden = true;
+    document.getElementById('trail-map-placeholder').hidden = false;
+    document.getElementById('map-placeholder-title').textContent = title;
+    document.getElementById('map-placeholder-description').textContent = description;
+}
+
 loadTrailDetails();

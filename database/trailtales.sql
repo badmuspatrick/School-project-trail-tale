@@ -78,7 +78,9 @@ CREATE TABLE waymarkers
     longitude DOUBLE,
     image_path VARCHAR(255),
     PRIMARY KEY (id),
-    FOREIGN KEY (trail_id) REFERENCES trails(id)
+    FOREIGN KEY (trail_id) REFERENCES trails(id),
+    trail_order INT NOT NULL,
+    UNIQUE (trail_id, trail_order)
 );
 
 CREATE TABLE waymarker_issue_reports
