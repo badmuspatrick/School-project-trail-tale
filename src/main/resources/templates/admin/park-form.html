@@ -18,18 +18,21 @@
 
 <main>
 
-    <h1>Add Park</h1>
+    <h1 th:text="${editMode == true} ? 'Edit Park' : 'Add Park'">
+        Add Park
+    </h1>
     <p th:if="${errorMessage != null}"
        th:text="${errorMessage}"
        role="alert">
     </p>
     <p>Enter the details of the park you want to add.</p>
 
-    <form th:action="@{/admin/parks}"
+
+    <form th:action="${editMode == true} ? @{/admin/parks/{id}/edit(id=${parkId})} : @{/admin/parks}"
           th:object="${park}"
           method="post">
 
-        <div>
+    <div>
             <label for="name">Park Name *</label>
             <input type="text"
                    id="name"
@@ -87,10 +90,14 @@
                hidden></p>
         </div>
 
-        <button type="submit">Add Park</button>
+        <button type="submit"
+                th:text="${editMode == true} ? 'Save Changes' : 'Add Park'">
+            Add Park
+        </button>
 
-        <a th:href="@{/admin/parks}">Cancel</a>
-
+        <a th:href="${editMode == true} ? @{/admin/parks/{id}(id=${parkId})} : @{/admin/parks}">
+            Cancel
+        </a>
     </form>
 
 </main>

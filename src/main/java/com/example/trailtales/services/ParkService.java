@@ -50,7 +50,7 @@ public class ParkService {
         existingPark.setName(updatedPark.getName());
         existingPark.setLocation(updatedPark.getLocation());
         existingPark.setDescription(updatedPark.getDescription());
-        existingPark.setImagePath(updatedPark.getImagePath());
+       // existingPark.setImagePath(updatedPark.getImagePath());
         existingPark.setLatitude(updatedPark.getLatitude());
         existingPark.setLongitude(updatedPark.getLongitude());
 

@@ -87,4 +87,75 @@ private final ParkService parkService;
         }
     }
 
+
+    @GetMapping("/{id}/edit")
+    public String showEditParkForm(
+            @PathVariable Integer id,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        Optional<Park> park = parkService.getParkById(id);
+
+        if (park.isEmpty()) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Park not found with ID: " + id
+            );
+
+            return "redirect:/admin/parks";
+        }
+
+        model.addAttribute("park", park.get());
+        model.addAttribute("editMode", true);
+        model.addAttribute("parkId", id);
+
+        return "admin/park-form";
+    }
+
+
+    @PostMapping("/{id}/edit")
+    public String updatePark(
+            @PathVariable Integer id,
+            @ModelAttribute("park") Park park,
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (parkService.getParkById(id).isEmpty()) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Park not found with ID: " + id
+            );
+            return "redirect:/admin/parks";
+        }
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("editMode", true);
+            model.addAttribute("parkId", id);
+            model.addAttribute(
+                    "errorMessage",
+                    "Please check the form values and try again."
+            );
+            return "admin/park-form";
+        }
+
+        try {
+            parkService.updatePark(id, park);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Park updated successfully."
+            );
+
+            return "redirect:/admin/parks";
+
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("editMode", true);
+            model.addAttribute("parkId", id);
+            model.addAttribute("errorMessage", exception.getMessage());
+
+            return "admin/park-form";
+        }
+    }
+
 }

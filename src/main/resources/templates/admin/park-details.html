@@ -50,7 +50,11 @@
     <p>
         <a th:href="@{/admin/parks}">Back to Manage Parks</a>
     </p>
-
+    <p>
+        <a th:href="@{/admin/parks/{id}/edit(id=${park.id})}">
+            Edit Park
+        </a>
+    </p>
 </main>
 
 </body>
