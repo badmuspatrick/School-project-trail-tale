@@ -2,6 +2,7 @@ package com.example.trailtales.controllers;
 
 import com.example.trailtales.models.Waymarker;
 import com.example.trailtales.repositories.WaymarkerRepository;
+import com.example.trailtales.repositories.WaymarkerViewRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
 
@@ -15,9 +16,10 @@ public class WaymarkerControllerTests {
 
     private final WaymarkerRepository waymarkerRepository = mock(WaymarkerRepository.class);
     private final WaymarkerController waymarkerController;
+    private final WaymarkerViewRepository waymarkerViewRepository = mock(WaymarkerViewRepository.class);
 
     public WaymarkerControllerTests() {
-        waymarkerController = new WaymarkerController(waymarkerRepository);
+        waymarkerController = new WaymarkerController(waymarkerRepository, waymarkerViewRepository);
     }
 
     @Test

@@ -30,7 +30,7 @@ public class SecurityConfig {
             "/trail-map/**",
             "/waymarker/**",
             "/waymarkers/**",
-            "/assets/**"
+            "/assets/**",
     };
 
     private static final String[] ENDPOINTS_MEMBER = {
