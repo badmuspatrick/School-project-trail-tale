@@ -64,3 +64,26 @@
 .map-empty-message p {
     margin: 0;
 }
+
+.waymarker-popup {
+    min-width: 160px;
+}
+.waymarker-popup h3 {
+    font-size: var(--font-size-h3);
+    margin: 0 0 12px;
+}
+
+.waymarker-popup-link {
+    display: block;
+    background-color: var(--color-primary);
+    color: white !important;
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    text-align: center;
+    font-weight: 500;
+}
+
+.waymarker-popup-link:hover {
+    opacity: 0.85;
+}

@@ -119,13 +119,25 @@ async function initialiseMap(id) {
         // Plot each waymarker on the map
         waymarkers.forEach(waymarker => {
             const label = document.createElement('span');
-            label.textContent = `${waymarker.trailOrder}. ${waymarker.name}`;
+            label.textContent = `${waymarker.trailOrder} . ${waymarker.name}`;
 
-            L.marker([waymarker.latitude, waymarker.longitude], {title: waymarker.trailOrder + ". "
-            + waymarker.name}).bindTooltip(
-                label, {permanent: true, direction: 'top'}).addTo(map).on('click', () => {
-                    window.location.href = '/waymarkers/' + waymarker.id; // We use ID instead of access_code
-            });
+            const popup = document.createElement('div');
+            popup.className = 'waymarker-popup';
+
+            const title = document.createElement('h3');
+            title.textContent = `${waymarker.trailOrder}. ${waymarker.name}`;
+
+            const link = document.createElement('a');
+            link.textContent = 'View waymarker';
+            link.href = '/waymarkers/' + waymarker.id;
+            link.className = 'waymarker-popup-link';
+            popup.append(title, link);
+
+            L.marker([waymarker.latitude, waymarker.longitude], {
+                title: waymarker.name
+            }).bindTooltip(label, {
+                permanent: true, direction: 'top'
+            }).bindPopup(popup).addTo(map);
         });
 
         // Use fit bounds to fit the map viewport around every waymarker
