@@ -15,6 +15,7 @@ class WaymarkerCollectionRepositoryTests {
     private EmbeddedDatabase database;
     private WaymarkerCollectionRepository repository;
 
+    // Before each test, build a small temporary database for testing
     @BeforeEach
     void setUp() {
         database = new EmbeddedDatabaseBuilder().generateUniqueName(true).setType(EmbeddedDatabaseType.H2)
@@ -40,6 +41,7 @@ class WaymarkerCollectionRepositoryTests {
                 """);
     }
 
+    // After each test, clear and delete the temporary database
     @AfterEach
     void tearDown() {
         database.shutdown();
