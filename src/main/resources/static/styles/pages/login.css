@@ -7,6 +7,14 @@
     box-sizing: border-box;
 }
 
+.login-screen .navigation-bar .account-icon {
+    display: none;
+}
+
+.login-screen .navigation-bar .nav-icon-link {
+    display: none;
+}
+
 .login-container {
     width: 100%;
     max-width: 360px;

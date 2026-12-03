@@ -15,7 +15,6 @@ import java.util.Optional;
 public class WaymarkerIssueReportRepository {
 
     private final JdbcTemplate jdbc;
-
     public Optional<Integer> findWaymarkerIdByAccessCode(String accessCode) {
         List<Integer> waymarkerIds = jdbc.queryForList(
                 "SELECT id FROM waymarkers WHERE access_code = ? FOR UPDATE",

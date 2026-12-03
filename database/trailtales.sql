@@ -54,17 +54,17 @@ CREATE TABLE user_roles
     PRIMARY KEY (user_id, role_id),
     CONSTRAINT fk_user_roles_user
         FOREIGN KEY (user_id) REFERENCES users (user_id)
-        ON DELETE CASCADE,
+            ON DELETE CASCADE,
     CONSTRAINT fk_user_roles_role
         FOREIGN KEY (role_id) REFERENCES roles (role_id)
-        ON DELETE CASCADE
+            ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
 CREATE TABLE trails (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(150) NOT NULL,
-    description TEXT NOT NULL,
-    location VARCHAR(255) NOT NULL
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        name VARCHAR(150) NOT NULL,
+                        description TEXT NOT NULL,
+                        location VARCHAR(255) NOT NULL
 ) ENGINE =InnoDB;
 
 CREATE TABLE waymarkers

@@ -5,7 +5,15 @@
 <body>
 <header th:fragment="navigationBar" class="navigation-bar">
     <p>
-        <a th:href="@{/index}">TrailTales</a>
+        <a th:href="@{/index}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" role="img">
+                    <path d="M10 4.5c-2.2 0-3.7 1.8-3.3 4l1.7 8.5c.3 1.6 1.7 2.7 3.3 2.7s3-1.1 3.3-2.7l1.7-8.5c.4-2.2-1.1-4-3.3-4h-3.4ZM22 4.5c-2.2 0-3.7 1.8-3.3 4l1.7 8.5c.3 1.6 1.7 2.7 3.3 2.7s3-1.1 3.3-2.7l1.7-8.5c.4-2.2-1.1-4-3.3-4H22ZM8.5 22.5c.4 3.2 2.5 5 4.5 5s4.1-1.8 4.5-5M19 22.5c.4 3.2 2.5 5 4.5 5s4.1-1.8 4.5-5"/>
+                </svg>
+            </span>
+            <span class="brand-label brand-label-default">TrailTales</span>
+            <span class="brand-label brand-label-index">TrailTales</span>
+        </a>
     </p>
 
     <nav aria-label="Main navigation">
@@ -17,14 +25,42 @@
                 </button>
                 <th:block th:replace="~{fragments/waymarkerDialog :: waymarkerDialog}"></th:block>
             </li>
+            <li>
+                <a th:href="@{/leaderboard}" class="nav-icon-link" aria-label="View statistics" title="Statistics">
+                    <svg class="nav-icon" viewBox="0 0 32 32" aria-hidden="true">
+                        <path d="M6 26V15M16 26V7M26 26V11"/>
+                        <path d="M3 26h28"/>
+                    </svg>
+                    <span class="nav-link-label">Statistics</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/myTrails}" class="nav-icon-link" aria-label="View trail history" title="Trail history">
+                    <svg class="nav-icon" viewBox="0 0 32 32" aria-hidden="true">
+                        <path d="M8 10a11 11 0 1 1-1 12"/>
+                        <path d="M8 4v6h6M16 11v6l4 3"/>
+                    </svg>
+                    <span class="nav-link-label">Trail history</span>
+                </a>
+            </li>
             <!-- For guest users -->
             <li sec:authorize="isAnonymous()">
-                <a th:href="@{/login}" class="login-link">Log in / Sign Up</a>
+                <a th:href="@{/login}" class="login-link">
+                    <span class="account-icon" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" role="img"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="12" r="4"/><path d="M8.5 25c1.8-3.4 4.2-5 7.5-5s5.7 1.6 7.5 5"/></svg>
+                    </span>
+                    <span>Log in / Sign Up</span>
+                </a>
             </li>
             <!-- Authenticated users -->
             <li sec:authorize="isAuthenticated()">
                 <details class="account-dropdown">
-                    <summary sec:authentication="name"></summary>
+                    <summary>
+                        <span class="account-icon" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" role="img"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="12" r="4"/><path d="M8.5 25c1.8-3.4 4.2-5 7.5-5s5.7 1.6 7.5 5"/></svg>
+                        </span>
+                        <span class="account-name" sec:authentication="name"></span>
+                    </summary>
 
                     <div class="account-dropdown-menu">
                         <a th:href="@{/account}">My Account</a>
