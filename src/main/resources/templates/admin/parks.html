@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Parks - TrailTales</title>
+
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
+
+<main>
+    <h1>Manage Parks</h1>
+
+    <p>
+        <a th:href="@{/admin/parks/create}">Add Park</a>
+    </p>
+
+    <p th:if="${errorMessage != null}"
+       th:text="${errorMessage}"
+       role="alert">
+    </p>
+
+    <p th:if="${successMessage != null}"
+       th:text="${successMessage}"
+       role="status">
+    </p>
+
+    <p>View and manage the parks on TrailTales.</p>
+
+    <p th:if="${#lists.isEmpty(parks)}">
+        No parks have been added yet!!
+    </p>
+
+    <table th:unless="${#lists.isEmpty(parks)}">
+        <thead>
+        <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Park Name</th>
+            <th scope="col">Location</th>
+            <th scope="col">Description</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="park : ${parks}">
+            <td th:text="${park.id}"></td>
+            <td>
+                <a th:href="@{/admin/parks/{id}(id=${park.id})}"
+                   th:text="${park.name}">
+                    Park Name
+                </a>
+            </td>
+            <td th:text="${park.location}"></td>
+            <td th:text="${park.description}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+</main>
+
+</body>
+</html>
