@@ -1,8 +1,11 @@
 package com.example.trailtales.controllers;
 
 import com.example.trailtales.models.Waymarker;
+import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
+import com.example.trailtales.security.TrailTalesUserDetails;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,11 +21,13 @@ public class WaymarkerController {
 
     private final WaymarkerRepository waymarkerRepository;
     private final WaymarkerViewRepository waymarkerViewRepository;
+    private final WaymarkerCollectionRepository waymarkerCollectionRepository;
 
     public WaymarkerController(WaymarkerRepository waymarkerRepository, WaymarkerViewRepository
-                               waymarkerViewRepository) {
+                               waymarkerViewRepository, WaymarkerCollectionRepository waymarkerCollectionRepository) {
         this.waymarkerRepository = waymarkerRepository;
         this.waymarkerViewRepository = waymarkerViewRepository;
+        this.waymarkerCollectionRepository = waymarkerCollectionRepository;
     }
 
     private Waymarker findWaymarker(String accessCode) {
@@ -32,7 +37,8 @@ public class WaymarkerController {
     }
 
     @GetMapping("/waymarker/{accessCode}")
-    public String showWaymarker(@PathVariable String accessCode, Model model) {
+    public String showWaymarker(@PathVariable String accessCode, Model model,
+                                @AuthenticationPrincipal TrailTalesUserDetails currentUser) {
 
         Waymarker waymarker = findWaymarker(accessCode);
 
@@ -40,9 +46,23 @@ public class WaymarkerController {
             return "waymarkerNotFound";
         }
 
+        if (currentUser != null) {
+            Boolean hasCollected = waymarkerCollectionRepository.hasCollectedWaymarker(currentUser.getProfile().id(), waymarker.getId());
+
+            if (hasCollected == false) {
+                waymarkerCollectionRepository.createCollectionRecord(currentUser.getProfile().id(), waymarker.getId());
+            }
+
+            // Feeds the collection status of the waymarker from the user to the server, allowing the page to display
+            // "Collected!" or "Already collected" for example
+            model.addAttribute("hasCollected", hasCollected);
+        }
+
         model.addAttribute("waymarker", waymarker);
+
         // A user should be able to collect if they have access the waymarker through this route
         model.addAttribute("wasFound", true);
+
         return "waymarker";
     }
 
