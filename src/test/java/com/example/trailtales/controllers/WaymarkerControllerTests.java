@@ -1,6 +1,7 @@
 package com.example.trailtales.controllers;
 
 import com.example.trailtales.models.Waymarker;
+import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
 import org.junit.jupiter.api.Test;
@@ -17,9 +18,10 @@ public class WaymarkerControllerTests {
     private final WaymarkerRepository waymarkerRepository = mock(WaymarkerRepository.class);
     private final WaymarkerController waymarkerController;
     private final WaymarkerViewRepository waymarkerViewRepository = mock(WaymarkerViewRepository.class);
+    private final WaymarkerCollectionRepository waymarkerCollectionRepository = mock(WaymarkerCollectionRepository.class);
 
     public WaymarkerControllerTests() {
-        waymarkerController = new WaymarkerController(waymarkerRepository, waymarkerViewRepository);
+        waymarkerController = new WaymarkerController(waymarkerRepository, waymarkerViewRepository, waymarkerCollectionRepository);
     }
 
     @Test
@@ -30,7 +32,7 @@ public class WaymarkerControllerTests {
 
         when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
 
-        String page = waymarkerController.showWaymarker("ABC123", new ConcurrentModel());
+        String page = waymarkerController.showWaymarker("ABC123", new ConcurrentModel(), null);
 
         assertEquals("waymarker", page);
     }
@@ -40,7 +42,7 @@ public class WaymarkerControllerTests {
 
         when(waymarkerRepository.findWaymarkerByAccessCode("NOPE")).thenReturn(Optional.empty());
 
-        String page = waymarkerController.showWaymarker("NOPE", new ConcurrentModel());
+        String page = waymarkerController.showWaymarker("NOPE", new ConcurrentModel(), null);
 
         assertEquals("waymarkerNotFound", page);
     }
