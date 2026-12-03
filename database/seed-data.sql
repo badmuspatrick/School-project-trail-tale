@@ -8,6 +8,10 @@
 --   admin and superuser -> ADULT
 --   user                -> CHILD
 
+INSERT IGNORE INTO user_groups (name)
+VALUES ('ADULT'),
+       ('CHILD');
+
 INSERT IGNORE INTO roles (name)
 VALUES ('USER'),
        ('ADMIN'),
@@ -67,7 +71,7 @@ FROM users u
          INNER JOIN roles r ON r.name = 'SUPERUSER'
 WHERE u.username = 'superuser';
 
-INSERT INTO trails (id, name, description, location)
+INSERT IGNORE INTO trails (id, name, description, location)
 VALUES ('1',
     'Bute Trail',
     'A circular walk through a garden and open meadows',
@@ -97,12 +101,6 @@ VALUES ('Old Oak Tree',
         'DEF456', 51.4875, -3.2735, NULL, 2),
        ('Stone Bridge',
         'An old stone bridge over the stream. Listen for the water running underneath.',
-
-        'GHI789', 51.4881, -3.2748, NULL),
-       ('Fern Grove',
-        'A peaceful area filled with ferns and woodland plants.',
-        'JKL012', 51.4890, -3.2755, NULL)
-
         'GHI789', 51.4881, -3.2748, NULL, 3),
        ('Fern Grove',
         'A peaceful area filled with ferns and woodland plants.',

@@ -43,16 +43,27 @@ CREATE TABLE IF NOT EXISTS user_roles
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
+CREATE TABLE IF NOT EXISTS trails
+(
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(150) NOT NULL,
+    description TEXT         NOT NULL,
+    location    VARCHAR(255) NOT NULL
+) ENGINE = InnoDB;
+
 CREATE TABLE IF NOT EXISTS waymarkers
 (
-    id INT AUTO_INCREMENT NOT NULL,
-    name VARCHAR(150) NOT NULL,
+    id          INT AUTO_INCREMENT NOT NULL,
+    trail_id    INT          NOT NULL,
+    name        VARCHAR(150) NOT NULL,
     description TEXT,
     access_code VARCHAR(20) NOT NULL UNIQUE,
-    latitude DOUBLE,
-    longitude DOUBLE,
-    image_path VARCHAR(255),
-    PRIMARY KEY (id)
+    latitude    DOUBLE,
+    longitude   DOUBLE,
+    image_path  VARCHAR(255),
+    PRIMARY KEY (id),
+    CONSTRAINT fk_waymarkers_trail
+        FOREIGN KEY (trail_id) REFERENCES trails (id)
 );
 
 CREATE TABLE IF NOT EXISTS waymarker_issue_reports
