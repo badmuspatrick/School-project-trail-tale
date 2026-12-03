@@ -24,19 +24,40 @@ async function loadTrails() {
             trailStatus.textContent = 'No trails are available right now.';
             return;
         }
-        const items = trails.map(({ id, name}) => {
+        const items = trails.map(({ id, name, location, waymarkerCount}) => {
             const item = document.createElement('li');
             const link = document.createElement('a');
             const query = new URLSearchParams({ id });
 
+            // New structure for trail listings
             link.href = `trail-details?${query}`;
-            link.textContent = name;
+            link.className = 'trail-card';
+
+            const header = document.createElement('div');
+            header.className = 'trail-card-header';
+
+            const title = document.createElement('h2');
+            title.textContent = name;
+
+            const locationText = document.createElement('p');
+            locationText.className = 'trail-card-location';
+            locationText.textContent = location;
+
+            const meta = document.createElement('span');
+            meta.className = 'trail-card-meta';
+            meta.textContent = `${waymarkerCount} waymarkers`;
+
+            header.append(title);
+            link.append(header, locationText, meta);
             item.append(link);
+
             return item;
         });
         trailList.replaceChildren(...items);
         trailStatus.textContent = '';
-    } catch {
+        // This was not actually logging anything previously.
+    } catch (error) {
+        console.error('Failed to load trails: ', error);
         trailStatus.textContent = 'We could not load the trails. Please try again.';
     }
 

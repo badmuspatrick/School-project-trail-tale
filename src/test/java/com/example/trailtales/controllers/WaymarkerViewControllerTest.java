@@ -1,6 +1,7 @@
 package com.example.trailtales.controllers;
 
 import com.example.trailtales.models.Waymarker;
+import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +27,7 @@ public class WaymarkerViewControllerTest {
 
         viewRepository = mock(WaymarkerViewRepository.class);
 
-        controller = new WaymarkerController(repository, viewRepository);
+        controller = new WaymarkerController(repository, viewRepository, mock(WaymarkerCollectionRepository.class));
 
         model = new ExtendedModelMap();
     }

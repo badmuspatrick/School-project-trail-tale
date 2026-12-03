@@ -16,13 +16,20 @@ public class BrowseTrailController {
     }
     @GetMapping("/api/trails")
     public List<TrailSummary> listTrails() {
-        return jdbc.query(
-                "SELECT id, name FROM trails ORDER BY name, id",
-                (row, rowNumber) -> new TrailSummary(
-                        row.getLong("id"),
-                        row.getString("name")
-                )
-        );
+        String sql = """
+                SELECT t.id, t.name, t.location,
+                (SELECT COUNT(*)
+                FROM waymarkers w
+                WHERE w.trail_id = t.id) AS waymarker_count
+                FROM trails t
+                ORDER by t.name, t.id
+                """;
+        return jdbc.query(sql, (row, rowNumber) -> new TrailSummary(
+                row.getLong("id"),
+                row.getString("name"),
+                row.getString("location"),
+                row.getLong("waymarker_count")
+        ));
     }
     // Dan: I just changed w.id to w.trail_id because we now have a foreign key
     @GetMapping("/api/trails/{id}")
@@ -51,7 +58,11 @@ public class BrowseTrailController {
                 long id, String name, String description, String location, long waymarkerCount
         ){}
 
-    public record TrailSummary(long id, String name) {}
+    // Extended Gak's trail summary record to have location and waymarkerCount
+    public record TrailSummary(long id,
+                               String name,
+                               String location,
+                               long waymarkerCount) {}
 
     @GetMapping("/api/trails/{id}/waymarkers")
         public List<TrailWaymarker> listWaymarkers(@PathVariable("id") long trailId) {

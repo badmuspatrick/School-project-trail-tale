@@ -1,6 +1,9 @@
 package com.example.trailtales.controllers;
 
 import com.example.trailtales.models.RegistrationForm;
+import com.example.trailtales.models.TrailCollection;
+import com.example.trailtales.models.Waymarker;
+import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.services.SignUpService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.User;
@@ -25,6 +28,7 @@ public class AccountController {
 
     private final PasswordEncoder passwordEncoder;
     private final SignUpService signUpService;
+    private final WaymarkerCollectionRepository waymarkerCollectionRepository;
 
     // This route authenticates users for login.
     @GetMapping("/login")
@@ -86,8 +90,20 @@ public class AccountController {
             @AuthenticationPrincipal TrailTalesUserDetails currentUser,
             Model model
     ) {
+        // Gathers all the collection data linked to the user for use in showing the user's collections
+        List<TrailCollection> trailCollections =
+                waymarkerCollectionRepository.findCollectedTrails(currentUser.getProfile().id());
+
+        // Builds the full list of collected waymarkers from each trail, belonging to the current user
+        for (TrailCollection trailCollection : trailCollections) {
+            List<Waymarker> waymarkerList = waymarkerCollectionRepository.findUserWaymarkerCollectedFromTrail(currentUser.getProfile().id(), trailCollection.getId());
+
+            trailCollection.setCollectedWaymarkers(waymarkerList);
+        }
+
         model.addAttribute("userProfile", currentUser.getProfile());
         model.addAttribute("issueTypes", WaymarkerIssueType.values());
+        model.addAttribute("trailCollections", trailCollections);
         return "account";
     }
 }

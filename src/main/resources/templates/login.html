@@ -12,7 +12,7 @@
     <script th:src="@{/scripts/get-present-date.js}" defer></script>
     <title>Log in or Sign up</title>
 </head>
-<body>
+<body class="login-screen">
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 <main class="login-page">
     <div th:data-show-register="${showRegisterForm == true}" class="login-container">

@@ -8,6 +8,7 @@ CREATE DATABASE IF NOT EXISTS trailtales
 USE trailtales;
 
 DROP VIEW IF EXISTS user_authorities;
+DROP TABLE IF EXISTS user_waymarker_collections;
 DROP TABLE IF EXISTS waymarker_issue_reports;
 DROP TABLE IF EXISTS user_roles;
 DROP TABLE IF EXISTS users;
@@ -53,16 +54,17 @@ CREATE TABLE user_roles
     PRIMARY KEY (user_id, role_id),
     CONSTRAINT fk_user_roles_user
         FOREIGN KEY (user_id) REFERENCES users (user_id)
-        ON DELETE CASCADE,
+            ON DELETE CASCADE,
     CONSTRAINT fk_user_roles_role
         FOREIGN KEY (role_id) REFERENCES roles (role_id)
-        ON DELETE CASCADE
+            ON DELETE CASCADE
 ) ENGINE = InnoDB;
+
 CREATE TABLE trails (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(150) NOT NULL,
-    description TEXT NOT NULL,
-    location VARCHAR(255) NOT NULL
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        name VARCHAR(150) NOT NULL,
+                        description TEXT NOT NULL,
+                        location VARCHAR(255) NOT NULL
 ) ENGINE =InnoDB;
 
 CREATE TABLE waymarkers
@@ -96,6 +98,20 @@ CREATE TABLE waymarker_issue_reports
         FOREIGN KEY (reported_by_user_id) REFERENCES users (user_id),
     KEY idx_issue_reports_status (status),
     KEY idx_issue_reports_created_at (created_at)
+) ENGINE = InnoDB;
+
+CREATE TABLE user_waymarker_collections
+(
+    collection_id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    waymarker_id            INT NOT NULL,
+    collected_by_user_id    BIGINT UNSIGNED NOT NULL,
+    collected_at            TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (collection_id),
+    UNIQUE KEY uq_collection_user_waymarker_pair (waymarker_id, collected_by_user_id),
+    CONSTRAINT fk_collection_waymarker
+        FOREIGN KEY (waymarker_id) REFERENCES waymarkers (id),
+    CONSTRAINT fk_collection_user
+        FOREIGN KEY (collected_by_user_id) REFERENCES users (user_id)
 ) ENGINE = InnoDB;
 
 INSERT INTO user_groups (name)
