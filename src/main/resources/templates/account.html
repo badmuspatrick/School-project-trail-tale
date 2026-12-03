@@ -40,6 +40,13 @@
                 </li>
             </ul>
         </details>
+        <details>
+            <summary>Trails with no waymarkers collected</summary>
+            <ul>
+                <li th:each="trail : ${trailCollections}" th:if="${trail.collectedCount == 0}"
+                    th:text="|${trail.name} (${trail.collectedCount}/${trail.totalCount})|"></li>
+            </ul>
+        </details>
     </div>
 </main>
 </body>
