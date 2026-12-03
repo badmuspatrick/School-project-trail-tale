@@ -1,3 +1,49 @@
+<!-- NEW STRUCTURE -->
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>TrailTales</title>
+    <!-- Shared styling -->
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <!-- Leaflet dependencies -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Component stylesheets -->
+    <link rel="stylesheet" th:href="@{/styles/components/trailMap.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/browser.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/scanner.css}">
+    <!-- Homepage layout -->
+    <link rel="stylesheet" th:href="@{/styles/pages/homepage.css}">
+    <!-- Component scripts -->
+    <script th:src="@{/scripts/components/map.js}" defer></script>
+    <script th:src="@{/scripts/components/browser.js}" defer></script>
+    <script th:src="@{/scripts/components/scanner.js}" defer></script>
+    <!-- Component synchronisation -->
+    <script th:src="@{/scripts/pages/homepage.js}" defer></script>
+</head>
+
+<body>
+<main id="homepage">
+
+    <section id="map-component">
+        <div th:replace="~{fragments/map :: map}"></div>
+    </section>
+
+    <section id="browser-component">
+        <div th:replace="~{fragments/browser :: browser}"></div>
+    </section>
+
+    <section id="scanner-component">
+        <div th:replace="~{fragments/scanner :: scanner}"></div>
+    </section>
+</main>
+</body>
+</html>
+<!--
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -96,3 +142,4 @@
         crossorigin=""></script>
 <script th:src="@{/scripts/index.js}" defer></script>
 </html>
+-->
