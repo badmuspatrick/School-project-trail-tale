@@ -46,9 +46,23 @@ public class WaymarkerController {
             return "waymarkerNotFound";
         }
 
+        if (currentUser != null) {
+            Boolean hasCollected = waymarkerCollectionRepository.hasCollectedWaymarker(currentUser.getProfile().id(), waymarker.getId());
+
+            if (hasCollected == false) {
+                waymarkerCollectionRepository.createCollectionRecord(currentUser.getProfile().id(), waymarker.getId());
+            }
+
+            // Feeds the collection status of the waymarker from the user to the server, allowing the page to display
+            // "Collected!" or "Already collected" for example
+            model.addAttribute("hasCollected", hasCollected);
+        }
+
         model.addAttribute("waymarker", waymarker);
+
         // A user should be able to collect if they have access the waymarker through this route
         model.addAttribute("wasFound", true);
+
         return "waymarker";
     }
 
