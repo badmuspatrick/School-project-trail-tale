@@ -30,9 +30,16 @@
         <span th:text="${userProfile.stats.trailsCompleted}">0</span>
     </p>
     <div class="trail-collections">
-        <h2 th:each="trail : ${trailCollections}">
-            <span th:text="|${trail.name} (${trail.collectedCount}/${trail.totalCount})|"></span>
-        </h2>
+        <details th:each="trail : ${trailCollections}" th:if="${trail.collectedCount > 0}">
+            <summary>
+                <span th:text="|${trail.name} (${trail.collectedCount}/${trail.totalCount})|"></span>
+            </summary>
+            <ul>
+                <li th:each="waymarker : ${trail.collectedWaymarkers}">
+                    <a th:href="@{/waymarkers/{id}(id=${waymarker.id})}" th:text="${waymarker.name}"></a>
+                </li>
+            </ul>
+        </details>
     </div>
 </main>
 </body>
