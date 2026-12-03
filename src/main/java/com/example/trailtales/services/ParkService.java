@@ -2,7 +2,7 @@ package com.example.trailtales.services;
 
 import com.example.trailtales.models.Park;
 import com.example.trailtales.repositories.ParkRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
