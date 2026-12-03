@@ -12,26 +12,29 @@
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 <h1 th:text="${waymarker.name}"></h1>
 <p th:text="${waymarker.description}"></p>
-<details sec:authorize="isAuthenticated()">
-    <summary>Report issue</summary>
-    <form th:action="@{/account/waymarker-reports}" method="post">
-        <input type="hidden" name="accessCode" th:value="${waymarker.accessCode}">
+<!-- wasFound hides information from someone who didn't find the waymarker via QR code -->
+<div th:if="${wasFound}">
+    <details sec:authorize="isAuthenticated()">
+        <summary>Report issue</summary>
+        <form th:action="@{/account/waymarker-reports}" method="post">
+            <input type="hidden" name="accessCode" th:value="${waymarker.accessCode}">
 
-        <label for="issueType">What's wrong?</label>
-        <select id="issueType" name="issueType">
-            <option value="DAMAGED">QR code damaged</option>
-            <option value="MISSING">QR code missing</option>
-        </select>
+            <label for="issueType">What's wrong?</label>
+            <select id="issueType" name="issueType">
+                <option value="DAMAGED">QR code damaged</option>
+                <option value="MISSING">QR code missing</option>
+            </select>
 
-        <button type="submit">Send report</button>
-    </form>
-</details>
+            <button type="submit">Send report</button>
+        </form>
+    </details>
 
-<p th:if="${reportSuccess}" th:text="${reportSuccess}">Thank you. We are looking into this issue.</p>
-<p th:if="${reportError}" th:text="${reportError}">There was a problem submitting the report.</p>
+    <p th:if="${reportSuccess}" th:text="${reportSuccess}">Thank you. We are looking into this issue.</p>
+    <p th:if="${reportError}" th:text="${reportError}">There was a problem submitting the report.</p>
 
-<p sec:authorize="isAnonymous()">
-    <a th:href="@{/login}">Log in</a> to report an issue.
-</p>
+    <p sec:authorize="isAnonymous()">
+        <a th:href="@{/login}">Log in</a> to report an issue.
+    </p>
+</div>
 </body>
 </html>

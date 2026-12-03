@@ -2,12 +2,14 @@ package com.example.trailtales.controllers;
 
 import com.example.trailtales.models.Waymarker;
 import com.example.trailtales.repositories.WaymarkerRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import com.example.trailtales.repositories.WaymarkerViewRepository;
 
 import java.util.Optional;
 
@@ -15,13 +17,16 @@ import java.util.Optional;
 public class WaymarkerController {
 
     private final WaymarkerRepository waymarkerRepository;
+    private final WaymarkerViewRepository waymarkerViewRepository;
 
-    public WaymarkerController(WaymarkerRepository waymarkerRepository) {
+    public WaymarkerController(WaymarkerRepository waymarkerRepository, WaymarkerViewRepository
+                               waymarkerViewRepository) {
         this.waymarkerRepository = waymarkerRepository;
+        this.waymarkerViewRepository = waymarkerViewRepository;
     }
 
     private Waymarker findWaymarker(String accessCode) {
-        Optional<Waymarker> result = waymarkerRepository.findByAccessCode(accessCode);
+        Optional<Waymarker> result = waymarkerRepository.findWaymarkerByAccessCode(accessCode);
 
         return result.orElse(null);
     }
@@ -36,6 +41,25 @@ public class WaymarkerController {
         }
 
         model.addAttribute("waymarker", waymarker);
+        // A user should be able to collect if they have access the waymarker through this route
+        model.addAttribute("wasFound", true);
+        return "waymarker";
+    }
+
+    // Separate route for waymarkers for those who have not scanned and instead accessed through the menus
+    @GetMapping("/waymarkers/{id}")
+    public String viewWaymarker(@PathVariable Integer id, Model model) {
+        // Had to make a separate repository - see annotations in the repository.
+        Waymarker waymarker = waymarkerViewRepository.findById(id).orElse(null);
+
+        if (waymarker == null) {
+            return "waymarkerNotFound";
+        }
+
+        model.addAttribute("waymarker", waymarker);
+        // A user should NOT be able to collect if they have access the waymarker through this route
+        model.addAttribute("wasFound", false);
+
         return "waymarker";
     }
 
