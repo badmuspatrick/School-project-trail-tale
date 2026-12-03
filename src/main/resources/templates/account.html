@@ -29,6 +29,11 @@
         Trails completed:
         <span th:text="${userProfile.stats.trailsCompleted}">0</span>
     </p>
+    <div class="trail-collections">
+        <h2 th:each="trail : ${trailCollections}">
+            <span th:text="|${trail.name} (${trail.collectedCount}/${trail.totalCount})|"></span>
+        </h2>
+    </div>
 </main>
 </body>
 </html>
