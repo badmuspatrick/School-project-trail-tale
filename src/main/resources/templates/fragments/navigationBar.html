@@ -9,7 +9,12 @@
     </p>
 
     <nav aria-label="Main navigation">
+
         <ul>
+            <!-- Link to browse Trails page -->
+            <li>
+                <a th:href="@{/browsetrails}">Browse Trails</a>
+            </li>
             <!-- Button to open the waymarker code input dialog -->
             <li>
                 <button type="button" onclick="document.getElementById('waymarker-dialog').showModal()">
