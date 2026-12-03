@@ -92,22 +92,19 @@ VALUES ('1',
     'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. '
     'Easy city-center walking with cafes and visitor facilities nearby.', 'Newport');
 
-INSERT INTO waymarkers (name, description, access_code, latitude, longitude, image_path, trail_id)
+INSERT INTO waymarkers (name, description, access_code, latitude, longitude, image_path, trail_id, trail_order)
 VALUES ('Old Oak Tree',
         'A huge oak tree near the start of the trail. Look out for squirrels in its branches.',
-        'ABC123', 51.4869, -3.2720, NULL, 1),
+        'ABC123', 51.4869, -3.2720, NULL, 1, 1),
        ('Duck Pond',
         'A quiet pond where you can often spot ducks, moorhens and the occasional heron.',
-        'DEF456', 51.4875, -3.2735, NULL, 2),
+        'DEF456', 51.4875, -3.2735, NULL, 2, 1),
        ('Stone Bridge',
         'An old stone bridge over the stream. Listen for the water running underneath.',
-        'GHI789', 51.4881, -3.2748, NULL, 3),
+        'GHI789', 51.4881, -3.2748, NULL, 2, 2),
        ('Fern Grove',
         'A peaceful area filled with ferns and woodland plants.',
-        'JKL012', 51.4890, -3.2755, NULL, 3),
-        ('Testing Waymarker',
-         'This is a test.',
-         'JKL901', 51.4959, -3.2033, NULL, 3)
+        'JKL012', 51.4890, -3.2755, NULL, 3, 1)
 
 ON DUPLICATE KEY UPDATE
     name = VALUES(name),
@@ -115,4 +112,5 @@ ON DUPLICATE KEY UPDATE
     latitude = VALUES(latitude),
     longitude = VALUES(longitude),
     image_path = VALUES(image_path),
-    trail_id = VALUES(trail_id);
+    trail_id = VALUES(trail_id),
+    trail_order = VALUES(trail_order);

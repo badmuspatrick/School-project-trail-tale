@@ -56,17 +56,19 @@ public class BrowseTrailController {
     @GetMapping("/api/trails/{id}/waymarkers")
         public List<TrailWaymarker> listWaymarkers(@PathVariable("id") long trailId) {
             String sql = """
-                SELECT id, name, description, latitude, longitude
+                SELECT id, name, description, access_code, latitude, longitude, trail_order
                 FROM waymarkers
                 WHERE trail_id = ?
-                ORDER BY id
+                ORDER BY trail_order
                 """;
             return jdbc.query(sql, (row, rowNumber) -> new TrailWaymarker(
                     row.getLong("id"),
                     row.getString("name"),
                     row.getString("description"),
+                    row.getString("access_code"),
                     row.getObject("latitude", Double.class),
-                    row.getObject("longitude", Double.class)
+                    row.getObject("longitude", Double.class),
+                    row.getInt("trail_order")
                     ),
                     trailId
                     );
@@ -76,7 +78,9 @@ public class BrowseTrailController {
             long id,
             String name,
             String description,
+            String accessCode,
             Double latitude,
-            Double longitude
+            Double longitude,
+            int trailOrder
     ){}
     }

@@ -23,6 +23,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	testRuntimeOnly 'com.h2database:h2'
 	implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
@@ -41,7 +42,13 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+// trailtales had been forgotten
 tasks.named('processResources') {
+	from('database/trailtales.sql') {
+		into 'db'
+		rename { 'schema.sql'}
+	}
+
 	from('database/seed-data.sql') {
 		into 'db'
 		rename { 'seed-data.sql' }
