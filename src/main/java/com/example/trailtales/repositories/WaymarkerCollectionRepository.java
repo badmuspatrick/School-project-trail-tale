@@ -1,5 +1,6 @@
 package com.example.trailtales.repositories;
 
+import com.example.trailtales.models.TrailCollection;
 import com.example.trailtales.models.Waymarker;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -53,6 +54,34 @@ public class WaymarkerCollectionRepository {
                 },
                 user_id,
                 trail_id
+        );
+    }
+
+    public List<TrailCollection> findCollectedTrails(Long user_id) {
+        String sql = """
+                SELECT t.id, t.name,
+                (SELECT COUNT(*)
+                FROM waymarkers w
+                WHERE w.trail_id = t.id) AS total_count,
+                (SELECT COUNT(*)
+                FROM user_waymarker_collections c
+                JOIN waymarkers w ON c.waymarker_id = w.id
+                WHERE c.collected_by_user_id = ? AND w.trail_id = t.id) AS collected_count
+                FROM trails t
+                """;
+
+        return jdbc.query(sql,
+                (rs, rowNumber) -> {
+                    TrailCollection trailCollection = new TrailCollection();
+
+                    trailCollection.setId(rs.getInt("id"));
+                    trailCollection.setName(rs.getString("name"));
+                    trailCollection.setTotalCount(rs.getInt("total_count"));
+                    trailCollection.setCollectedCount(rs.getInt("collected_count"));
+
+                    return trailCollection;
+                },
+                user_id
         );
     }
 }
