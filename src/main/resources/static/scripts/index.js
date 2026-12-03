@@ -4,12 +4,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const parkLocation = document.querySelector(".park-location");
 
     if (selector && parkName && parkLocation) {
-        selector.querySelectorAll(".location-options button").forEach((option) => {
-            option.addEventListener("click", () => {
-                parkName.textContent = option.dataset.park;
-                parkLocation.textContent = option.dataset.location;
-                selector.removeAttribute("open");
-            });
+        selector.addEventListener("click", (event) => {
+            const option = event.target.closest(".location-options button");
+
+            if (!option) {
+                return;
+            }
+
+            event.preventDefault();
+            parkName.textContent = option.dataset.park;
+            parkLocation.textContent = option.dataset.location;
+            selector.removeAttribute("open");
         });
     }
 

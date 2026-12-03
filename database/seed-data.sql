@@ -104,6 +104,9 @@ VALUES ('Old Oak Tree',
         'JKL012', 51.4890, -3.2755, NULL)
 
         'GHI789', 51.4881, -3.2748, NULL, 3),
+       ('Fern Grove',
+        'A peaceful area filled with ferns and woodland plants.',
+        'JKL012', 51.4890, -3.2755, NULL, 3),
         ('Testing Waymarker',
          'This is a test.',
          'JKL901', 51.4959, -3.2033, NULL, 3)
@@ -113,4 +116,5 @@ ON DUPLICATE KEY UPDATE
     description = VALUES(description),
     latitude = VALUES(latitude),
     longitude = VALUES(longitude),
-    image_path = VALUES(image_path);
+    image_path = VALUES(image_path),
+    trail_id = VALUES(trail_id);
