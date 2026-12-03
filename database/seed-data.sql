@@ -100,7 +100,10 @@ VALUES ('Old Oak Tree',
         'GHI789', 51.4881, -3.2748, NULL, 2, 2),
        ('Fern Grove',
         'A peaceful area filled with ferns and woodland plants.',
-        'JKL012', 51.4890, -3.2755, NULL, 3, 1)
+        'JKL012', 51.4890, -3.2755, NULL, 3, 1),
+        ('The Golden Tooth',
+         'A small yet formidable mountain castle in the Westerlands that guards the main pass between the Westerlands and the Riverlands.',
+         'MNO142', 51.4874, -3.2794, NULL, 4, 2)
 
 ON DUPLICATE KEY UPDATE
     name = VALUES(name),
