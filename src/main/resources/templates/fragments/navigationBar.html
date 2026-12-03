@@ -16,8 +16,24 @@
         </a>
     </p>
 
+    <!-- Menu toggle: opens the curtain menu on desktop and the hamburger dropdown on tablet/mobile
+         (see navigationBar.css / navigationBar.js) -->
+    <button type="button"
+            class="nav-toggle"
+            aria-label="Open navigation menu"
+            aria-controls="main-navigation-list"
+            aria-expanded="false">
+        <span class="nav-toggle-label">Menu</span>
+        <span class="nav-toggle-icon" aria-hidden="true">
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+        </span>
+    </button>
+    <script th:src="@{/scripts/navigationBar.js}" defer></script>
+
     <nav aria-label="Main navigation">
-        <ul>
+        <ul id="main-navigation-list">
             <!-- Button to open the waymarker code input dialog -->
             <li>
                 <button type="button" onclick="document.getElementById('waymarker-dialog').showModal()">
