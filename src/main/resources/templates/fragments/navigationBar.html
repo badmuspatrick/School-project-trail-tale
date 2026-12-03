@@ -4,6 +4,12 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <header th:fragment="navigationBar" class="navigation-bar">
+    <!--
+        Menu design inspiration:
+        - Dropdown navigation: https://www.w3schools.com/howto/howto_css_dropdown_navbar.asp
+        - Full-screen curtain/overlay navigation: https://www.w3schools.com/howto/howto_js_fullscreen_overlay.asp
+        The responsive layout and implementation here are customized for TrailTales.
+    -->
     <p>
         <a th:href="@{/index}">
             <span class="brand-mark" aria-hidden="true">
@@ -16,8 +22,105 @@
         </a>
     </p>
 
+    <div class="nav-actions">
+        <!-- Account dropdown: always visible in the header on every screen size -->
+        <div class="nav-account">
+            <details class="account-dropdown">
+                <summary class="account-trigger" aria-haspopup="true" title="Account">
+                    <!-- Signed in: avatar with the user's initial  Accout first name initial -->
+                    <span sec:authorize="isAuthenticated()" class="account-avatar" aria-hidden="true"
+                          th:text="${#strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">U</span>
+                    <span sec:authorize="isAuthenticated()" class="account-trigger-label" sec:authentication="name"></span>
+
+                    <!-- Guest: outline person icon -->
+                    <span sec:authorize="isAnonymous()" class="account-icon" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" role="img"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="12" r="4"/><path d="M8.5 25c1.8-3.4 4.2-5 7.5-5s5.7 1.6 7.5 5"/></svg>
+                    </span>
+                    <span sec:authorize="isAnonymous()" class="account-trigger-label">Account</span>
+
+                    <svg class="account-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                    <span class="visually-hidden">Open account menu</span>
+                </summary>
+
+                <div class="account-dropdown-menu">
+                    <!-- Signed in -->
+                    <th:block sec:authorize="isAuthenticated()">
+                        <div class="account-menu-header">
+                            <span class="account-avatar account-avatar-large" aria-hidden="true"
+                                  th:text="${#strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">U</span>
+                            <div>
+                                <span class="account-menu-caption">Signed in as</span>
+                                <span class="account-menu-name" sec:authentication="name"></span>
+                            </div>
+                        </div>
+
+                        <div class="account-menu-divider" role="separator"></div>
+
+                        <a th:href="@{/account}" class="account-menu-item">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.4-6 8-6s6.5 2 8 6"/></svg>
+                            <span>
+                                My account
+                                <small>View your profile and details</small>
+                            </span>
+                        </a>
+
+                        <div class="account-menu-divider" role="separator"></div>
+
+                        <button type="button" class="account-menu-item account-menu-item-danger" data-opens-dialog="logout-dialog">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+                            <span>Log out</span>
+                        </button>
+                    </th:block>
+
+                    <!-- Guest -->
+                    <th:block sec:authorize="isAnonymous()">
+                        <div class="account-menu-header account-menu-header-guest">
+                            <span class="account-menu-name">Welcome to TrailTales</span>
+                            <p class="account-menu-text">Log in to collect waymarkers and keep track of your trails.</p>
+                        </div>
+                        <div class="account-menu-actions">
+                            <a th:href="@{/login}" class="account-menu-button account-menu-button-primary">Log in</a>
+                            <a th:href="@{/login(signup)}" class="account-menu-button">Create an account</a>
+                        </div>
+                    </th:block>
+                </div>
+            </details>
+
+            <!-- Dialog box opens to confirm that the user wants to log out -->
+            <dialog sec:authorize="isAuthenticated()" id="logout-dialog" class="confirm-dialog">
+                <h1>Log out?</h1>
+                <p>Are you sure you want to log out of your account?</p>
+
+                <div class="dialog-actions">
+                    <button type="button" onclick="document.getElementById('logout-dialog').close()">
+                        Cancel
+                    </button>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit">Log out</button>
+                    </form>
+                </div>
+            </dialog>
+        </div>
+
+        <!-- Menu toggle: opens the curtain menu on desktop and the hamburger dropdown on tablet/mobile
+             (see navigationBar.css / navigationBar.js) -->
+        <button type="button"
+                class="nav-toggle"
+                aria-label="Open navigation menu"
+                aria-controls="main-navigation-list"
+                aria-expanded="false">
+            <span class="nav-toggle-label">Menu</span>
+            <span class="nav-toggle-icon" aria-hidden="true">
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+            </span>
+        </button>
+    </div>
+    <script th:src="@{/scripts/navigationBar.js}" defer></script>
+
     <nav aria-label="Main navigation">
-        <ul>
+        <ul id="main-navigation-list">
             <!-- Button to open the waymarker code input dialog -->
             <li>
                 <button type="button" onclick="document.getElementById('waymarker-dialog').showModal()">
@@ -43,49 +146,14 @@
                     <span class="nav-link-label">Trail history</span>
                 </a>
             </li>
-            <!-- For guest users -->
-            <li sec:authorize="isAnonymous()">
-                <a th:href="@{/login}" class="login-link">
-                    <span class="account-icon" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" role="img"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="12" r="4"/><path d="M8.5 25c1.8-3.4 4.2-5 7.5-5s5.7 1.6 7.5 5"/></svg>
-                    </span>
-                    <span>Log in / Sign Up</span>
+            <li>
+                <a th:href="@{/browsetrails}" class="nav-icon-link" aria-label="Discover Trails" title="Discover Trails">
+                    <svg class="nav-icon" viewBox="0 0 32 32" aria-hidden="true">
+                        <path d="M6 26V15M16 26V7M26 26V11"/>
+                        <path d="M3 26h28"/>
+                    </svg>
+                    <span class="nav-link-label">Discover Trails</span>
                 </a>
-            </li>
-            <!-- Authenticated users -->
-            <li sec:authorize="isAuthenticated()">
-                <details class="account-dropdown">
-                    <summary>
-                        <span class="account-icon" aria-hidden="true">
-                            <svg viewBox="0 0 32 32" role="img"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="12" r="4"/><path d="M8.5 25c1.8-3.4 4.2-5 7.5-5s5.7 1.6 7.5 5"/></svg>
-                        </span>
-                        <span class="account-name" sec:authentication="name"></span>
-                    </summary>
-
-                    <div class="account-dropdown-menu">
-                        <a th:href="@{/account}">My Account</a>
-
-                        <button type="button" onclick="document.getElementById('logout-dialog').showModal()">
-                            Log out
-                        </button>
-                    </div>
-                </details>
-                <!-- Dialog box opens to confirm that the user wants to log out -->
-                <!-- Might want to make this a reusable fragment later -->
-                <dialog id="logout-dialog" class="confirm-dialog">
-
-                    <h1>Log out?</h1>
-                    <p>Are you sure you want to log out of your account?</p>
-
-                    <div class="dialog-actions">
-                        <button type="button" onclick="document.getElementById('logout-dialog').close()">
-                            Cancel
-                        </button>
-                        <form th:action="@{/logout}" method="post">
-                            <button type="submit">Log out</button>
-                        </form>
-                    </div>
-                </dialog>
             </li>
         </ul>
     </nav>
