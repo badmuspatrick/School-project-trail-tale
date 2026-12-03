@@ -1,9 +1,13 @@
 package com.example.trailtales.controllers;
 
+import com.example.trailtales.models.UserProfile;
+import com.example.trailtales.models.UserStats;
+import com.example.trailtales.models.UserType;
 import com.example.trailtales.models.Waymarker;
 import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
+import com.example.trailtales.security.TrailTalesUserDetails;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
 
@@ -11,6 +15,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class WaymarkerControllerTests {
@@ -68,5 +74,41 @@ public class WaymarkerControllerTests {
         String codeResponse = waymarkerController.codeToWaymarker("NOPE");
 
         assertEquals("", codeResponse);
+    }
+
+    @Test
+    void loggedInUserCollectsNewWaymarker() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+        oakTree.setName("Oak Tree");
+
+        UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
+        TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+        when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(false);
+
+        waymarkerController.showWaymarker("ABC123", new ConcurrentModel(), currentUser);
+
+        verify(waymarkerCollectionRepository).createCollectionRecord(7L, 1);
+    }
+
+    @Test
+    void loggedInUserDoesNotCollectSameWaymarkerTwice() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+        oakTree.setName("Oak Tree");
+
+        UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
+        TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+        when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(true);
+
+        waymarkerController.showWaymarker("ABC123", new ConcurrentModel(), currentUser);
+
+        verify(waymarkerCollectionRepository, never()).createCollectionRecord(7L, 1);
     }
 }
