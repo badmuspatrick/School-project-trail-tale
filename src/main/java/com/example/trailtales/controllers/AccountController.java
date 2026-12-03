@@ -90,9 +90,11 @@ public class AccountController {
             @AuthenticationPrincipal TrailTalesUserDetails currentUser,
             Model model
     ) {
+        // Gathers all the collection data linked to the user for use in showing the user's collections
         List<TrailCollection> trailCollections =
                 waymarkerCollectionRepository.findCollectedTrails(currentUser.getProfile().id());
 
+        // Builds the full list of collected waymarkers from each trail, belonging to the current user
         for (TrailCollection trailCollection : trailCollections) {
             List<Waymarker> waymarkerList = waymarkerCollectionRepository.findUserWaymarkerCollectedFromTrail(currentUser.getProfile().id(), trailCollection.getId());
 

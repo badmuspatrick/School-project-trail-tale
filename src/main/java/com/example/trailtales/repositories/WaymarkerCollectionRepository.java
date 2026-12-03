@@ -22,6 +22,8 @@ public class WaymarkerCollectionRepository {
         return count != null && count > 0;
     }
 
+    // SQL operation to create a new collection record in the user_waymarker_collections table, using
+    // an input user ID and waymarker ID
     public void createCollectionRecord(Long user_id, Integer waymarker_id) {
         String sql = "INSERT INTO user_waymarker_collections (collected_by_user_id, waymarker_id) " +
                 "VALUES (?, ?)";
@@ -30,6 +32,8 @@ public class WaymarkerCollectionRepository {
     }
 
     // Help from: https://www.w3schools.com/sql/sql_join.asp
+    // Takes a user ID and a trail ID and returns a list of waymarkers which a user has collected which belong to
+    // the input queried trail
     public List<Waymarker> findUserWaymarkerCollectedFromTrail(Long user_id, Integer trail_id) {
         String sql = """
                 SELECT w.* FROM waymarkers w
@@ -57,6 +61,7 @@ public class WaymarkerCollectionRepository {
         );
     }
 
+    // Takes a user ID and finds all the trails the user has collected
     public List<TrailCollection> findCollectedTrails(Long user_id) {
         String sql = """
                 SELECT t.id, t.name,
