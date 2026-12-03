@@ -18,6 +18,11 @@
     box-sizing: border-box;
 }
 
+/*
+ * Reference: MDN CSS flexible box layout
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout
+ * AI-assisted adaptation: the full-screen TrailTales shell and dashboard layout.
+ */
 .trail-shell {
     display: flex;
     flex-direction: column;
@@ -267,6 +272,11 @@
     background: var(--index-map-bg);
 }
 
+/*
+ * Reference: Leaflet Quick Start — map containers need an explicit height
+ * https://leafletjs.com/examples/quick-start/
+ * AI-assisted adaptation: fixed map sizing so the page can scroll around it.
+ */
 .index-page .map-surface {
     position: relative;
     width: 100%;
@@ -284,6 +294,12 @@
     min-height: 440px;
 }
 
+/*
+ * Reference: MDN CSS positioning and keyframe animations
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/position
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes
+ * AI-assisted adaptation: the map loading overlay and spinner.
+ */
 .index-page .map-loading-overlay {
     position: absolute;
     z-index: 1000;
@@ -549,6 +565,10 @@
 }
 
 @media (max-width: 640px) {
+    /* Reference: MDN media queries for responsive layout behaviour
+     * https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries
+     * AI-assisted adaptation: mobile-specific TrailTales spacing and map height.
+     */
     .trail-shell {
         min-height: 100svh;
     }
