@@ -17,6 +17,7 @@ DROP TABLE IF EXISTS user_groups;
 
 DROP TABLE IF EXISTS waymarkers;
 DROP TABLE IF EXISTS trails;
+DROP TABLE IF EXISTS parks;
 
 CREATE TABLE user_groups
 (
