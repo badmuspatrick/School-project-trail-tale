@@ -17,6 +17,7 @@ import com.example.trailtales.repositories.WaymarkerViewRepository;
 
 import java.util.Optional;
 import java.util.List;
+import java.util.ArrayList;
 
 @Controller
 public class WaymarkerController {
@@ -48,9 +49,9 @@ public class WaymarkerController {
                 String[] lines = block.split("\\R", 2);
 
                 if (lines.length == 2) {
-                    sections.add(newDescriptionSection(lines[0], lines[1]));
+                    sections.add(new DescriptionSection(lines[0], lines[1]));
                 } else {
-                    sections.add(newDescriptionSection("About this waymarker", lines[0]));
+                    sections.add(new DescriptionSection("About this waymarker", lines[0]));
                 }
             }
         }
