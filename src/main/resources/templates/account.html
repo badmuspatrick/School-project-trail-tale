@@ -30,6 +30,10 @@
         Trails completed:
         <span th:text="${userProfile.stats.trailsCompleted}">0</span>
     </p>
+    <p>
+        Points:
+        <span th:text="${totalPoints}">0</span>
+    </p>
     <div class="trail-collections">
         <details th:each="trail : ${trailCollections}" th:if="${trail.collectedCount > 0}">
             <summary>

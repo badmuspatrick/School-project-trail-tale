@@ -4,6 +4,7 @@ import com.example.trailtales.models.Waymarker;
 import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
+import com.example.trailtales.services.PointsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -49,8 +50,11 @@ public class WaymarkerController {
         if (currentUser != null) {
             Boolean hasCollected = waymarkerCollectionRepository.hasCollectedWaymarker(currentUser.getProfile().id(), waymarker.getId());
 
+            // If the user has not collected an accessed waymarker, that waymarker is added to their collection and
+            // the points are added to the page's model so it can be displayed
             if (hasCollected == false) {
                 waymarkerCollectionRepository.createCollectionRecord(currentUser.getProfile().id(), waymarker.getId());
+                model.addAttribute("pointsEarned", PointsService.POINTS_PER_WAYMARKER);
             }
 
             // Feeds the collection status of the waymarker from the user to the server, allowing the page to display

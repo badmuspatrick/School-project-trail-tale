@@ -16,6 +16,7 @@
 <!-- wasFound hides information from someone who didn't find the waymarker via QR code -->
 <div th:if="${wasFound}">
     <p th:if="${hasCollected == false}">Collected! This waymarker has been added to your collection.</p>
+    <p th:if="${pointsEarned != null}" th:text="|You earned ${pointsEarned} points!|">You earned 10 points!</p>
     <p th:if="${hasCollected}">You have already collected this waymarker.</p>
     <p sec:authorize="isAnonymous()">
         <a th:href="@{/login}">Log in or register</a> to collect this waymarker.
