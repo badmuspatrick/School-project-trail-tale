@@ -1,5 +1,22 @@
+/* =====================================================================
+   Navigation bar
+   - Desktop (> 1024px): "Menu" button opens a full-screen curtain menu
+   - Tablet & mobile (<= 1024px): hamburger button opens a dropdown panel
+   Open/close state is the .nav-open class on .navigation-bar (navigationBar.js)
+   ===================================================================== */
+
+/*
+Design references (inspiration; implementation customized for TrailTales):
+- Dropdown navigation: https://www.w3schools.com/howto/howto_css_dropdown_navbar.asp
+- Full-screen curtain/overlay navigation: https://www.w3schools.com/howto/howto_js_fullscreen_overlay.asp
+*/
+
+/* ---------- Shared ---------- */
+
 .navigation-bar {
+    position: relative;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     padding: var(--spacing-md) var(--spacing-xl);
@@ -19,60 +36,551 @@
 
 .navigation-bar ul {
     display: flex;
-    align-items: center;
-    gap: var(--spacing-lg);
     list-style: none;
     margin: 0;
     padding: 0;
+}
+
+.nav-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: none;
+    border: 1px solid currentColor;
+    color: inherit;
+    font-size: var(--font-size-h4);
+    cursor: pointer;
+}
+
+.nav-toggle-icon {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 24px;
+}
+
+.nav-toggle-bar {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background: currentColor;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Bars animate into an "X" when open */
+.nav-open .nav-toggle-bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.nav-open .nav-toggle-bar:nth-child(2) {
+    opacity: 0;
+}
+
+.nav-open .nav-toggle-bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Brand + nav icons */
+.brand-label-index {
+    display: none;
+}
+
+.brand-mark,
+.account-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+}
+
+.brand-mark svg,
+.account-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+}
+
+.nav-icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.nav-icon-link {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.nav-icon {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+/* ---------- Header actions: account dropdown + menu toggle ---------- */
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+/* The account menu covers the guest's need on the login page itself */
+.login-screen .nav-account {
+    display: none;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }
 
 .account-dropdown {
     position: relative;
 }
 
-.account-dropdown summary {
+/* Trigger: avatar/icon + name + chevron, pill-shaped so it reads as a button */
+.account-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) 12px var(--spacing-xs) var(--spacing-xs);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: inherit;
+    font-size: var(--font-size-h4);
+    list-style: none;
     cursor: pointer;
-    font-size: var(--font-size-h3);
+    user-select: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.login-link {
-    font-size: var(--font-size-h3);
+.account-trigger::-webkit-details-marker {
+    display: none;
 }
 
-.account-dropdown-menu {
+.account-trigger:hover,
+.account-dropdown[open] .account-trigger {
+    border-color: currentColor;
+}
+
+.account-trigger:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.account-trigger-label {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-chevron {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+}
+
+.account-dropdown[open] .account-chevron {
+    transform: rotate(180deg);
+}
+
+/* Initial-letter avatar for signed-in users */
+.account-avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-text-inverted);
+    box-shadow: 0 0 0 2px currentColor;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.navigation-bar .account-avatar-large {
+    width: 44px;
+    height: 44px;
+    box-shadow: none;
+    font-size: 20px;
+}
+
+/* Dropdown card */
+.navigation-bar .account-dropdown-menu {
     position: absolute;
+    top: calc(100% + 10px);
     right: 0;
-    top: 100%;
-    min-width: 160px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    z-index: 1100;
     display: flex;
     flex-direction: column;
-    z-index: 100;
+    gap: 2px;
+    box-sizing: border-box;
+    width: 290px;
+    max-width: calc(100vw - 2 * var(--spacing-md));
+    padding: var(--spacing-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    font-size: 15px;
+    transform-origin: top right;
+    animation: account-menu-in 0.18s ease-out;
 }
 
-.account-dropdown-menu a,
-.account-dropdown-menu button {
+.account-menu-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+.account-menu-header-guest {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+}
+
+.account-menu-caption {
     display: block;
-    width: 100%;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
+}
+
+.account-menu-name {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.account-menu-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    opacity: 0.75;
+}
+
+.account-menu-divider {
+    height: 1px;
+    margin: var(--spacing-xs) 0;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.navigation-bar .account-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     box-sizing: border-box;
-    padding: var(--spacing-sm) var(--spacing-md);
+    width: 100%;
+    padding: 10px 12px;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    color: var(--color-text);
+    font: inherit;
     text-align: left;
     text-decoration: none;
-    color: var(--color-text);
-    background: none;
-    border: none;
-    font: inherit;
     cursor: pointer;
+    transition: background-color 0.15s ease;
 }
 
-.account-dropdown-menu a:hover,
-.account-dropdown-menu button:hover {
+.navigation-bar .account-menu-item:hover,
+.navigation-bar .account-menu-item:focus-visible {
+    background: rgba(0, 0, 0, 0.06);
+    outline: none;
+}
+
+.account-menu-item svg {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.account-menu-item small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    opacity: 0.65;
+}
+
+.navigation-bar .account-menu-item-danger {
+    color: var(--color-error-border);
+}
+
+.navigation-bar .account-menu-item-danger:hover,
+.navigation-bar .account-menu-item-danger:focus-visible {
+    background: rgba(140, 14, 14, 0.08);
+}
+
+.account-menu-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) 12px 12px;
+}
+
+.navigation-bar .account-menu-button {
+    display: block;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.navigation-bar .account-menu-button:hover {
+    background: rgba(0, 0, 0, 0.06);
+}
+
+.navigation-bar .account-menu-button-primary {
     background: var(--color-primary);
     color: var(--color-text-inverted);
 }
 
-.navigation-bar li:not(:first-child) {
-    border-left:1px solid var(--color-border);
-    padding-left: var(--spacing-md);
+.navigation-bar .account-menu-button-primary:hover {
+    background: var(--color-primary);
+    opacity: 0.85;
+}
+
+@keyframes account-menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ---------- Desktop / laptop: curtain menu ---------- */
+@media (min-width: 1025px) {
+    body.nav-locked {
+        overflow: hidden;
+    }
+
+    /* Logo and toggle stay above the curtain */
+    .navigation-bar > p,
+    .nav-actions {
+        position: relative;
+        z-index: 1001;
+    }
+
+    .navigation-bar > p a,
+    .nav-toggle,
+    .account-trigger {
+        transition: color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .nav-open > p a,
+    .nav-open .nav-toggle,
+    .nav-open .account-trigger {
+        color: var(--color-text-inverted);
+        border-color: var(--color-text-inverted);
+    }
+
+    /* The curtain itself: drops down from the top */
+    .navigation-bar nav {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--color-primary);
+        transform: translateY(-100%);
+        visibility: hidden;
+        transition:
+            transform 0.6s cubic-bezier(0.77, 0, 0.175, 1),
+            visibility 0s linear 0.6s;
+    }
+
+    .navigation-bar.nav-open nav {
+        transform: translateY(0);
+        visibility: visible;
+        transition:
+            transform 0.6s cubic-bezier(0.77, 0, 0.175, 1),
+            visibility 0s;
+    }
+
+    .navigation-bar ul {
+        flex-direction: column;
+        align-items: center;
+        gap: var(--spacing-xl);
+    }
+
+    /* Menu items fade/slide in one after another once the curtain lands */
+    #main-navigation-list > li {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .nav-open #main-navigation-list > li {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .nav-open #main-navigation-list > li:nth-child(1) { transition-delay: 0.35s; }
+    .nav-open #main-navigation-list > li:nth-child(2) { transition-delay: 0.45s; }
+    .nav-open #main-navigation-list > li:nth-child(3) { transition-delay: 0.55s; }
+    .nav-open #main-navigation-list > li:nth-child(4) { transition-delay: 0.65s; }
+    .nav-open #main-navigation-list > li:nth-child(5) { transition-delay: 0.75s; }
+
+    /* Top-level menu items */
+    #main-navigation-list > li > a,
+    #main-navigation-list > li > button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        padding: 0;
+        background: none;
+        border: none;
+        color: var(--color-text-inverted);
+        font-size: var(--font-size-h2);
+        cursor: pointer;
+    }
+
+    /* Animated underline on hover */
+    #main-navigation-list > li > a::after,
+    #main-navigation-list > li > button::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -4px;
+        width: 100%;
+        height: 2px;
+        background: var(--color-text-inverted);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+    }
+
+    #main-navigation-list > li > a:hover::after,
+    #main-navigation-list > li > button:hover::after,
+    #main-navigation-list > li > a:focus-visible::after,
+    #main-navigation-list > li > button:focus-visible::after {
+        transform: scaleX(1);
+    }
+}
+
+/* ---------- Tablet & mobile: hamburger dropdown ---------- */
+@media (max-width: 1024px) {
+    .navigation-bar {
+        padding: var(--spacing-md);
+    }
+
+    .navigation-bar > p {
+        font-size: var(--font-size-h2);
+    }
+
+    .nav-toggle {
+        width: 40px;
+        height: 40px;
+        justify-content: center;
+        padding: var(--spacing-sm);
+    }
+
+    .nav-toggle-label {
+        display: none;
+    }
+
+    .navigation-bar nav {
+        display: none;
+        width: 100%;
+    }
+
+    .navigation-bar.nav-open nav {
+        display: block;
+        animation: nav-slide-down 0.25s ease-out;
+    }
+
+    .navigation-bar ul {
+        flex-direction: column;
+        margin-top: var(--spacing-md);
+        border-top: 1px solid var(--color-border);
+    }
+
+    #main-navigation-list > li {
+        padding: var(--spacing-md) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    #main-navigation-list > li > button {
+        padding: 0;
+        background: none;
+        border: none;
+        color: var(--color-text);
+        cursor: pointer;
+    }
+
+    #main-navigation-list > li > a,
+    #main-navigation-list > li > button {
+        font-size: var(--font-size-h4);
+    }
+
+    /* Small phones: avatar/icon only, no name label */
+    @media (max-width: 640px) {
+        .account-trigger-label {
+            display: none;
+        }
+    }
+}
+
+@keyframes nav-slide-down {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+    .navigation-bar *,
+    .navigation-bar *::after {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        animation-duration: 0.01ms !important;
+    }
 }

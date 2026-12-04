@@ -22,6 +22,13 @@ public class WaymarkerCollectionRepository {
         return count != null && count > 0;
     }
 
+    // SQL operation which takes a user ID and returns the count of waymarkers the user has collected
+    public int countCollectedWaymarkers(Long user_id) {
+        String sql = "SELECT COUNT(*) FROM user_waymarker_collections WHERE collected_by_user_id = ?";
+        Integer count = jdbc.queryForObject(sql, Integer.class, user_id);
+        return count == null ? 0 : count;
+    }
+
     // SQL operation to create a new collection record in the user_waymarker_collections table, using
     // an input user ID and waymarker ID
     public void createCollectionRecord(Long user_id, Integer waymarker_id) {

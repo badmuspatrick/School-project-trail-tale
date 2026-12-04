@@ -8,6 +8,10 @@
 --   admin and superuser -> ADULT
 --   user                -> CHILD
 
+INSERT IGNORE INTO user_groups (name)
+VALUES ('ADULT'),
+       ('CHILD');
+
 INSERT IGNORE INTO roles (name)
 VALUES ('USER'),
        ('ADMIN'),
@@ -67,7 +71,7 @@ FROM users u
          INNER JOIN roles r ON r.name = 'SUPERUSER'
 WHERE u.username = 'superuser';
 
-INSERT INTO trails (id, name, description, location)
+INSERT IGNORE INTO trails (id, name, description, location)
 VALUES ('1',
     'Bute Trail',
     'A circular walk through a garden and open meadows',

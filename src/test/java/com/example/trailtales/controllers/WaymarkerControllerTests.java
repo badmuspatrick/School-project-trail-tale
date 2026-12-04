@@ -8,15 +8,18 @@ import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
+import com.example.trailtales.services.PointsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 public class WaymarkerControllerTests {
@@ -110,5 +113,57 @@ public class WaymarkerControllerTests {
         waymarkerController.showWaymarker("ABC123", new ConcurrentModel(), currentUser);
 
         verify(waymarkerCollectionRepository, never()).createCollectionRecord(7L, 1);
+    }
+
+    @Test
+    void newCollectionTellsPageHowManyPointsWereEarned() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+        oakTree.setName("Oak Tree");
+
+        UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
+        TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+        when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(false);
+
+        ConcurrentModel model = new ConcurrentModel();
+        waymarkerController.showWaymarker("ABC123", model, currentUser);
+
+        assertEquals(PointsService.POINTS_PER_WAYMARKER, model.getAttribute("pointsEarned"));
+    }
+
+    @Test
+    void alreadyCollectedWaymarkerEarnsNoPoints() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+        oakTree.setName("Oak Tree");
+
+        UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
+        TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+        when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(true);
+
+        ConcurrentModel model = new ConcurrentModel();
+        waymarkerController.showWaymarker("ABC123", model, currentUser);
+
+        assertNull(model.getAttribute("pointsEarned"));
+    }
+
+    @Test
+    void unknownCodeEarnsNoPointsAndCollectsNothing() {
+        UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
+        TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("NOPE")).thenReturn(Optional.empty());
+
+        ConcurrentModel model = new ConcurrentModel();
+        waymarkerController.showWaymarker("NOPE", model, currentUser);
+
+        assertNull(model.getAttribute("pointsEarned"));
+        verifyNoInteractions(waymarkerCollectionRepository);
     }
 }

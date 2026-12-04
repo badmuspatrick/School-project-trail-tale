@@ -24,4 +24,7 @@ signupToggle.addEventListener("click", () => switchForm(false));
 document.getElementById("signup-link").addEventListener("click", () => switchForm(false));
 document.getElementById("login-link").addEventListener("click", () => switchForm(true));
 
-switchForm(container.dataset.showRegister !== "true");
+// Show the sign up form if the server asks for it, or if linked with /login?signup
+// (e.g. "Create an account" in the navigation bar's account menu).
+const wantsSignup = new URLSearchParams(window.location.search).has("signup");
+switchForm(container.dataset.showRegister !== "true" && !wantsSignup);

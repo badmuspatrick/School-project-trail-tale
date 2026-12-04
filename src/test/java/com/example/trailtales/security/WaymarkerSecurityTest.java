@@ -50,4 +50,11 @@ class WaymarkerSecurityTest {
         mockMvc.perform(get("/account")).andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }
+
+    @Test
+    void shouldNotContainAccessCode() throws Exception {
+        mockMvc.perform(get("/api/trails/1/waymarkers")).andExpect(status().isOk())
+                .andExpect(jsonPath("$").isNotEmpty())
+                .andExpect(jsonPath("$[*].accessCode").isEmpty());
+    }
 }

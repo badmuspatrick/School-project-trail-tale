@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Park - TrailTales</title>
+
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
+
+<main>
+
+    <h1 th:text="${editMode == true} ? 'Edit Park' : 'Add Park'">
+        Add Park
+    </h1>
+    <p th:if="${errorMessage != null}"
+       th:text="${errorMessage}"
+       role="alert">
+    </p>
+    <p>Enter the details of the park you want to add.</p>
+
+
+    <form th:action="${editMode == true} ? @{/admin/parks/{id}/edit(id=${parkId})} : @{/admin/parks}"
+          th:object="${park}"
+          method="post">
+
+    <div>
+            <label for="name">Park Name *</label>
+            <input type="text"
+                   id="name"
+                   th:field="*{name}"
+                   maxlength="150"
+                   required>
+            <p id="name-error"
+               role="alert"
+               hidden>
+            </p>
+        </div>
+
+        <div>
+            <label for="location">Location *</label>
+            <input type="text"
+                   id="location"
+                   th:field="*{location}"
+                   maxlength="150"
+                   required>
+            <p id="location-error"
+               role="alert"
+               hidden></p>
+        </div>
+
+        <div>
+            <label for="description">Description</label>
+            <textarea id="description"
+                      th:field="*{description}"
+                      rows="5"></textarea>
+        </div>
+
+        <div>
+            <label for="latitude">Latitude</label>
+            <input type="number"
+                   id="latitude"
+                   th:field="*{latitude}"
+                   min="-90"
+                   max="90"
+                   step="any">
+            <p id="latitude-error"
+               role="alert"
+               hidden></p>
+        </div>
+
+        <div>
+            <label for="longitude">Longitude</label>
+            <input type="number"
+                   id="longitude"
+                   th:field="*{longitude}"
+                   min="-180"
+                   max="180"
+                   step="any">
+            <p id="longitude-error"
+               role="alert"
+               hidden></p>
+        </div>
+
+        <button type="submit"
+                th:text="${editMode == true} ? 'Save Changes' : 'Add Park'">
+            Add Park
+        </button>
+
+        <a th:href="${editMode == true} ? @{/admin/parks/{id}(id=${parkId})} : @{/admin/parks}">
+            Cancel
+        </a>
+    </form>
+
+</main>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script th:src="@{/scripts/pages/admin/parks.js}"></script>
+
+</body>
+</html>

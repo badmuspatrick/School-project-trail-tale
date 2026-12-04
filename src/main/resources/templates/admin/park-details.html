@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Park Details</title>
+
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
+
+<main>
+
+    <h1 th:text="${park.name}">Park Name</h1>
+
+    <h2>Park Details</h2>
+
+    <dl>
+        <dt>Park ID</dt>
+        <dd th:text="${park.id}"></dd>
+
+        <dt>Location</dt>
+        <dd th:text="${park.location}"></dd>
+
+        <dt>Description</dt>
+        <dd th:text="${park.description != null && !#strings.isEmpty(park.description) ? park.description : 'No description available.'}"></dd>
+
+        <dt>Latitude</dt>
+        <dd th:text="${park.latitude != null ? park.latitude : 'Not provided'}"></dd>
+
+        <dt>Longitude</dt>
+        <dd th:text="${park.longitude != null ? park.longitude : 'Not provided'}"></dd>
+    </dl>
+
+    <div th:if="${park.imagePath != null && !#strings.isEmpty(park.imagePath)}">
+        <h2>Park Image</h2>
+        <img th:src="${park.imagePath}"
+             th:alt="|Image of ${park.name}|"
+             style="max-width: 100%; height: auto;">
+    </div>
+
+    <p>
+        <a th:href="@{/admin/parks}">Back to Manage Parks</a>
+    </p>
+    <p>
+        <a th:href="@{/admin/parks/{id}/edit(id=${park.id})}">
+            Edit Park
+        </a>
+    <form id="delete-park-form"
+          th:action="@{/admin/parks/{id}/delete(id=${park.id})}"
+          method="post">
+
+        <button type="submit">Delete Park</button>
+
+    </form>
+    </p>
+</main>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script th:src="@{/scripts/pages/admin/park-delete.js}"></script>
+</body>
+</html>
