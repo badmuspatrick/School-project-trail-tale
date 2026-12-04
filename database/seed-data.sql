@@ -71,46 +71,92 @@ FROM users u
          INNER JOIN roles r ON r.name = 'SUPERUSER'
 WHERE u.username = 'superuser';
 
-INSERT IGNORE INTO trails (id, name, description, location)
-VALUES ('1',
+INSERT INTO locations
+(id, name, location, description, latitude, longitude)
+VALUES
+    (1,
+     'Bute Park',
+     'Cardiff, Wales',
+     'This is a basic description while testing the new schema.',
+     51.4875,
+     -3.2735)
+    ON DUPLICATE KEY UPDATE
+        name = VALUES(name),
+        location = VALUES(location),
+        description = VALUES(description),
+        latitude = VALUES(latitude),
+        longitude = VALUES(longitude);
+
+INSERT IGNORE INTO trails (id, location_id, name, description, image_path)
+VALUES
+    (1, 1,
     'Bute Trail',
     'A circular walk through a garden and open meadows',
-    'Cardiff'
+    '/assets/waymarkers/old-oak-tree.jpeg'
     ),
-    ('2',
+    (2, 1,
     'Costell Coch',
     'A paved, and smooth gravel loop around a historic Victorian lake. Great for strollers, '
     'wheelchairs, and casual walks, with plenty of birdlife, a boat station.',
-    'Cathays'),
+    '/assets/waymarkers/duck-pond.webp'),
     (
-    '3',
+    3, 1,
     'Cardiff Castle',
     'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. '
-    'Easy city-center walking with cafes and visitor facilities nearby.', 'Roath'),
-    ('4',
+    'Easy city-center walking with cafes and visitor facilities nearby.', '/assets/waymarkers/stone-bridge.jpg'),
+    (4, 1,
     'Pontcanna Fields',
     'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. '
-    'Easy city-center walking with cafes and visitor facilities nearby.', 'Newport');
+    'Easy city-center walking with cafes and visitor facilities nearby.', NULL);
 
-INSERT INTO waymarkers (name, description, access_code, latitude, longitude, image_path, trail_id, trail_order)
-VALUES ('Old Oak Tree',
-        'A huge oak tree near the start of the trail. Look out for squirrels in its branches.',
-        'ABC123', 51.4869, -3.2720, "/assets/waymarkers/old-oak-tree.jpeg", 1, 1),
-       ('Duck Pond',
-        'A quiet pond where you can often spot ducks, moorhens and the occasional heron.',
-        'DEF456', 51.4875, -3.2735, "/assets/waymarkers/duck-pond.webp", 2, 1),
-       ('Stone Bridge',
-        'An old stone bridge over the stream. Listen for the water running underneath.',
-        'GHI789', 51.4881, -3.2748, "/assets/waymarkers/stone-bridge.jpg", 2, 2),
-       ('Fern Grove',
-        'A peaceful area filled with ferns and woodland plants.',
-        'JKL012', 51.4890, -3.2755, "/assets/waymarkers/fern-grove.jpg", 3, 1)
+INSERT INTO waymarkers
+(id, location_id, name, description, access_code,
+ latitude, longitude, image_path)
+VALUES
+    (1, 1,
+     'Old Oak Tree',
+     'A huge oak tree. Look out for squirrels in its branches.',
+     'ABC123',
+     51.4869, -3.2720,
+     '/assets/waymarkers/old-oak-tree.jpeg'),
 
+    (2, 1,
+     'Duck Pond',
+     'A quiet pond where you can often spot ducks, moorhens and the occasional heron.',
+     'DEF456',
+     51.4875, -3.2735,
+     '/assets/waymarkers/duck-pond.webp'),
+
+    (3, 1,
+     'Stone Bridge',
+     'An old stone bridge over the stream. Listen for the water running underneath.',
+     'GHI789',
+     51.4881, -3.2748,
+     '/assets/waymarkers/stone-bridge.jpg'),
+
+    (4, 1,
+     'Fern Grove',
+     'A peaceful area filled with ferns and woodland plants.',
+     'JKL012',
+     51.4890, -3.2755,
+     '/assets/waymarkers/fern-grove.jpg')
+
+    ON DUPLICATE KEY UPDATE
+        location_id = VALUES(location_id),
+        name = VALUES(name),
+        description = VALUES(description),
+        latitude = VALUES(latitude),
+        longitude = VALUES(longitude),
+        image_path = VALUES(image_path);
+
+INSERT INTO trail_waymarkers
+(trail_id, waymarker_id, trail_order)
+VALUES
+    (1, 1, 1),
+    (1, 2, 2),
+    (1, 3, 3),
+    (2, 1, 1),
+    (3, 2, 1),
+    (3, 3, 2)
 ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    description = VALUES(description),
-    latitude = VALUES(latitude),
-    longitude = VALUES(longitude),
-    image_path = VALUES(image_path),
-    trail_id = VALUES(trail_id),
     trail_order = VALUES(trail_order);
