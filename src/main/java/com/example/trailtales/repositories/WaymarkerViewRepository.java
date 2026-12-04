@@ -19,7 +19,7 @@ public class WaymarkerViewRepository {
 
     public Optional<Waymarker> findById(Integer id) {
         String sql = """
-                SELECT id, name, description, latitude, longitude,
+                SELECT id, name, description, adult_description, latitude, longitude,
                 image_path, trail_order
                 FROM waymarkers
                 WHERE id = ?
@@ -31,6 +31,7 @@ public class WaymarkerViewRepository {
             waymarker.setId(row.getInt("id"));
             waymarker.setName(row.getString("name"));
             waymarker.setDescription(row.getString("description"));
+            waymarker.setAdultDescription(row.getString("adult_description"));
             waymarker.setLatitude(row.getObject("latitude", Double.class));
             waymarker.setLongitude(row.getObject("longitude", Double.class));
             waymarker.setImagePath(row.getString("image_path"));

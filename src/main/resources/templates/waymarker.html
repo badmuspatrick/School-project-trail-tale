@@ -20,7 +20,13 @@
 </label>
 
 <section id="adult-version">
-    <!--Put the adult description here-->
+    <!--Displaying Adult description-->
+    <p th:if="${#lists.isEmpty(adultSections)}">A details description is not available for this waymarker yet.</p>
+    <section th:each="section : ${adultSections}">
+        <h2 th:text="${section.heading()}"></h2>
+        <p th:text="${section.text()}"></p>
+
+    </section>
 </section>
 <section id="child-version" hidden>
     <h2>Child Version</h2>
