@@ -130,3 +130,15 @@ FROM users u
          INNER JOIN user_roles ur ON u.user_id = ur.user_id
          INNER JOIN roles r ON ur.role_id = r.role_id
 WHERE u.enabled = TRUE;
+
+CREATE TABLE parks
+(
+    id INT AUTO_INCREMENT NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    location VARCHAR(150) NOT NULL,
+    description TEXT,
+    image_path VARCHAR(255),
+    latitude DOUBLE,
+    longitude DOUBLE,
+    PRIMARY KEY (id)
+);
