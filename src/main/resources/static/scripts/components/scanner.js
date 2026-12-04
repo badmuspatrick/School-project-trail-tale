@@ -7,14 +7,71 @@ const scanCodeInput = document.getElementById("scan-code-input");
 const scanSubmitButton = document.getElementById("scan-submit-button");
 const scanErrorMessage = document.getElementById("scan-error-message");
 
+const scanVideo = document.getElementById("scan-video");
+const scanPlaceholder = document.getElementById("scan-placeholder");
+
+const scanStatusTitle = document.getElementById("scan-status-title");
+const scanStatusText = document.getElementById("scan-status-text");
+const scanRetryButton = document.getElementById("scan-retry-button");
+
+let scanStream = null;
+
+async function startCamera() {
+    scanRetryButton.hidden = true;
+    scanStatusTitle.textContent = "Allow access to your camera";
+    scanStatusText.textContent = "We'll use your camera to scan the QR code on the waymarker.";
+
+    try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    } catch (error) {
+        scanStatusTitle.textContent = "TrailTales Scanner has run into a problem";
+
+        if (error.name === "NotAllowedError"){
+            scanStatusText.textContent = "TrailTales requires camera permissions for you to scan our QR codes. You may also type the access code below.";
+            scanRetryButton.hidden = false;
+        } else if (error.name === "NotFoundError") {
+            scanStatusText.textContent = "I'm sorry, couldn't find a camera on your device.";
+        } else if (error.name === "NotReadableError") {
+            scanStatusText.textContent = "We can't seem to access your camera, it might be being used by another application.";
+        } else {
+            scanStatusText.textContent = "Camera is unavailable, please try again later.";
+        }
+
+        return;
+    }
+
+    scanVideo.srcObject = scanStream;
+    await scanVideo.play();
+    scanPlaceholder.hidden = true;
+    scanVideo.hidden = false;
+}
+
+function stopCamera() {
+    if (scanStream !== null) {
+        scanStream.getTracks().forEach(function(track) {
+            track.stop();
+        });
+        scanStream = null;
+    }
+
+    scanVideo.srcObject = null;
+    scanVideo.hidden = true;
+    scanPlaceholder.hidden = false;
+}
+
 scanOpenButton.addEventListener("click", function() {
     scanDialog.showModal();
+    startCamera();
     scanSubmitButton.disabled = true;
 });
 
 scanCloseButton.addEventListener("click", function() {
     scanDialog.close();
 });
+
+scanRetryButton.addEventListener("click", function() {
+    startCamera();
+})
 
 scanCodeInput.addEventListener("input", function() {
     scanSubmitButton.disabled = scanCodeInput.value.trim() === "";
@@ -42,6 +99,7 @@ scanCodeForm.addEventListener("submit", async function(event) {
 });
 
 scanDialog.addEventListener("close", function() {
+    stopCamera();
     scanCodeForm.reset();
     scanErrorMessage.hidden = true;
     scanCodeInput.classList.remove("scan-code-invalid");
