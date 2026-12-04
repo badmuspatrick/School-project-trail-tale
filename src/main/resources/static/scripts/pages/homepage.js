@@ -1,0 +1,1 @@
+const homepageMap = initialiseMap();
