@@ -38,6 +38,7 @@ public class WaymarkerController {
 
         return result.orElse(null);
     }
+    // Add the waymarker and its adult description sections to the page model.update
     private void addWaymarkerToModel(Model model, Waymarker waymarker) {
         model.addAttribute("waymarker", waymarker);
 

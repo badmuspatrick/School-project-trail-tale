@@ -8,12 +8,16 @@
     <link rel="stylesheet" th:href="@{/styles/pages/waymarker.css}">
     <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
-    <script th:src="@{/script/waymarker-version.js}" defer></script>
+    <script th:src="@{/scripts/waymarker-version.js}" defer></script>
+    <script th:src="@{/scripts/waymarker-read.js}" defer></script>
     <title th:text="${waymarker.name}"></title>
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<h1 th:text="${waymarker.name}"></h1>
+<h1 th:text="${waymarker.name}" id="waymarker-name"></h1>
+<button type="button" id="read-waymarker">Read Text Aloud</button>
+<button type="button" id="stop-waymarker">Stop Reading</button>
+<p id="waymarker-audio-status" role="status"></p>
 <label class="version-switch">
     <input type="checkbox" id="child-version-toggle" role="switch" aria-controls="adult-version child-version">
     Child Version
