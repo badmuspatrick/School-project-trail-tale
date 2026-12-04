@@ -18,6 +18,7 @@ scanCloseButton.addEventListener("click", function() {
 
 scanCodeInput.addEventListener("input", function() {
     scanSubmitButton.disabled = scanCodeInput.value.trim() === "";
+    scanCodeInput.classList.remove("scan-code-invalid");
     scanErrorMessage.hidden = true;
 });
 
@@ -32,8 +33,17 @@ scanCodeForm.addEventListener("submit", async function(event) {
     if (foundCode === "") {
         scanErrorMessage.textContent = "No waymarker found by that code. Please try again.";
         scanErrorMessage.hidden = false;
+
+        scanCodeInput.classList.add("scan-code-invalid");
         return;
     }
 
     window.location.href = "/waymarker/" + foundCode;
+});
+
+scanDialog.addEventListener("close", function() {
+    scanCodeForm.reset();
+    scanErrorMessage.hidden = true;
+    scanCodeInput.classList.remove("scan-code-invalid");
+    scanSubmitButton.disabled = true;
 });
