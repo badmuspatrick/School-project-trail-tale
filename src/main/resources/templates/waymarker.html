@@ -15,6 +15,7 @@
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 <h1 th:text="${waymarker.name}" id="waymarker-name"></h1>
+<!--Read aloud button-->
 <button type="button" id="read-waymarker">Read Text Aloud</button>
 <button type="button" id="stop-waymarker">Stop Reading</button>
 <p id="waymarker-audio-status" role="status"></p>
