@@ -1,3 +1,4 @@
+/* TRAIL MAP */
 .trail-map-container {
     width: 100%;
     margin: 20px 0;
@@ -64,7 +65,9 @@
 .map-empty-message p {
     margin: 0;
 }
+/* TRAIL MAP END */
 
+/* WAYMARKERS */
 .waymarker-popup {
     min-width: 160px;
 }
@@ -87,3 +90,57 @@
 .waymarker-popup-link:hover {
     opacity: 0.85;
 }
+/* WAYMARKERS END */
+
+/* WAYMARKER POPUPS */
+.custom-waymarker-popup .leaflet-popup-content-wrapper {
+    padding: 0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* get rid of the little tip on the popup (pointy bit) */
+.custom-waymarker-popup .leaflet-popup-tip-container {
+    display: none;
+}
+
+.custom-waymarker-popup .leaflet-popup-content {
+    padding: 0;
+    margin: 0;
+    width: 260px !important;
+}
+
+.waymarker-popup-card {
+    display: flex;
+    align-items: stretch;
+    height: 85px;
+    overflow: hidden;
+}
+
+.waymarker-popup-thumbnail {
+    display: block;
+    width: 85px;
+    height: 100%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.waymarker-popup-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px 12px;
+}
+
+.waymarker-popup-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.waymarker-popup-content .waymarker-popup-location {
+    font-size: 13px;
+    color: #666;
+    margin: 4px 0 0;
+}
+/* WAYMARKER POPUP END */

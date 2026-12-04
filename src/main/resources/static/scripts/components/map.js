@@ -29,20 +29,78 @@ async function loadWaymarkers() {
     return await response.json();
 }
 
-// Reused marker creation logic from previous trail map to plot waymarkers
+// Create a custom popup for a waymarker
+function createWaymarkerPopup(waymarker) {
+    const popup = document.createElement("div");
+    popup.className = "waymarker-popup-card";
+
+    const image = document.createElement("img");
+    image.src = waymarker.imagePath || "/assets/images/placeholder.jpg";
+    image.src = waymarker.imagePath || '/assets/waymarkers/placeholder.jpg';
+    image.alt = waymarker.name;
+    image.className = "waymarker-popup-thumbnail";
+
+    const content = document.createElement("div");
+    content.className = "waymarker-popup-content";
+
+    const title = document.createElement("h3");
+    title.className = "waymarker-popup-content";
+    title.textContent = waymarker.name;
+
+    const location = document.createElement("p");
+    location.className = "waymarker-popup-location";
+    location.textContent = waymarker.location;
+
+
+    content.append(title, location);
+    popup.append(image, content);
+
+    return popup;
+}
+
 function plotWaymarkers(map, waymarkers) {
 
-    // featureGroup
     const markers = L.featureGroup().addTo(map);
 
     waymarkers.forEach(waymarker => {
-        const label = document.createElement("span");
-        label.textContent = waymarker.name;
+        // Create a popup for this waymarker
+        const popup = createWaymarkerPopup(waymarker);
 
-        L.marker([waymarker.latitude, waymarker.longitude], {
-            title: waymarker.name}).bindTooltip(label, {
-            direction: "top"
+        const marker = L.marker([
+            waymarker.latitude,
+            waymarker.longitude
+        ]).bindPopup(popup, {
+            className: "custom-waymarker-popup",
+            closeButton: false,
+            autoPan: false
         }).addTo(markers);
+
+
+        // Popup appears temporarily on hover, and becomes selected when tapped/clicked
+        let isSelected = false;
+
+        // Disable the default click functionality
+        marker.off('click');
+
+        // Hover on mouseover
+        marker.on('mouseover', () => {
+            marker.openPopup();
+        });
+        marker.on('mouseout', () => {
+            if (!isSelected) {
+                marker.closePopup();
+            }
+        });
+
+        // On click set selected flag
+        marker.on('click', () => {
+            isSelected = true;
+            marker.openPopup();
+        });
+
+        marker.on('popupclose', () => {
+            isSelected = false;
+        });
     });
 
     if (markers.getLayers().length > 0) {

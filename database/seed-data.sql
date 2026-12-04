@@ -95,16 +95,16 @@ VALUES ('1',
 INSERT INTO waymarkers (name, description, access_code, latitude, longitude, image_path, trail_id, trail_order)
 VALUES ('Old Oak Tree',
         'A huge oak tree near the start of the trail. Look out for squirrels in its branches.',
-        'ABC123', 51.4869, -3.2720, NULL, 1, 1),
+        'ABC123', 51.4869, -3.2720, "/assets/waymarkers/old-oak-tree.jpeg", 1, 1),
        ('Duck Pond',
         'A quiet pond where you can often spot ducks, moorhens and the occasional heron.',
-        'DEF456', 51.4875, -3.2735, NULL, 2, 1),
+        'DEF456', 51.4875, -3.2735, "/assets/waymarkers/duck-pond.webp", 2, 1),
        ('Stone Bridge',
         'An old stone bridge over the stream. Listen for the water running underneath.',
-        'GHI789', 51.4881, -3.2748, NULL, 2, 2),
+        'GHI789', 51.4881, -3.2748, "/assets/waymarkers/stone-bridge.jpg", 2, 2),
        ('Fern Grove',
         'A peaceful area filled with ferns and woodland plants.',
-        'JKL012', 51.4890, -3.2755, NULL, 3, 1)
+        'JKL012', 51.4890, -3.2755, "/assets/waymarkers/fern-grove.jpg", 3, 1)
 
 ON DUPLICATE KEY UPDATE
     name = VALUES(name),

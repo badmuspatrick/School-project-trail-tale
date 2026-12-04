@@ -19,7 +19,7 @@ public class WaymarkerApiController {
     @GetMapping("/api/waymarkers")
     public List<WaymarkerSummary> listWaymarkers() {
         String sql = """
-                SELECT id, name, description, latitude, longitude
+                SELECT id, name, description, latitude, longitude, image_path
                 FROM waymarkers
                 ORDER BY name, id
                 """;
@@ -29,7 +29,8 @@ public class WaymarkerApiController {
                 row.getString("name"),
                 row.getString("description"),
                 row.getObject("latitude", Double.class),
-                row.getObject("longitude", Double.class)
+                row.getObject("longitude", Double.class),
+                row.getString("image_path")
         ));
     }
 
@@ -38,6 +39,7 @@ public class WaymarkerApiController {
             String name,
             String description,
             Double latitude,
-            Double longitude
+            Double longitude,
+            String imagePath
     ) {}
 }
