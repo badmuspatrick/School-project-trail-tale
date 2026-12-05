@@ -124,7 +124,12 @@ function createWaymarkerPopup(waymarker) {
 
     renderItem();
 
-    L.DomEvent.disableClickPropagation(popup);
+    // Reset the carousel back to waymarker on close
+    popup.resetCarousel = function() {
+        currentIndex = 0;
+        renderItem();
+    };
+
     return popup;
 }
 
@@ -218,6 +223,7 @@ function plotWaymarkers(map, waymarkers) {
         marker.on("popupclose", () => {
             clearTimeout(closeTimeout);
             isSelected = false;
+            popup.resetCarousel();
         })
     });
 
