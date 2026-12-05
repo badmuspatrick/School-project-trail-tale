@@ -31,8 +31,15 @@ async function loadWaymarkers() {
 
 // Create a custom popup for a waymarker
 function createWaymarkerPopup(waymarker) {
+    const items = [waymarker, ...waymarker.startingTrails];
+
+    let currentIndex = 0;
+
     const popup = document.createElement("div");
-    popup.className = "waymarker-popup-card";
+    popup.className = "waymarker-popup-container";
+
+    const card = document.createElement("div");
+    card.className = "waymarker-popup-card";
 
     const image = document.createElement("img");
     image.src = waymarker.imagePath || "/assets/images/placeholder.jpg";
@@ -43,18 +50,81 @@ function createWaymarkerPopup(waymarker) {
     const content = document.createElement("div");
     content.className = "waymarker-popup-content";
 
-    const title = document.createElement("h3");
-    title.className = "waymarker-popup-content";
+    const title = document.createElement("h4");
+    title.className = "waymarker-popup-title";
     title.textContent = waymarker.name;
 
     const location = document.createElement("p");
     location.className = "waymarker-popup-location";
-    location.textContent = waymarker.location;
 
+    const pinType = document.createElement("span");
+    pinType.className = "waymarker-popup-pin-type";
 
-    content.append(title, location);
-    popup.append(image, content);
+    content.append(title, location, pinType);
+    card.append(image,content);
+    popup.append(card);
 
+    const navigation = document.createElement("div");
+    navigation.className = "popup-carousel-navigation";
+
+    const previous = document.createElement("button");
+    previous.type = "button";
+    previous.textContent = "<";
+    previous.setAttribute("aria-label", "previous item");
+
+    const counter = document.createElement("span");
+
+    const next = document.createElement("button");
+    next.type = "button";
+    next.textContent = ">";
+    next.setAttribute("aria-label", "next-item");
+
+    // Update the existing card when the selected item changes
+    function renderItem() {
+        const item = items[currentIndex];
+
+        if(currentIndex === 0) {
+            pinType.textContent = "Waymarker";
+            pinType.dataset.type = "waymarker";
+        } else {
+            pinType.textContent = "Trail";
+            pinType.dataset.type = "trail";
+        }
+
+        image.src = item.imagePath || '/assets/waymarkers/placeholder.jpg';
+
+        image.alt = item.name;
+        title.textContent = item.name;
+        location.textContent = item.location || '';
+
+        counter.textContent = `${currentIndex + 1} of ${items.length}`;
+        previous.disabled = currentIndex === 0;
+        next.disabled = currentIndex === items.length - 1;
+    }
+
+    previous.addEventListener("click", () => {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderItem();
+        }
+    });
+
+    next.addEventListener("click", () => {
+        if (currentIndex < items.length - 1) {
+            currentIndex++;
+            renderItem();
+        }
+    });
+
+    // Only show the carousel navigator menu when more than one item is available
+    if (items.length > 1) {
+        navigation.append(previous, counter, next);
+        popup.append(navigation);
+    }
+
+    renderItem();
+
+    L.DomEvent.disableClickPropagation(popup);
     return popup;
 }
 
@@ -97,32 +167,58 @@ function plotWaymarkers(map, waymarkers) {
             autoPan: false
         }).addTo(markers);
 
-
-        // Popup appears temporarily on hover, and becomes selected when tapped/clicked
+        // CHATGPT method level implementation (hover and click behaviour).
+        // PROMPT: When hovering I expect the popup to stay when I move my mouse up, but my logic currently
+        // ...requires you to click to make the popup toggle the isSelected flag. How would you adjust this?
         let isSelected = false;
+        let closeTimeout;
 
-        // Disable the default click functionality
-        marker.off('click');
+        marker.off("click");
 
-        // Hover on mouseover
-        marker.on('mouseover', () => {
+        // Allow time for the cursor to move between the pin and popup
+        function scheduleClose() {
+            clearTimeout(closeTimeout);
+
+            closeTimeout = setTimeout(() => {
+                if (!isSelected) {
+                    marker.closePopup();
+                }
+            }, 250);
+        }
+
+        // Display the popup when hovering
+        marker.on("mouseover", () => {
+            clearTimeout(closeTimeout);
             marker.openPopup();
         });
-        marker.on('mouseout', () => {
-            if (!isSelected) {
-                marker.closePopup();
-            }
+
+        // Delay closing so the user can move towards the popup
+        marker.on("mouseout", () => {
+            scheduleClose();
         });
 
-        // On click set selected flag
-        marker.on('click', () => {
+        // Keep popup open while interacting with it
+        popup.addEventListener("mouseenter", () => {
+            clearTimeout(closeTimeout);
+        });
+
+        // Close when the mouse leaves, unless it was clicked (selected)
+        popup.addEventListener("mouseleave", () => {
+            scheduleClose();
+        })
+
+        // Set isSelected flag to keep it open if clicked or tapped
+        marker.on("click", () => {
+            clearTimeout(closeTimeout);
             isSelected = true;
             marker.openPopup();
         });
 
-        marker.on('popupclose', () => {
+        // Reset selection if closed
+        marker.on("popupclose", () => {
+            clearTimeout(closeTimeout);
             isSelected = false;
-        });
+        })
     });
 
     if (markers.getLayers().length > 0) {
