@@ -58,6 +58,26 @@ function createWaymarkerPopup(waymarker) {
     return popup;
 }
 
+// Responsible for creating either the blue (Waymarker) or red (trail) icon
+function createWaymarkerIcon(waymarker) {
+    const trailCount = waymarker.startingTrails.length;
+
+    // Display default blue pin if no trails start at the waymarker
+    if(trailCount === 0) {
+        return new L.Icon.Default();
+    }
+
+    // Display red pin (with number of trails)
+    return L.divIcon({
+        className: "trail-start-icon",
+        // CHATGPT: Used to generate a trail map pin graphic, which I then vectorised into an SVG.
+        html: `<img src="/assets/icons/trail-map-pin.svg" alt=""><span>${trailCount}</span>`,
+        iconSize: [32, 42],
+        iconAnchor: [16, 42],
+        popupAnchor: [0, -42]
+    });
+}
+
 function plotWaymarkers(map, waymarkers) {
 
     const markers = L.featureGroup().addTo(map);
@@ -69,7 +89,9 @@ function plotWaymarkers(map, waymarkers) {
         const marker = L.marker([
             waymarker.latitude,
             waymarker.longitude
-        ]).bindPopup(popup, {
+        ], {
+            icon:createWaymarkerIcon(waymarker)
+        }).bindPopup(popup, {
             className: "custom-waymarker-popup",
             closeButton: false,
             autoPan: false

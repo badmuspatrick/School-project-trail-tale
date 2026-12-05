@@ -144,3 +144,31 @@
     margin: 4px 0 0;
 }
 /* WAYMARKER POPUP END */
+
+/* TRAIL PIN ICONS */
+.trail-start-icon {
+    background: transparent;
+    border: none;
+}
+
+.trail-start-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Be warned this is very fidgety to get the text to centre in the pin */
+.trail-start-icon span {
+    position: absolute;
+    top: 37%;
+    left: 44%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+}
