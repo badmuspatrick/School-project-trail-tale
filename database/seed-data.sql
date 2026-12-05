@@ -75,9 +75,9 @@ INSERT INTO locations
 (id, name, location, description, latitude, longitude)
 VALUES
     (1,
-     'Bute Park',
+     'St Fagans',
      'Cardiff, Wales',
-     'This is a basic description while testing the new schema.',
+     'A description of St Fagans',
      51.4875,
      -3.2735)
     ON DUPLICATE KEY UPDATE
@@ -92,22 +92,22 @@ VALUES
     (1, 1,
     'Bute Trail',
     'A circular walk through a garden and open meadows',
-    '/assets/waymarkers/old-oak-tree.jpeg'
+    '/assets/waymarkers/butepark.jpg'
     ),
     (2, 1,
-    'Costell Coch',
+    'Castell Coch',
     'A paved, and smooth gravel loop around a historic Victorian lake. Great for strollers, '
     'wheelchairs, and casual walks, with plenty of birdlife, a boat station.',
-    '/assets/waymarkers/duck-pond.webp'),
+    '/assets/waymarkers/castellcoch.jpg'),
     (
     3, 1,
     'Cardiff Castle',
     'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. '
-    'Easy city-center walking with cafes and visitor facilities nearby.', '/assets/waymarkers/stone-bridge.jpg'),
+    'Easy city-center walking with cafes and visitor facilities nearby.', '/assets/waymarkers/cardiff-castle.webp'),
     (4, 1,
     'Pontcanna Fields',
     'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. '
-    'Easy city-center walking with cafes and visitor facilities nearby.', NULL);
+    'Easy city-center walking with cafes and visitor facilities nearby.', '/assets/waymarkers/pontcanna.jpg');
 
 INSERT INTO waymarkers
 (id, location_id, name, description, access_code,
@@ -139,7 +139,14 @@ VALUES
      'A peaceful area filled with ferns and woodland plants.',
      'JKL012',
      51.4890, -3.2755,
-     '/assets/waymarkers/fern-grove.jpg')
+     '/assets/waymarkers/fern-grove.jpg'),
+
+    (5, 1,
+    'Gorse Mill',
+    'This is a test!',
+    'CVD111',
+    51.4892, -3.2752,
+    NULL)
 
     ON DUPLICATE KEY UPDATE
         location_id = VALUES(location_id),
