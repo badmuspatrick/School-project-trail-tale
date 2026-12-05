@@ -148,6 +148,7 @@
     font-size: 16px;
     font-weight: 600;
     margin: 0;
+    line-height: 1.2;
 }
 
 .waymarker-popup-content .waymarker-popup-location {
@@ -157,8 +158,9 @@
 }
 
 .waymarker-popup-pin-type {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
+    margin-bottom: 3px;
 }
 
 .waymarker-popup-pin-type[data-type="waymarker"] {
@@ -167,6 +169,12 @@
 
 .waymarker-popup-pin-type[data-type="trail"] {
     color: #e64b4b;
+}
+
+.waymarker-popup-count {
+    font-size: 12px;
+    color: #666;
+    margin-top: 3px;
 }
 
 /* WAYMARKER POPUP END */

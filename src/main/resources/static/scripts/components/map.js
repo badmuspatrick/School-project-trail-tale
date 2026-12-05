@@ -60,7 +60,10 @@ function createWaymarkerPopup(waymarker) {
     const pinType = document.createElement("span");
     pinType.className = "waymarker-popup-pin-type";
 
-    content.append(title, location, pinType);
+    const waymarkerCount = document.createElement("span");
+    waymarkerCount.className = "waymarker-popup-count";
+
+    content.append(pinType, title, location, waymarkerCount);
     card.append(image,content);
     popup.append(card);
 
@@ -86,9 +89,12 @@ function createWaymarkerPopup(waymarker) {
         if(currentIndex === 0) {
             pinType.textContent = "Waymarker";
             pinType.dataset.type = "waymarker";
+            waymarkerCount.hidden = true;
         } else {
             pinType.textContent = "Trail";
             pinType.dataset.type = "trail";
+            waymarkerCount.hidden = false;
+            waymarkerCount.textContent = `${item.waymarkerCount} waymarkers`;
         }
 
         image.src = item.imagePath || '/assets/waymarkers/placeholder.jpg';
