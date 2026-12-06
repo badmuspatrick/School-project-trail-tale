@@ -1,3 +1,5 @@
+// WITH HELP FROM: https://cozmo.github.io/jsQR/
+
 const scanDialog = document.getElementById("scan-dialog");
 const scanOpenButton = document.getElementById("scan-open-button");
 const scanCloseButton = document.getElementById("scan-close-button");
@@ -15,6 +17,10 @@ const scanStatusText = document.getElementById("scan-status-text");
 const scanRetryButton = document.getElementById("scan-retry-button");
 
 let scanStream = null;
+let scanLoopId = null;
+
+const scanCanvas = document.createElement("canvas");
+const scanContext = scanCanvas.getContext("2d", { willReadFrequently: true });
 
 async function startCamera() {
     scanRetryButton.hidden = true;
@@ -27,7 +33,7 @@ async function startCamera() {
         scanStatusTitle.textContent = "TrailTales Scanner has run into a problem";
 
         if (error.name === "NotAllowedError"){
-            scanStatusText.textContent = "TrailTales requires camera permissions for you to scan our QR codes. You may also type the access code below.";
+            scanStatusText.textContent = "To turn the camera on, click the icon at the left of the address bar, allow the camera, then press Try again. Or type the code below.";
             scanRetryButton.hidden = false;
         } else if (error.name === "NotFoundError") {
             scanStatusText.textContent = "I'm sorry, couldn't find a camera on your device.";
@@ -44,6 +50,8 @@ async function startCamera() {
     await scanVideo.play();
     scanPlaceholder.hidden = true;
     scanVideo.hidden = false;
+
+    scanLoop();
 }
 
 function stopCamera() {
@@ -54,9 +62,42 @@ function stopCamera() {
         scanStream = null;
     }
 
+    if (scanLoopId !== null) {
+        cancelAnimationFrame(scanLoopId);
+        scanLoopId = null;
+    }
+
     scanVideo.srcObject = null;
     scanVideo.hidden = true;
     scanPlaceholder.hidden = false;
+}
+
+function scanFrame() {
+    if (scanVideo.readyState !== scanVideo.HAVE_ENOUGH_DATA) {
+        return null;
+    }
+
+    scanCanvas.width = scanVideo.videoWidth;
+    scanCanvas.height = scanVideo.videoHeight;
+
+    scanContext.drawImage(scanVideo, 0, 0, scanCanvas.width, scanCanvas.height);
+    const imageData = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+
+    const code = jsQR(imageData.data, imageData.width, imageData.height, {
+        inversionAttempts: "dontInvert"
+    });
+
+    return code;
+}
+
+function scanLoop() {
+    const scanCode = scanFrame();
+
+    if (scanCode !== null) {
+        console.log("Successful scan: " + scanCode.data);
+    }
+
+    scanLoopId = requestAnimationFrame(scanLoop);
 }
 
 scanOpenButton.addEventListener("click", function() {
