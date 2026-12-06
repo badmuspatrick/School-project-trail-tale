@@ -16,8 +16,11 @@ const scanStatusTitle = document.getElementById("scan-status-title");
 const scanStatusText = document.getElementById("scan-status-text");
 const scanRetryButton = document.getElementById("scan-retry-button");
 
+const scanCodeTick = document.getElementById("scan-code-tick");
+
 let scanStream = null;
 let scanLoopId = null;
+let lastScannedText = null;
 
 const scanCanvas = document.createElement("canvas");
 const scanContext = scanCanvas.getContext("2d", { willReadFrequently: true });
@@ -94,10 +97,37 @@ function scanLoop() {
     const scanCode = scanFrame();
 
     if (scanCode !== null) {
-        console.log("Successful scan: " + scanCode.data);
+        handleScan(scanCode.data);
     }
 
     scanLoopId = requestAnimationFrame(scanLoop);
+}
+
+async function handleScan(code) {
+    if (code === lastScannedText) {
+        return;
+    } else {
+        lastScannedText = code;
+    }
+
+    const response = await fetch("/waymarker?accessCodeInput=" + encodeURIComponent(code));
+    const foundCode = await response.text();
+
+    if (foundCode === "") {
+        scanErrorMessage.textContent = "That QR code isn't a TrailTales waymarker. Please try another.";
+        scanErrorMessage.hidden = false;
+        scanCodeTick.hidden = true;
+
+        scanCodeInput.classList.add("scan-code-invalid");
+        return;
+    }
+
+    scanCodeTick.hidden = false;
+    scanErrorMessage.hidden = true;
+    scanCodeInput.classList.remove("scan-code-invalid");
+
+    scanCodeInput.value = foundCode;
+    scanSubmitButton.disabled = false;
 }
 
 scanOpenButton.addEventListener("click", function() {
@@ -117,6 +147,7 @@ scanRetryButton.addEventListener("click", function() {
 scanCodeInput.addEventListener("input", function() {
     scanSubmitButton.disabled = scanCodeInput.value.trim() === "";
     scanCodeInput.classList.remove("scan-code-invalid");
+    scanCodeTick.hidden = true;
     scanErrorMessage.hidden = true;
 });
 
@@ -141,6 +172,8 @@ scanCodeForm.addEventListener("submit", async function(event) {
 
 scanDialog.addEventListener("close", function() {
     stopCamera();
+    lastScannedText = null;
+    scanCodeTick.hidden = true;
     scanCodeForm.reset();
     scanErrorMessage.hidden = true;
     scanCodeInput.classList.remove("scan-code-invalid");
