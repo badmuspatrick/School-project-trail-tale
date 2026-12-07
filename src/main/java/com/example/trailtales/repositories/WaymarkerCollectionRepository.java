@@ -42,11 +42,14 @@ public class WaymarkerCollectionRepository {
     // Takes a user ID and a trail ID and returns a list of waymarkers which a user has collected which belong to
     // the input queried trail
     public List<Waymarker> findUserWaymarkerCollectedFromTrail(Long user_id, Integer trail_id) {
+        // Waymarkers are linked to trails through the trail_waymarkers join table,
+        // which also holds each waymarker's position (trail_order) on that trail.
         String sql = """
-                SELECT w.* FROM waymarkers w
+                SELECT w.*, tw.trail_order FROM waymarkers w
+                JOIN trail_waymarkers tw ON tw.waymarker_id = w.id
                 JOIN user_waymarker_collections c ON c.waymarker_id = w.id
-                WHERE c.collected_by_user_id = ? AND w.trail_id = ?
-                ORDER BY w.trail_order
+                WHERE c.collected_by_user_id = ? AND tw.trail_id = ?
+                ORDER BY tw.trail_order
                 """;
 
         return jdbc.query(sql,
@@ -60,6 +63,7 @@ public class WaymarkerCollectionRepository {
                     waymarker.setImagePath(rs.getString("image_path"));
                     waymarker.setLatitude(rs.getDouble("latitude"));
                     waymarker.setLongitude(rs.getDouble("longitude"));
+                    waymarker.setTrailOrder(rs.getInt("trail_order"));
 
                     return waymarker;
                 },
@@ -73,12 +77,12 @@ public class WaymarkerCollectionRepository {
         String sql = """
                 SELECT t.id, t.name,
                 (SELECT COUNT(*)
-                FROM waymarkers w
-                WHERE w.trail_id = t.id) AS total_count,
+                FROM trail_waymarkers tw
+                WHERE tw.trail_id = t.id) AS total_count,
                 (SELECT COUNT(*)
                 FROM user_waymarker_collections c
-                JOIN waymarkers w ON c.waymarker_id = w.id
-                WHERE c.collected_by_user_id = ? AND w.trail_id = t.id) AS collected_count
+                JOIN trail_waymarkers tw ON tw.waymarker_id = c.waymarker_id
+                WHERE c.collected_by_user_id = ? AND tw.trail_id = t.id) AS collected_count
                 FROM trails t
                 """;
 
