@@ -252,6 +252,8 @@
 }
 
 .browser-thumb {
+    position: relative;
+    overflow: hidden;
     display: grid;
     place-items: center;
     flex-shrink: 0;
@@ -260,6 +262,14 @@
     border-radius: 6px;
     background: linear-gradient(135deg, #cfe3d4, #9cc4a6);
     color: var(--br-green);
+}
+
+.browser-thumb-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .browser-thumb-waymarker {

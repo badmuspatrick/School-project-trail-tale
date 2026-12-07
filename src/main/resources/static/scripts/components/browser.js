@@ -1,7 +1,7 @@
 // Homepage browser panel: search, Trails/Waymarkers toggles, filters and results list.
 //
-// Data: GET /api/trails                     -> [{ id, name, location, waymarkerCount }]
-//       GET /api/trails/{id}/waymarkers     -> [{ id, name, description, latitude, longitude, trailOrder }]
+// Data: GET /api/trails                     -> [{ id, name, location, waymarkerCount, imagePath }]
+//       GET /api/trails/{id}/waymarkers     -> [{ id, name, description, latitude, longitude, imagePath, trailOrder }]
 //
 // Fires "trailtales:browser-results" on document with { detail: { items } } every time the
 // list changes, so the map component can stay in sync (see pages/homepage.js).
@@ -122,6 +122,18 @@
         const thumb = document.createElement("span");
         thumb.className = `browser-thumb browser-thumb-${type}`;
         thumb.append(svg(type === "trail" ? "tree" : "waymarker", "browser-thumb-icon"));
+        if (data.imagePath) {
+            // The icon stays underneath as the placeholder until the image loads,
+            // and is shown again if the image is missing or fails to load.
+            const img = document.createElement("img");
+            img.className = "browser-thumb-img";
+            img.src = data.imagePath;
+            img.alt = "";
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.addEventListener("error", () => img.remove());
+            thumb.append(img);
+        }
 
         const body = document.createElement("span");
         body.className = "browser-result-body";
