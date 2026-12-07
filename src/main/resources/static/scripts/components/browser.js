@@ -1,10 +1,14 @@
 // Homepage browser panel: search, Trails/Waymarkers toggles, filters and results list.
 //
-// Data: GET /api/trails                     -> [{ id, name, location, waymarkerCount, imagePath }]
-//       GET /api/trails/{id}/waymarkers     -> [{ id, name, description, latitude, longitude, imagePath, trailOrder }]
+// Data: GET /api/trails     -> [{ id, name, location, waymarkerCount, imagePath }]
+//       GET /api/waymarkers  -> [{ id, name, description, latitude, longitude, imagePath, location, startingTrails }]
+//
+// Waymarkers come from /api/waymarkers in one request. Each waymarker appears once there, even
+// when it belongs to several trails (loading them per trail used to list shared waymarkers twice).
 //
 // Fires "trailtales:browser-results" on document with { detail: { items } } every time the
-// list changes, so the map component can stay in sync (see pages/homepage.js).
+// list changes, and "trailtales:browser-hover" when a result is hovered or focused, so other
+// components can stay in sync. pages/homepage.js uses the results to show matching map pins.
 (function () {
     const browser = document.getElementById("trail-browser");
     if (!browser) return;
@@ -22,6 +26,7 @@
     let trails = [];
     let waymarkers = null; // loaded the first time the Waymarkers toggle is switched on
     let waymarkersLoading = null;
+    let waymarkersFailed = false;
 
     const ICONS = {
         trail: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/>' +
@@ -65,17 +70,21 @@
         if (waymarkers) return Promise.resolve(waymarkers);
         if (waymarkersLoading) return waymarkersLoading;
 
-        waymarkersLoading = Promise.all(trails.map(trail =>
-            fetchJson(`/api/trails/${trail.id}/waymarkers`)
-                .then(list => list.map(w => ({ ...w, trail })))
-                .catch(error => {
-                    console.error(`Failed to load waymarkers for trail ${trail.id}:`, error);
-                    return [];
-                })
-        )).then(lists => {
-            waymarkers = lists.flat();
-            return waymarkers;
-        });
+        waymarkersFailed = false;
+        waymarkersLoading = fetchJson("/api/waymarkers")
+            .then(list => {
+                waymarkers = list;
+                return waymarkers;
+            })
+            .catch(error => {
+                console.error("Failed to load waymarkers:", error);
+                waymarkersFailed = true;
+                return [];
+            })
+            .finally(() => {
+                // Allow another attempt next time the toggle is switched on if this one failed
+                waymarkersLoading = null;
+            });
         return waymarkersLoading;
     }
 
@@ -87,11 +96,19 @@
     /* ---------- Filtering ---------- */
 
     function matches(item, query, location) {
-        const trail = item.type === "trail" ? item.data : item.data.trail;
-        if (location && trail.location !== location) return false;
+        const { type, data } = item;
+
+        // Trails have "Cardiff, Wales"; waymarkers have the fuller "St Fagans, Cardiff, Wales",
+        // so a waymarker matches when its location contains the chosen one.
+        if (location) {
+            const itemLocation = data.location || "";
+            const inLocation = type === "trail" ? itemLocation === location : itemLocation.includes(location);
+            if (!inLocation) return false;
+        }
         if (!query) return true;
 
-        const text = [item.data.name, item.data.description, trail.name, trail.location]
+        const trailNames = type === "waymarker" ? (data.startingTrails || []).map(t => t.name) : [];
+        const text = [data.name, data.description, data.location, ...trailNames]
             .filter(Boolean).join(" ").toLowerCase();
         return text.includes(query);
     }
@@ -152,7 +169,7 @@
             if (data.distanceKm != null) parts.push(`${data.distanceKm} km`);
             metaText.textContent = parts.join(" • ");
         } else {
-            metaText.textContent = `Waymarker • ${data.trail.name}`;
+            metaText.textContent = data.location ? `Waymarker • ${data.location}` : "Waymarker";
         }
         meta.append(metaText);
 
@@ -184,7 +201,9 @@
         resultCount.textContent = String(items.length);
 
         if (showWaymarkers.checked && !waymarkers) {
-            status.textContent = "Loading waymarkers…";
+            status.textContent = waymarkersFailed
+                ? "We couldn't load the waymarkers. Switch Waymarkers off and on to try again."
+                : "Loading waymarkers…";
         } else if (items.length === 0) {
             status.textContent = trails.length === 0
                 ? "No trails are available right now."
