@@ -107,6 +107,28 @@
     font-weight: 600;
 }
 
+/* ---------- Signed-in user ---------- */
+.home-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--hh-green);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.home-username {
+    max-width: 12em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* ---------- "More" dropdown ---------- */
 .home-more {
     position: relative;
