@@ -1,0 +1,244 @@
+// Resource used to learn the Leaflet map methods and options: https://leafletjs.com/reference-1.9.4.html#marker
+function initialiseMap() {
+    const map = L.map("trail-map",{
+        zoomControl: false
+    }).setView([51.4816, -3.1791], 13);
+
+    // Loads the actual map/tile from openstreetmap
+    L.tileLayer("http://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    L.control.zoom({
+        position: 'bottomright'
+    }).addTo(map);
+
+    return map;
+}
+
+// Simplified version of the previous loadWaymarkers function
+async function loadWaymarkers() {
+    const response = await fetch("/api/waymarkers");
+
+    if(!response.ok) {
+        throw new Error(`Waymarker request failed: ${response.status}`);
+    }
+
+    return await response.json();
+}
+
+// Create a custom popup for a waymarker
+function createWaymarkerPopup(waymarker) {
+    const items = [waymarker, ...waymarker.startingTrails];
+
+    let currentIndex = 0;
+
+    const popup = document.createElement("div");
+    popup.className = "waymarker-popup-container";
+
+    const card = document.createElement("div");
+    card.className = "waymarker-popup-card";
+
+    const image = document.createElement("img");
+    image.src = waymarker.imagePath || "/assets/images/placeholder.jpg";
+    image.src = waymarker.imagePath || '/assets/waymarkers/placeholder.jpg';
+    image.alt = waymarker.name;
+    image.className = "waymarker-popup-thumbnail";
+
+    const content = document.createElement("div");
+    content.className = "waymarker-popup-content";
+
+    const title = document.createElement("h4");
+    title.className = "waymarker-popup-title";
+    title.textContent = waymarker.name;
+
+    const location = document.createElement("p");
+    location.className = "waymarker-popup-location";
+
+    const pinType = document.createElement("span");
+    pinType.className = "waymarker-popup-pin-type";
+
+    const waymarkerCount = document.createElement("span");
+    waymarkerCount.className = "waymarker-popup-count";
+
+    content.append(pinType, title, location, waymarkerCount);
+    card.append(image,content);
+    popup.append(card);
+
+    const navigation = document.createElement("div");
+    navigation.className = "popup-carousel-navigation";
+
+    const previous = document.createElement("button");
+    previous.type = "button";
+    previous.textContent = "<";
+    previous.setAttribute("aria-label", "previous item");
+
+    const counter = document.createElement("span");
+
+    const next = document.createElement("button");
+    next.type = "button";
+    next.textContent = ">";
+    next.setAttribute("aria-label", "next-item");
+
+    // Update the existing card when the selected item changes
+    function renderItem() {
+        const item = items[currentIndex];
+
+        if(currentIndex === 0) {
+            pinType.textContent = "Waymarker";
+            pinType.dataset.type = "waymarker";
+            waymarkerCount.hidden = true;
+        } else {
+            pinType.textContent = "Trail";
+            pinType.dataset.type = "trail";
+            waymarkerCount.hidden = false;
+            waymarkerCount.textContent = `${item.waymarkerCount} waymarkers`;
+        }
+
+        image.src = item.imagePath || '/assets/waymarkers/placeholder.jpg';
+
+        image.alt = item.name;
+        title.textContent = item.name;
+        location.textContent = item.location || '';
+
+        counter.textContent = `${currentIndex + 1} of ${items.length}`;
+        previous.disabled = currentIndex === 0;
+        next.disabled = currentIndex === items.length - 1;
+    }
+
+    previous.addEventListener("click", () => {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderItem();
+        }
+    });
+
+    next.addEventListener("click", () => {
+        if (currentIndex < items.length - 1) {
+            currentIndex++;
+            renderItem();
+        }
+    });
+
+    // Only show the carousel navigator menu when more than one item is available
+    if (items.length > 1) {
+        navigation.append(previous, counter, next);
+        popup.append(navigation);
+    }
+
+    renderItem();
+
+    // Reset the carousel back to waymarker on close
+    popup.resetCarousel = function() {
+        currentIndex = 0;
+        renderItem();
+    };
+
+    return popup;
+}
+
+// Responsible for creating either the blue (Waymarker) or red (trail) icon
+function createWaymarkerIcon(waymarker) {
+    const trailCount = waymarker.startingTrails.length;
+
+    // Display default blue pin if no trails start at the waymarker
+    if(trailCount === 0) {
+        return new L.Icon.Default();
+    }
+
+    // Display red pin (with number of trails)
+    return L.divIcon({
+        className: "trail-start-icon",
+        // CHATGPT: Used to generate a trail map pin graphic, which I then vectorised into an SVG.
+        html: `<img src="/assets/icons/trail-map-pin.svg" alt=""><span>${trailCount}</span>`,
+        iconSize: [32, 42],
+        iconAnchor: [16, 42],
+        popupAnchor: [0, -42]
+    });
+}
+
+function plotWaymarkers(map, waymarkers) {
+
+    const markers = L.featureGroup().addTo(map);
+
+    waymarkers.forEach(waymarker => {
+        // Create a popup for this waymarker
+        const popup = createWaymarkerPopup(waymarker);
+
+        const marker = L.marker([
+            waymarker.latitude,
+            waymarker.longitude
+        ], {
+            icon:createWaymarkerIcon(waymarker)
+        }).bindPopup(popup, {
+            className: "custom-waymarker-popup",
+            closeButton: false,
+            autoPan: false
+        }).addTo(markers);
+
+        // CHATGPT method level implementation (hover and click behaviour).
+        // PROMPT: When hovering I expect the popup to stay when I move my mouse up, but my logic currently
+        // ...requires you to click to make the popup toggle the isSelected flag. How would you adjust this?
+        let isSelected = false;
+        let closeTimeout;
+
+        marker.off("click");
+
+        // Allow time for the cursor to move between the pin and popup
+        function scheduleClose() {
+            clearTimeout(closeTimeout);
+
+            closeTimeout = setTimeout(() => {
+                if (!isSelected) {
+                    marker.closePopup();
+                }
+            }, 250);
+        }
+
+        // Display the popup when hovering
+        marker.on("mouseover", () => {
+            clearTimeout(closeTimeout);
+            marker.openPopup();
+        });
+
+        // Delay closing so the user can move towards the popup
+        marker.on("mouseout", () => {
+            scheduleClose();
+        });
+
+        // Keep popup open while interacting with it
+        popup.addEventListener("mouseenter", () => {
+            clearTimeout(closeTimeout);
+        });
+
+        // Close when the mouse leaves, unless it was clicked (selected)
+        popup.addEventListener("mouseleave", () => {
+            scheduleClose();
+        })
+
+        // Set isSelected flag to keep it open if clicked or tapped
+        marker.on("click", () => {
+            clearTimeout(closeTimeout);
+            isSelected = true;
+            marker.openPopup();
+        });
+
+        // Reset selection if closed
+        marker.on("popupclose", () => {
+            clearTimeout(closeTimeout);
+            isSelected = false;
+            popup.resetCarousel();
+        })
+    });
+
+    if (markers.getLayers().length > 0) {
+        map.fitBounds(markers.getBounds(), {
+            padding: [50, 50],
+            maxZoom: 17
+        });
+    }
+
+    return markers;
+}
