@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Waymarkers - TrailTales</title>
+
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
+
+<main>
+    <h1>Manage Waymarkers</h1>
+
+    <p>
+        <a th:href="@{/admin/parks}">Back to Parks</a>
+    </p>
+
+    <p th:if="${errorMessage != null}"
+       th:text="${errorMessage}"
+       role="alert">
+    </p>
+
+    <p th:if="${successMessage != null}"
+       th:text="${successMessage}"
+       role="status">
+    </p>
+
+    <p>View and manage the waymarkers on TrailTales.</p>
+
+    <p th:if="${#lists.isEmpty(waymarkers)}">
+        No waymarkers have been added yet.
+    </p>
+
+    <table th:unless="${#lists.isEmpty(waymarkers)}">
+        <thead>
+        <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Waymarker Name</th>
+            <th scope="col">Description</th>
+            <th scope="col">Access Code</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="waymarker : ${waymarkers}">
+            <td th:text="${waymarker.id}"></td>
+            <td th:text="${waymarker.name}"></td>
+            <td th:text="${waymarker.description}"></td>
+            <td th:text="${waymarker.accessCode}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+</main>
+
+</body>
+</html>

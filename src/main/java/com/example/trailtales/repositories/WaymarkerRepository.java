@@ -36,4 +36,29 @@ public class WaymarkerRepository {
 
         return waymarkerList.stream().findFirst();
     }
+
+    //reads & finds all available waymarkers
+    public List<Waymarker> findAll() {
+        String sql = """
+            SELECT id, name, description, access_code,
+                   latitude, longitude, image_path
+            FROM waymarkers
+            ORDER BY id
+            """;
+
+        return jdbc.query(sql, (rs, rowNum) -> {
+            Waymarker waymarker = new Waymarker();
+
+            waymarker.setId(rs.getInt("id"));
+            waymarker.setName(rs.getString("name"));
+            waymarker.setDescription(rs.getString("description"));
+            waymarker.setAccessCode(rs.getString("access_code"));
+            waymarker.setLatitude(rs.getObject("latitude", Double.class));
+            waymarker.setLongitude(rs.getObject("longitude", Double.class));
+            waymarker.setImagePath(rs.getString("image_path"));
+
+            return waymarker;
+        });
+    }
+
 }
