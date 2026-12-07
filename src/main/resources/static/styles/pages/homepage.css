@@ -1,13 +1,18 @@
 /* Homepage styles */
 
 body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
     margin: 0;
+    overflow: hidden;
 }
 
 #homepage {
     position: relative;
+    flex: 1;
+    min-height: 0;
     width: 100%;
-    height: 100dvh;
     overflow: hidden;
 }
 
@@ -27,9 +32,18 @@ body {
     position: absolute;
     top: 20px;
     left: 20px;
-    width: 360px;
-    max-height: calc(100% - 40px);
+    bottom: 20px;
+    width: 440px;
+    max-width: calc(100% - 40px);
     z-index: 10;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+}
+
+#browser-component > * {
+    min-height: 0;
+    pointer-events: auto;
 }
 
 #scanner-component {
@@ -39,19 +53,41 @@ body {
     z-index: 20;
 }
 
+/* Mobile: the browser becomes a bottom sheet and the scan button sits on top of it */
 @media (max-width: 768px) {
     #browser-component {
-        top: 12px;
-        left: 12px;
-        right: 12px;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
         width: auto;
+        max-width: none;
+        max-height: 48%;
+        transition: max-height 0.25s ease;
     }
-}
 
-@media (max-width: 600px) {
+    #browser-component:has(.is-expanded) {
+        max-height: 88%;
+    }
+
+    /* Leave room under the list for the Scan Waymarker button */
+    #trail-browser {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    }
+
     #scanner-component {
         left: 16px;
         right: 16px;
         bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    #scan-open-button {
+        justify-content: center;
+        width: 100%;
+        border-radius: 999px;
+    }
+
+    #scan-open-button .scan-open-label {
+        max-width: none;
     }
 }

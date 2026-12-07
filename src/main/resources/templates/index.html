@@ -1,6 +1,6 @@
 <!-- NEW STRUCTURE -->
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <!-- Component stylesheets -->
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
     <link rel="stylesheet" th:href="@{/styles/components/trailMap.css}">
     <link rel="stylesheet" th:href="@{/styles/components/browser.css}">
     <link rel="stylesheet" th:href="@{/styles/components/scanner.css}">
@@ -28,6 +29,8 @@
 </head>
 
 <body>
+<header th:replace="~{fragments/homeHeader :: homeHeader}"></header>
+
 <main id="homepage">
 
     <section id="map-component">
