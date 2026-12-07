@@ -4,6 +4,7 @@ import com.example.trailtales.models.RegistrationForm;
 import com.example.trailtales.models.TrailCollection;
 import com.example.trailtales.models.Waymarker;
 import com.example.trailtales.repositories.WaymarkerCollectionRepository;
+import com.example.trailtales.services.PointsService;
 import com.example.trailtales.services.SignUpService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.User;
@@ -29,6 +30,7 @@ public class AccountController {
     private final PasswordEncoder passwordEncoder;
     private final SignUpService signUpService;
     private final WaymarkerCollectionRepository waymarkerCollectionRepository;
+    private final PointsService pointsService;
 
     // This route authenticates users for login.
     @GetMapping("/login")
@@ -104,6 +106,7 @@ public class AccountController {
         model.addAttribute("userProfile", currentUser.getProfile());
         model.addAttribute("issueTypes", WaymarkerIssueType.values());
         model.addAttribute("trailCollections", trailCollections);
+        model.addAttribute("totalPoints", pointsService.totalPoints(currentUser.getProfile().id()));
         return "account";
     }
 }

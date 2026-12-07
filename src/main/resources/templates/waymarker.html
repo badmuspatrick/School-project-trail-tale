@@ -5,17 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/waymarker.css}">
     <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+    <script th:src="@{/scripts/waymarker-version.js}" defer></script>
+    <script th:src="@{/scripts/waymarker-read.js}" defer></script>
     <title th:text="${waymarker.name}"></title>
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<h1 th:text="${waymarker.name}"></h1>
-<p th:text="${waymarker.description}"></p>
+<h1 th:text="${waymarker.name}" id="waymarker-name"></h1>
+<!--Read aloud button-->
+<button type="button" id="read-waymarker">Read Text Aloud</button>
+<button type="button" id="stop-waymarker">Stop Reading</button>
+<p id="waymarker-audio-status" role="status"></p>
+<label class="version-switch">
+    <input type="checkbox" id="child-version-toggle" role="switch" aria-controls="adult-version child-version">
+    Child Version
+</label>
+
+<section id="adult-version">
+    <!--Displaying Adult description-->
+    <p th:if="${#lists.isEmpty(adultSections)}">A details description is not available for this waymarker yet.</p>
+    <section th:each="section : ${adultSections}">
+        <h2 th:text="${section.heading()}"></h2>
+        <p th:text="${section.text()}"></p>
+
+    </section>
+</section>
+<section id="child-version" hidden>
+    <h2>Child Version</h2>
+    <p th:text="${waymarker.description}"></p>
+</section>
 <!-- wasFound hides information from someone who didn't find the waymarker via QR code -->
 <div th:if="${wasFound}">
     <p th:if="${hasCollected == false}">Collected! This waymarker has been added to your collection.</p>
+    <p th:if="${pointsEarned != null}" th:text="|You earned ${pointsEarned} points!|">You earned 10 points!</p>
     <p th:if="${hasCollected}">You have already collected this waymarker.</p>
     <p sec:authorize="isAnonymous()">
         <a th:href="@{/login}">Log in or register</a> to collect this waymarker.

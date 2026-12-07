@@ -4,6 +4,8 @@ import com.example.trailtales.models.Waymarker;
 import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
+import com.example.trailtales.services.AccessCodeParser;
+import com.example.trailtales.services.PointsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -15,6 +17,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
 
 import java.util.Optional;
+import java.util.List;
+import java.util.ArrayList;
 
 @Controller
 public class WaymarkerController {
@@ -35,6 +39,27 @@ public class WaymarkerController {
 
         return result.orElse(null);
     }
+    // Add the waymarker and its adult description sections to the page model.update
+    private void addWaymarkerToModel(Model model, Waymarker waymarker) {
+        model.addAttribute("waymarker", waymarker);
+
+        String description = waymarker.getAdultDescription();
+        List<DescriptionSection> sections = new java.util.ArrayList<>();
+
+        if (description != null && !description.isBlank()) {
+            for (String block : description.strip().split("\\R(?:\\h*\\R)+")) {
+                String[] lines = block.split("\\R", 2);
+
+                if (lines.length == 2) {
+                    sections.add(new DescriptionSection(lines[0], lines[1]));
+                } else {
+                    sections.add(new DescriptionSection("About this waymarker", lines[0]));
+                }
+            }
+        }
+        model.addAttribute("adultSections", sections);
+    }
+    public record DescriptionSection(String heading, String text) {}
 
     @GetMapping("/waymarker/{accessCode}")
     public String showWaymarker(@PathVariable String accessCode, Model model,
@@ -49,8 +74,11 @@ public class WaymarkerController {
         if (currentUser != null) {
             Boolean hasCollected = waymarkerCollectionRepository.hasCollectedWaymarker(currentUser.getProfile().id(), waymarker.getId());
 
+            // If the user has not collected an accessed waymarker, that waymarker is added to their collection and
+            // the points are added to the page's model so it can be displayed
             if (hasCollected == false) {
                 waymarkerCollectionRepository.createCollectionRecord(currentUser.getProfile().id(), waymarker.getId());
+                model.addAttribute("pointsEarned", PointsService.POINTS_PER_WAYMARKER);
             }
 
             // Feeds the collection status of the waymarker from the user to the server, allowing the page to display
@@ -58,7 +86,7 @@ public class WaymarkerController {
             model.addAttribute("hasCollected", hasCollected);
         }
 
-        model.addAttribute("waymarker", waymarker);
+        addWaymarkerToModel(model, waymarker);
 
         // A user should be able to collect if they have access the waymarker through this route
         model.addAttribute("wasFound", true);
@@ -76,7 +104,7 @@ public class WaymarkerController {
             return "waymarkerNotFound";
         }
 
-        model.addAttribute("waymarker", waymarker);
+        addWaymarkerToModel(model, waymarker);
         // A user should NOT be able to collect if they have access the waymarker through this route
         model.addAttribute("wasFound", false);
 
@@ -87,7 +115,7 @@ public class WaymarkerController {
     @ResponseBody
     public String codeToWaymarker(@RequestParam String accessCodeInput) {
 
-        Waymarker waymarker = findWaymarker(accessCodeInput);
+        Waymarker waymarker = findWaymarker(AccessCodeParser.extractAccessCode(accessCodeInput));
 
         if (waymarker == null) {
             return "";

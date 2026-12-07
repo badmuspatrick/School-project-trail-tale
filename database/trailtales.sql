@@ -89,6 +89,7 @@ CREATE TABLE waymarkers (
     location_id INT NOT NULL,
     name VARCHAR(150) NOT NULL,
     description TEXT,
+    adult_description TEXT NOT NULL,
     access_code VARCHAR(20) NOT NULL UNIQUE,
     latitude DOUBLE,
     longitude DOUBLE,

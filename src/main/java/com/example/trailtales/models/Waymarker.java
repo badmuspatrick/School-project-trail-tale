@@ -13,6 +13,7 @@ public class Waymarker {
 
     private String name;
     private String description;
+    private String adultDescription;
     private String accessCode;
     private Double longitude;
     private Double latitude;

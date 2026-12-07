@@ -19,8 +19,8 @@ public class WaymarkerViewRepository {
 
     public Optional<Waymarker> findById(Integer id) {
         String sql = """
-                SELECT id, name, description, latitude, longitude,
-                image_path, trail_order
+                SELECT id, name, description, adult_description, latitude, longitude,
+                image_path
                 FROM waymarkers
                 WHERE id = ?
                 """;
@@ -31,10 +31,12 @@ public class WaymarkerViewRepository {
             waymarker.setId(row.getInt("id"));
             waymarker.setName(row.getString("name"));
             waymarker.setDescription(row.getString("description"));
+            waymarker.setAdultDescription(row.getString("adult_description"));
             waymarker.setLatitude(row.getObject("latitude", Double.class));
             waymarker.setLongitude(row.getObject("longitude", Double.class));
             waymarker.setImagePath(row.getString("image_path"));
-            waymarker.setTrailOrder(row.getInt("trail_order"));
+            // trail_order now lives in trail_waymarkers and depends on which trail you are on,
+            // so it is not loaded here (this page is not tied to a single trail).
 
             return waymarker;
         }, id).stream().findFirst();

@@ -1,0 +1,34 @@
+.version-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    cursor: pointer;
+}
+.version-switch input {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    width: 2.75rem;
+    height: 1.5rem;
+    margin: 0;
+    padding: 0.15rem;
+    background: #555;
+    cursor: pointer;
+}
+.version-switch input::before {
+    content: "";
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: white;
+}
+
+.version-switch input:checked {
+    justify-content: flex-end;
+    background: #236b43;
+}
+.version-switch input:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
