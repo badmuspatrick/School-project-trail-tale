@@ -34,9 +34,8 @@ body {
 
 #scanner-component {
     position: absolute;
+    right: 24px;
     bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
     z-index: 20;
 }
 
@@ -46,5 +45,13 @@ body {
         left: 12px;
         right: 12px;
         width: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    #scanner-component {
+        left: 16px;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
     }
 }

@@ -4,6 +4,7 @@ import com.example.trailtales.models.Waymarker;
 import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
+import com.example.trailtales.services.AccessCodeParser;
 import com.example.trailtales.services.PointsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -114,7 +115,7 @@ public class WaymarkerController {
     @ResponseBody
     public String codeToWaymarker(@RequestParam String accessCodeInput) {
 
-        Waymarker waymarker = findWaymarker(accessCodeInput);
+        Waymarker waymarker = findWaymarker(AccessCodeParser.extractAccessCode(accessCodeInput));
 
         if (waymarker == null) {
             return "";

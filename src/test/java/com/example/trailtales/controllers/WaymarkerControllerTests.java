@@ -166,4 +166,17 @@ public class WaymarkerControllerTests {
         assertNull(model.getAttribute("pointsEarned"));
         verifyNoInteractions(waymarkerCollectionRepository);
     }
+
+    @Test
+    void scannedLinkReturnsStoredCode() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setAccessCode("ABC123");
+        oakTree.setName("Oak Tree");
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+
+        String codeResponse = waymarkerController.codeToWaymarker("http://localhost:8080/waymarker/ABC123");
+
+        assertEquals("ABC123", codeResponse);
+    }
 }
