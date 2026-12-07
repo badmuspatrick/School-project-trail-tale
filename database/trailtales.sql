@@ -14,9 +14,10 @@ DROP TABLE IF EXISTS user_roles;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS roles;
 DROP TABLE IF EXISTS user_groups;
-
+DROP TABLE IF EXISTS trail_waymarkers;
 DROP TABLE IF EXISTS waymarkers;
 DROP TABLE IF EXISTS trails;
+DROP TABLE IF EXISTS locations;
 DROP TABLE IF EXISTS parks;
 
 CREATE TABLE user_groups
@@ -61,29 +62,55 @@ CREATE TABLE user_roles
             ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
-CREATE TABLE trails (
-                        id INT AUTO_INCREMENT PRIMARY KEY,
-                        name VARCHAR(150) NOT NULL,
-                        description TEXT NOT NULL,
-                        location VARCHAR(255) NOT NULL
-) ENGINE =InnoDB;
+CREATE TABLE locations (
+    id INT NOT NULL AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL,
+    location VARCHAR(150) NOT NULL,
+    description TEXT,
+    image_path VARCHAR(255),
+    latitude DOUBLE,
+    longitude DOUBLE,
+    PRIMARY KEY (id)
+) ENGINE = InnoDB;
 
-CREATE TABLE waymarkers
-(
-    id INT AUTO_INCREMENT NOT NULL,
-    trail_id INT NOT NULL,
+CREATE TABLE trails (
+    id INT NOT NULL AUTO_INCREMENT,
+    location_id INT NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    description TEXT NOT NULL,
+    image_path VARCHAR(255),
+    PRIMARY KEY (id),
+    FOREIGN KEY (location_id) REFERENCES locations(id)
+        ON DELETE RESTRICT
+) ENGINE = InnoDB;
+
+CREATE TABLE waymarkers (
+    id INT NOT NULL AUTO_INCREMENT,
+    location_id INT NOT NULL,
     name VARCHAR(150) NOT NULL,
     description TEXT,
-    adult_description TEXT NULL,
+    adult_description TEXT NOT NULL,
     access_code VARCHAR(20) NOT NULL UNIQUE,
     latitude DOUBLE,
     longitude DOUBLE,
     image_path VARCHAR(255),
     PRIMARY KEY (id),
-    FOREIGN KEY (trail_id) REFERENCES trails(id),
-    trail_order INT NOT NULL,
-    UNIQUE (trail_id, trail_order)
-);
+    FOREIGN KEY (location_id) REFERENCES locations(id)
+        ON DELETE RESTRICT
+) ENGINE = InnoDB;
+
+CREATE TABLE trail_waymarkers (
+     trail_id INT NOT NULL,
+     waymarker_id INT NOT NULL,
+     trail_order INT NOT NULL,
+     PRIMARY KEY (trail_id, waymarker_id),
+     UNIQUE (trail_id, trail_order),
+     FOREIGN KEY (trail_id) REFERENCES trails(id)
+        ON DELETE CASCADE,
+     FOREIGN KEY (waymarker_id) REFERENCES waymarkers(id)
+        ON DELETE RESTRICT,
+     CHECK (trail_order >= 1)
+) ENGINE = InnoDB;
 
 CREATE TABLE waymarker_issue_reports
 (
