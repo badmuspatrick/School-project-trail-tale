@@ -17,11 +17,12 @@ public class BrowseTrailController {
     @GetMapping("/api/trails")
     public List<TrailSummary> listTrails() {
         String sql = """
-                SELECT t.id, t.name, t.location,
+                SELECT t.id, t.name, l.location,
                 (SELECT COUNT(*)
-                FROM waymarkers w
-                WHERE w.trail_id = t.id) AS waymarker_count
+                FROM trail_waymarkers tw
+                WHERE tw.trail_id = t.id) AS waymarker_count
                 FROM trails t
+                JOIN locations l ON l.id = t.location_id
                 ORDER by t.name, t.id
                 """;
         return jdbc.query(sql, (row, rowNumber) -> new TrailSummary(
@@ -31,15 +32,17 @@ public class BrowseTrailController {
                 row.getLong("waymarker_count")
         ));
     }
-    // Dan: I just changed w.id to w.trail_id because we now have a foreign key
+    // Waymarkers link to trails through trail_waymarkers (which also holds trail_order),
+    // and a trail's location text now lives in the locations table.
     @GetMapping("/api/trails/{id}")
     public TrailDetails getTrailDetails(@PathVariable("id") long id) {
         String sql = """
-            SELECT t.id, t.name, t.description, t.location,
+            SELECT t.id, t.name, t.description, l.location,
             (SELECT COUNT(*)
-            FROM waymarkers w
-            WHERE w.trail_id = t.id) AS waymarker_count
+            FROM trail_waymarkers tw
+            WHERE tw.trail_id = t.id) AS waymarker_count
             FROM trails t
+            JOIN locations l ON l.id = t.location_id
             WHERE t.id = ?
             """;
         return jdbc.query(sql, (row, rowNumber) -> new TrailDetails(
@@ -67,16 +70,16 @@ public class BrowseTrailController {
     @GetMapping("/api/trails/{id}/waymarkers")
         public List<TrailWaymarker> listWaymarkers(@PathVariable("id") long trailId) {
             String sql = """
-                SELECT id, name, description, access_code, latitude, longitude, trail_order
-                FROM waymarkers
-                WHERE trail_id = ?
-                ORDER BY trail_order
+                SELECT w.id, w.name, w.description, w.latitude, w.longitude, tw.trail_order
+                FROM trail_waymarkers tw
+                JOIN waymarkers w ON w.id = tw.waymarker_id
+                WHERE tw.trail_id = ?
+                ORDER BY tw.trail_order
                 """;
             return jdbc.query(sql, (row, rowNumber) -> new TrailWaymarker(
                     row.getLong("id"),
                     row.getString("name"),
                     row.getString("description"),
-                    row.getString("access_code"),
                     row.getObject("latitude", Double.class),
                     row.getObject("longitude", Double.class),
                     row.getInt("trail_order")
@@ -89,7 +92,6 @@ public class BrowseTrailController {
             long id,
             String name,
             String description,
-            String accessCode,
             Double latitude,
             Double longitude,
             int trailOrder

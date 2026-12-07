@@ -24,6 +24,7 @@ public class WaymarkerRepository {
                     waymarker.setName(rs.getString("name"));
                     waymarker.setAccessCode(rs.getString("access_code"));
                     waymarker.setDescription(rs.getString("description"));
+                    waymarker.setAdultDescription(rs.getString("adult_description"));
                     waymarker.setImagePath(rs.getString("image_path"));
                     waymarker.setLatitude(rs.getDouble("latitude"));
                     waymarker.setLongitude(rs.getDouble("longitude"));
