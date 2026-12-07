@@ -1,0 +1,497 @@
+/* Homepage header (fragments/homeHeader.html) */
+
+#home-header {
+    --hh-green: #1e5b36;
+    --hh-green-hover: #174a2b;
+    --hh-green-soft: #e4efe7;
+    --hh-text: #1b1f1c;
+    --hh-line: #e2e7e3;
+    --hh-surface: #ffffff;
+
+    position: relative;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 72px;
+    padding: 0 32px;
+    background: var(--hh-surface);
+    color: var(--hh-text);
+    border-bottom: 1px solid var(--hh-line);
+    box-sizing: border-box;
+}
+
+#home-header *,
+#home-header *::before,
+#home-header *::after {
+    box-sizing: border-box;
+}
+
+#home-header svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Brand ---------- */
+.home-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--hh-green);
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+#home-header .home-brand-icon {
+    width: 36px;
+    height: 36px;
+    fill: var(--hh-green);
+    stroke: none;
+}
+
+.home-brand-label {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Nav ---------- */
+.home-nav-wrap {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 16px;
+}
+
+.home-nav-wrap nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.home-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border-radius: 12px;
+    color: var(--hh-text);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.home-tab:hover {
+    background: #f2f5f3;
+}
+
+.home-tab.is-active {
+    background: var(--hh-green-soft);
+    color: var(--hh-green);
+    font-weight: 600;
+}
+
+/* ---------- Signed-in user ---------- */
+.home-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--hh-green);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.home-username {
+    max-width: 12em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- "More" dropdown ---------- */
+.home-more {
+    position: relative;
+}
+
+.home-more-toggle {
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+#home-header .home-more-chevron {
+    width: 18px;
+    height: 18px;
+    margin-left: -4px;
+    transition: transform 0.15s ease;
+}
+
+.home-more.is-open .home-more-chevron {
+    transform: rotate(180deg);
+}
+
+.home-more-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 240px;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    background: var(--hh-surface);
+    border: 1px solid var(--hh-line);
+    border-radius: 14px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+}
+
+.home-more.is-open .home-more-menu {
+    display: block;
+}
+
+.home-more-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--hh-text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.home-more-item:hover {
+    background: var(--hh-green-soft);
+    color: var(--hh-green);
+}
+
+/* ---------- Waymarker code dialog (fragments/waymarkerDialog) ---------- */
+#home-header #waymarker-dialog {
+    width: min(440px, calc(100vw - 32px));
+    padding: 24px;
+    border: 0;
+    border-radius: 20px;
+    color: var(--hh-text);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+#home-header #waymarker-dialog::backdrop {
+    background: rgba(24, 32, 26, 0.35);
+}
+
+#home-header #waymarker-dialog h1 {
+    margin: 0 0 16px;
+    color: var(--hh-green);
+    font-size: 24px;
+}
+
+#home-header #accessCodeInput {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid #cdd7d0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 16px;
+}
+
+#home-header #accessCodeInput:focus {
+    outline: none;
+    border-color: var(--hh-green);
+    box-shadow: 0 0 0 3px rgba(30, 91, 54, 0.18);
+}
+
+#home-header #code-submit-error-message {
+    margin: -8px 0 16px;
+    color: #c0392b;
+    font-size: 14px;
+}
+
+#home-header #waymarker-dialog .dialog-actions {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 8px;
+}
+
+#home-header #waymarker-dialog .dialog-actions button {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--hh-green);
+    border-radius: 12px;
+    background: var(--hh-surface);
+    color: var(--hh-green);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#home-header #waymarker-dialog .dialog-actions button[type="submit"] {
+    background: var(--hh-green);
+    color: #ffffff;
+}
+
+/* ---------- Actions ---------- */
+.home-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.home-help,
+.home-child-mode,
+.home-menu-toggle {
+    font: inherit;
+    color: var(--hh-text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.home-help {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+}
+
+#home-header .home-help svg {
+    width: 30px;
+    height: 30px;
+}
+
+.home-help:hover {
+    background: #f2f5f3;
+}
+
+.home-help-label {
+    display: none;
+}
+
+.home-child-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border: 1px solid var(--hh-line);
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-child-mode:hover {
+    background: #f2f5f3;
+}
+
+.home-child-mode[aria-pressed="true"] {
+    background: var(--hh-green);
+    border-color: var(--hh-green);
+    color: #ffffff;
+}
+
+.home-menu-toggle {
+    display: none;
+    margin-left: auto;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    place-items: center;
+}
+
+#home-header .home-menu-toggle svg {
+    width: 28px;
+    height: 28px;
+}
+
+#home-header a:focus-visible,
+#home-header button:focus-visible {
+    outline: 3px solid var(--hh-green);
+    outline-offset: 2px;
+}
+
+/* ---------- Help dialog ---------- */
+#home-help-dialog {
+    width: min(440px, calc(100vw - 32px));
+    padding: 24px;
+    border: 0;
+    border-radius: 20px;
+    color: var(--hh-text);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+#home-help-dialog::backdrop {
+    background: rgba(24, 32, 26, 0.35);
+}
+
+#home-help-dialog h2 {
+    margin: 0 0 12px;
+    color: var(--hh-green);
+    font-size: 24px;
+}
+
+#home-help-dialog ol {
+    margin: 0 0 20px;
+    padding-left: 20px;
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+.home-help-close {
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--hh-green);
+    color: #ffffff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.home-help-close:hover {
+    background: var(--hh-green-hover);
+}
+
+/* ---------- Tablet / mobile: hamburger dropdown ---------- */
+@media (max-width: 900px) {
+    #home-header {
+        height: 60px;
+        padding: 0 16px;
+    }
+
+    .home-brand-label {
+        font-size: 24px;
+    }
+
+    #home-header .home-brand-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .home-menu-toggle {
+        display: grid;
+    }
+
+    .home-nav-wrap {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 12px 16px 16px;
+        background: var(--hh-surface);
+        border-bottom: 1px solid var(--hh-line);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    #home-header.is-menu-open .home-nav-wrap {
+        display: flex;
+    }
+
+    .home-nav-wrap nav {
+        justify-content: stretch;
+    }
+
+    .home-tabs {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 4px;
+    }
+
+    .home-tab {
+        width: 100%;
+    }
+
+    /* The "More" items are listed inline in the mobile menu */
+    .home-more-toggle {
+        display: none;
+    }
+
+    .home-more-menu,
+    .home-more.is-open .home-more-menu {
+        display: block;
+        position: static;
+        transform: none;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .home-more-item {
+        padding: 10px 22px;
+        border-radius: 12px;
+        font-size: 16px;
+    }
+
+    .home-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--hh-line);
+    }
+
+    .home-help {
+        display: inline-flex;
+        justify-content: flex-start;
+        gap: 10px;
+        width: 100%;
+        height: auto;
+        padding: 10px 22px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    #home-header .home-help svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .home-help-label {
+        display: inline;
+    }
+
+    .home-child-mode {
+        justify-content: center;
+    }
+}
