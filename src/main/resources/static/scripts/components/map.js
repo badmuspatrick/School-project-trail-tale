@@ -1,5 +1,6 @@
 let activeRoute = null; // Store currently displayed Leaflet polyline
 let routeRequestId = 0; // Prevent outdated API responses for the routes
+let activeTrailTooltips = []; // Hold tooltips
 
 // Resource used to learn the Leaflet map methods and options: https://leafletjs.com/reference-1.9.4.html#marker
 function initialiseMap() {
@@ -227,6 +228,12 @@ function plotWaymarkers(map, waymarkers) {
             clearTimeout(closeTimeout);
         });
 
+        // Make interaction with popup count as selection
+        popup.addEventListener("click", () => {
+            clearTimeout(closeTimeout);
+            isSelected = true;
+        })
+
         // Close when the mouse leaves, unless it was clicked (selected)
         popup.addEventListener("mouseleave", () => {
             scheduleClose();
@@ -258,13 +265,19 @@ function plotWaymarkers(map, waymarkers) {
     return markers;
 }
 
-// Removes previous route and cancels any pending route requests
+// Removes previous route and cancels any pending route requests or tool tips
 function clearTrailRoute(map) {
     routeRequestId++;
+
     if(activeRoute !== null) {
         map.removeLayer(activeRoute);
         activeRoute = null;
     }
+
+    for (const tooltip of activeTrailTooltips) {
+        map.removeLayer(tooltip);
+    }
+    activeTrailTooltips = [];
 }
 
 // Resource for L.Polyline usage: https://leafletjs.com/reference-1.9.4.html#polyline
@@ -309,7 +322,35 @@ async function displayTrailRoute(map, trailId) {
             dashArray: "8, 6",
             interactive: false
         }).addTo(map);
+
+        // Show labels for each waymarker on the trail
+        displayTrailTooltips(map, waymarkers);
+
     } catch(error) {
         console.error("Failed to display trail route:", error);
+    }
+}
+
+// Display tool tips for waymarkers on a trail when a trail is selected
+function displayTrailTooltips(map, waymarkers) {
+    for (let i = 0; i < waymarkers.length; i++) {
+        const waymarker = waymarkers[i];
+
+        const content = document.createElement("span");
+        content.textContent = `${i+1}. ${waymarker.name}`;
+
+        const tooltip = L.tooltip({
+            permanent: true,
+            direction: "bottom",
+            offset: [0, 5],
+            className: "trail-waymarker-tooltip",
+            interactive: false,
+            opacity: 1
+        }).setLatLng([
+            waymarker.latitude,
+            waymarker.longitude
+        ]).setContent(content).addTo(map);
+
+        activeTrailTooltips.push(tooltip);
     }
 }
