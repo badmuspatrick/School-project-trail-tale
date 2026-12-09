@@ -3,9 +3,11 @@
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
-<!-- Homepage header: tab-style navigation used on the Explore (map) page.
+<!-- TrailTales header: tab-style navigation (Explore, My Account, Admin, More).
+     activePage highlights the current tab: 'explore', 'account' or 'admin'.
+     Usage: <header th:replace="~{fragments/homeHeader :: homeHeader('account')}"></header>
      Kept separate from fragments/navigationBar so the other pages are not affected. -->
-<header th:fragment="homeHeader" id="home-header">
+<header th:fragment="homeHeader(activePage)" id="home-header">
     <a class="home-brand" th:href="@{/index}" aria-label="TrailTales home">
         <svg class="home-brand-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
             <path d="M11 3 4.5 13H8l-4.5 7H10v6h2v-6h6.5L14 13h3.5z"/>
@@ -25,7 +27,9 @@
         <nav aria-label="Main navigation">
             <ul class="home-tabs">
                 <li>
-                    <a th:href="@{/index}" class="home-tab is-active" aria-current="page">
+                    <a th:href="@{/index}" class="home-tab"
+                       th:classappend="${activePage == 'explore'} ? 'is-active'"
+                       th:aria-current="${activePage == 'explore'} ? 'page'">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                             <path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/>
                             <path d="M9 4v14M15 6v14"/>
@@ -36,6 +40,8 @@
                 <li>
                     <!-- Signed in: initial badge + username, links to the account page -->
                     <a sec:authorize="isAuthenticated()" th:href="@{/account}" class="home-tab home-account"
+                       th:classappend="${activePage == 'account'} ? 'is-active'"
+                       th:aria-current="${activePage == 'account'} ? 'page'"
                        th:title="|My account (${#authentication.name})|">
                         <span class="home-avatar" aria-hidden="true"
                               th:text="${#strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">U</span>
@@ -51,7 +57,9 @@
                     </a>
                 </li>
                 <li sec:authorize="hasRole('ADMIN')">
-                    <a th:href="@{/admin}" class="home-tab">
+                    <a th:href="@{/admin}" class="home-tab"
+                       th:classappend="${activePage == 'admin'} ? 'is-active'"
+                       th:aria-current="${activePage == 'admin'} ? 'page'">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                             <path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6z"/>
                             <path d="m9 12 2 2 4-4"/>
@@ -98,6 +106,16 @@
                                 <span>Trail history</span>
                             </a>
                         </li>
+                        <li sec:authorize="isAuthenticated()">
+                            <button type="button" class="home-more-item home-more-item-danger"
+                                    data-opens-dialog="home-logout-dialog">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                    <path d="M16 17l5-5-5-5M21 12H9"/>
+                                </svg>
+                                <span>Log out</span>
+                            </button>
+                        </li>
                     </ul>
                 </li>
             </ul>
@@ -131,6 +149,16 @@
             <li>Press <strong>Scan Waymarker</strong> and point your camera at its QR code, or type the code in.</li>
         </ol>
         <button type="button" class="home-help-close" data-closes-dialog>Got it</button>
+    </dialog>
+
+    <!-- Confirms the user wants to log out (opened from the More menu) -->
+    <dialog sec:authorize="isAuthenticated()" id="home-logout-dialog" aria-labelledby="home-logout-title">
+        <h2 id="home-logout-title">Log out?</h2>
+        <p>Are you sure you want to log out of your account?</p>
+        <form class="dialog-actions" th:action="@{/logout}" method="post">
+            <button type="submit">Log out</button>
+            <button type="button" data-closes-dialog>Cancel</button>
+        </form>
     </dialog>
 
     <!-- Existing "Enter a TrailTales Code" dialog, shared with the other pages' navigation bar -->
