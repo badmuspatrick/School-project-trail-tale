@@ -48,6 +48,7 @@ function createBrowserSync(map, initialMarkers, waymarkers) {
         if (key === previousKey) return;
         previousKey = key;
 
+        clearTrailRoute(map); // Clear the selected trail when the browser reuilds the marker layer
         map.removeLayer(markers);
         markers = plotWaymarkers(map, visibleWaymarkers); // also zooms to fit the new pins
     };

@@ -1,6 +1,9 @@
 let activeRoute = null; // Store currently displayed Leaflet polyline
 let routeRequestId = 0; // Prevent outdated API responses for the routes
 let activeTrailTooltips = []; // Hold tooltips
+let activeTrailMarkers = null;
+
+// =========== Map Initialisation ============
 
 // Resource used to learn the Leaflet map methods and options: https://leafletjs.com/reference-1.9.4.html#marker
 function initialiseMap() {
@@ -21,6 +24,8 @@ function initialiseMap() {
 
     return map;
 }
+
+// ============== WAYMARKERS ===============
 
 // Simplified version of the previous loadWaymarkers function
 async function loadWaymarkers() {
@@ -174,6 +179,8 @@ function createWaymarkerIcon(waymarker) {
     });
 }
 
+// ================ WAYMARKER PLOTTING ==================
+
 function plotWaymarkers(map, waymarkers) {
 
     const markers = L.featureGroup().addTo(map);
@@ -186,7 +193,8 @@ function plotWaymarkers(map, waymarkers) {
             waymarker.latitude,
             waymarker.longitude
         ], {
-            icon:createWaymarkerIcon(waymarker)
+            icon:createWaymarkerIcon(waymarker),
+            waymarkerId: waymarker.id
         }).bindPopup(popup, {
             className: "custom-waymarker-popup",
             closeButton: false,
@@ -265,6 +273,8 @@ function plotWaymarkers(map, waymarkers) {
     return markers;
 }
 
+// ================ TRAIL ROUTES =================
+
 // Removes previous route and cancels any pending route requests or tool tips
 function clearTrailRoute(map) {
     routeRequestId++;
@@ -278,6 +288,11 @@ function clearTrailRoute(map) {
         map.removeLayer(tooltip);
     }
     activeTrailTooltips = [];
+
+    if(activeTrailMarkers !== null) {
+        map.removeLayer(activeTrailMarkers);
+        activeTrailMarkers = null;
+    }
 }
 
 // Resource for L.Polyline usage: https://leafletjs.com/reference-1.9.4.html#polyline
@@ -323,6 +338,8 @@ async function displayTrailRoute(map, trailId) {
             interactive: false
         }).addTo(map);
 
+        // Display waymarkers hidden by browser filters
+        displayTrailWaymarkers(map, waymarkers);
         // Show labels for each waymarker on the trail
         displayTrailTooltips(map, waymarkers);
 
@@ -360,5 +377,34 @@ function displayTrailTooltips(map, waymarkers) {
         ]).setContent(content).addTo(map);
 
         activeTrailTooltips.push(tooltip);
+    }
+}
+
+// Temporarily display waymarkers that belong to the selected trail
+// ... that are currently hidden by the browser filters
+// It only plots waymarkers that are not already visible
+function displayTrailWaymarkers(map, waymarkers) {
+    const visibleWaymarkerIds = new Set();
+
+    map.eachLayer(layer => {
+        if(layer instanceof L.Marker && layer.options.waymarkerId !== undefined) {
+            visibleWaymarkerIds.add(layer.options.waymarkerId);
+        }
+    });
+
+    activeTrailMarkers = L.layerGroup().addTo(map);
+
+    for (const waymarker of waymarkers) {
+        // Avoid duplicating waymarker pins
+        if (!visibleWaymarkerIds.has(waymarker.id)) {
+            L.marker([
+                waymarker.latitude,
+                waymarker.longitude
+            ], {
+                icon: new L.Icon.Default(),
+                interactive: false,
+                keyboard: false
+            }).addTo(activeTrailMarkers);
+        }
     }
 }
