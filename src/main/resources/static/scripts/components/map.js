@@ -337,7 +337,15 @@ function displayTrailTooltips(map, waymarkers) {
         const waymarker = waymarkers[i];
 
         const content = document.createElement("span");
-        content.textContent = `${i+1}. ${waymarker.name}`;
+        if (i === 0) {
+            // START icon: 🟢
+            content.textContent = `🟢 ${i + 1}. ${waymarker.name}`;
+        } else if (i === waymarkers.length - 1) {
+            // FINISH icon: 🏁
+            content.textContent = `🏁 ${i + 1}. ${waymarker.name}`;
+        } else {
+            content.textContent = `${i+1}. ${waymarker.name}`;
+        }
 
         const tooltip = L.tooltip({
             permanent: true,
