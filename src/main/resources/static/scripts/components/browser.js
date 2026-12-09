@@ -7,8 +7,10 @@
 // when it belongs to several trails (loading them per trail used to list shared waymarkers twice).
 //
 // Fires "trailtales:browser-results" on document with { detail: { items } } every time the
-// list changes, and "trailtales:browser-hover" when a result is hovered or focused, so other
-// components can stay in sync. pages/homepage.js uses the results to show matching map pins.
+// list changes, "trailtales:browser-hover" when a result is hovered or focused, and
+// "trailtales:browser-select" when a result is clicked, so other components can stay in sync.
+// pages/homepage.js uses the results to show matching map pins, and moves the map to the
+// clicked result's pin.
 (function () {
     const browser = document.getElementById("trail-browser");
     if (!browser) return;
@@ -178,6 +180,28 @@
 
         link.addEventListener("mouseenter", () => announce("trailtales:browser-hover", item));
         link.addEventListener("focus", () => announce("trailtales:browser-hover", item));
+
+        // Clicking a result shows it on the map instead of opening its page.
+        // The page can still be opened from the "View details" link in the map popup.
+        // Pressing Enter on a result also counts as a click, so keyboard users get the same behaviour.
+        link.addEventListener("click", event => {
+            // A link normally opens its page when clicked. preventDefault() stops that,
+            // so we stay on the homepage.
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
+            event.preventDefault();
+
+            // Send a "browser-select" message with the clicked item. pages/homepage.js listens for it.
+            // (announce() is defined below and uses a CustomEvent to send the message.)
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/Events/Creating_and_triggering_events
+            announce("trailtales:browser-select", item);
+
+            // On mobile, close the bottom sheet so the map can be seen.
+            // aria-expanded and aria-label tell screen readers that the panel is now closed.
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded
+            browser.classList.remove("is-expanded");
+            handle.setAttribute("aria-expanded", "false");
+            handle.setAttribute("aria-label", "Expand panel");
+        });
 
         li.append(link);
         return li;
