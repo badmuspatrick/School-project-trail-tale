@@ -195,8 +195,18 @@
     color: var(--hh-green);
 }
 
+.home-more-item-danger,
+.home-more-item-danger:hover {
+    color: #a32020;
+}
+
+.home-more-item-danger:hover {
+    background: #fbeaea;
+}
+
 /* ---------- Waymarker code dialog (fragments/waymarkerDialog) ---------- */
-#home-header #waymarker-dialog {
+#home-header #waymarker-dialog,
+#home-header #home-logout-dialog {
     width: min(440px, calc(100vw - 32px));
     padding: 24px;
     border: 0;
@@ -205,11 +215,13 @@
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
 }
 
-#home-header #waymarker-dialog::backdrop {
+#home-header #waymarker-dialog::backdrop,
+#home-header #home-logout-dialog::backdrop {
     background: rgba(24, 32, 26, 0.35);
 }
 
-#home-header #waymarker-dialog h1 {
+#home-header #waymarker-dialog h1,
+#home-header #home-logout-dialog h2 {
     margin: 0 0 16px;
     color: var(--hh-green);
     font-size: 24px;
@@ -237,13 +249,15 @@
     font-size: 14px;
 }
 
-#home-header #waymarker-dialog .dialog-actions {
+#home-header #waymarker-dialog .dialog-actions,
+#home-header #home-logout-dialog .dialog-actions {
     display: flex;
     flex-direction: row-reverse;
     gap: 8px;
 }
 
-#home-header #waymarker-dialog .dialog-actions button {
+#home-header #waymarker-dialog .dialog-actions button,
+#home-header #home-logout-dialog .dialog-actions button {
     flex: 1;
     padding: 12px;
     border: 1px solid var(--hh-green);
@@ -255,7 +269,8 @@
     cursor: pointer;
 }
 
-#home-header #waymarker-dialog .dialog-actions button[type="submit"] {
+#home-header #waymarker-dialog .dialog-actions button[type="submit"],
+#home-header #home-logout-dialog .dialog-actions button[type="submit"] {
     background: var(--hh-green);
     color: #ffffff;
 }

@@ -1,58 +1,146 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
-    <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/account.css}">
     <title>My Account</title>
 </head>
 <body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<main>
-    <h1>My Account</h1>
+<header th:replace="~{fragments/homeHeader :: homeHeader('account')}"></header>
+<main class="account-page">
 
-    <p th:if="${reportSuccess}" th:text="${reportSuccess}">Thank you. We are looking into this issue.</p>
-    <p th:if="${reportError}" th:text="${reportError}">There was a problem submitting the report.</p>
+    <!-- Intro: page title and short description -->
+    <section class="account-header">
+        <h1>My Account</h1>
+        <p>View your account details, points, and waymarker collection.</p>
+    </section>
 
-    <p>
-        Username:
-        <span th:text="${userProfile.username}">username</span>
+    <p class="account-notice" th:if="${reportSuccess}" th:text="${reportSuccess}" role="status">
+        Thank you. We are looking into this issue.
     </p>
-    <p>
-        User type:
-        <span th:text="${userProfile.userType}">CHILD</span>
+    <p class="account-notice account-notice-error" th:if="${reportError}" th:text="${reportError}" role="alert">
+        There was a problem submitting the report.
     </p>
-    <p>
-        Trails completed:
-        <span th:text="${userProfile.stats.trailsCompleted}">0</span>
-    </p>
-    <p>
-        Points:
-        <span th:text="${totalPoints}">0</span>
-    </p>
-    <div class="trail-collections">
-        <details th:each="trail : ${trailCollections}" th:if="${trail.collectedCount > 0}">
-            <summary>
-                <span th:text="|${trail.name} (${trail.collectedCount}/${trail.totalCount})|"></span>
-            </summary>
-            <ul>
-                <li th:each="waymarker : ${trail.collectedWaymarkers}">
-                    <a th:href="@{/waymarkers/{id}(id=${waymarker.id})}" th:text="${waymarker.name}"></a>
-                </li>
-            </ul>
-        </details>
-        <details>
-            <summary>Trails with no waymarkers collected</summary>
-            <ul>
-                <li th:each="trail : ${trailCollections}" th:if="${trail.collectedCount == 0}"
-                    th:text="|${trail.name} (${trail.collectedCount}/${trail.totalCount})|"></li>
-            </ul>
-        </details>
-    </div>
+
+    <!-- Profile card: who the user is and how many points they have -->
+    <section class="account-profile" aria-label="Your profile">
+        <div class="account-profile-user">
+            <span class="account-profile-avatar" aria-hidden="true"
+                  th:text="${#strings.toUpperCase(#strings.substring(userProfile.username, 0, 1))}">A</span>
+            <div class="account-profile-details">
+                <h2 class="account-profile-name" th:text="${userProfile.username}">username</h2>
+                <span class="account-badge">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 21c1.5-4 4.4-6 8-6s6.5 2 8 6"/>
+                    </svg>
+                    <span th:text="${#strings.capitalize(#strings.toLowerCase(userProfile.userType.name()))}">Child</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="account-profile-points">
+            <span class="account-points-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
+                </svg>
+            </span>
+            <p>
+                <strong class="account-points-value" th:text="${totalPoints}">0</strong>
+                <span class="account-points-label">Points on account</span>
+            </p>
+        </div>
+    </section>
+    <!-- Waymarker collection: one expandable row per trail -->
+    <section class="account-collection" aria-labelledby="collection-heading">
+        <h2 id="collection-heading">Waymarker Collection</h2>
+        <p class="account-collection-intro">Here's how many waymarkers you've discovered on each trail.</p>
+
+        <p class="collection-empty" th:if="${#lists.isEmpty(trailCollections)}">There are no trails yet.</p>
+
+        <ul class="collection-list">
+            <li th:each="trail : ${trailCollections}"
+                th:with="complete=${trail.totalCount > 0 && trail.collectedCount >= trail.totalCount},
+                         percent=${trail.totalCount > 0 ? trail.collectedCount * 100 / trail.totalCount : 0}">
+                <details class="collection-trail" th:classappend="${complete} ? 'is-complete'">
+                    <summary class="collection-summary">
+                        <span class="collection-thumb">
+                            <img th:if="${trail.imagePath}" th:src="${trail.imagePath}" alt="" loading="lazy">
+                            <svg th:unless="${trail.imagePath}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M12 3 6 12h3l-4 6h6v3h2v-3h6l-4-6h3z"/>
+                            </svg>
+                        </span>
+
+                        <span class="collection-info">
+                            <span class="collection-name" th:text="${trail.name}">Trail name</span>
+                            <span class="collection-description" th:text="${trail.description}">Trail description</span>
+                        </span>
+
+                        <span class="collection-count">
+                            <strong>
+                                <span th:text="${trail.collectedCount}">0</span>
+                                <span class="collection-count-total" th:text="|/ ${trail.totalCount}|">/ 0</span>
+                            </strong>
+                            <span class="collection-count-label"
+                                  th:text="${trail.totalCount == 1} ? 'waymarker found' : 'waymarkers found'">waymarkers found</span>
+                        </span>
+
+                        <span class="collection-status">
+                            <span class="collection-progress" role="progressbar"
+                                  aria-valuemin="0" th:attr="aria-valuemax=${trail.totalCount},aria-valuenow=${trail.collectedCount},aria-label=|${trail.name} progress|">
+                                <span class="collection-progress-fill" th:style="|width: ${percent}%|"></span>
+                            </span>
+                            <span class="collection-badge" th:if="${complete}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                                Completed
+                            </span>
+                        </span>
+
+                        <svg class="collection-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </summary>
+
+                    <!-- Every waymarker on the trail: ticked if collected, empty circle if not -->
+                    <div class="collection-body">
+                        <h3 class="collection-body-heading">Waymarkers on this trail</h3>
+
+                        <ul class="waymarker-grid" th:unless="${#lists.isEmpty(trail.waymarkers)}">
+                            <li th:each="waymarker : ${trail.waymarkers}">
+                                <!-- Only collected waymarkers link to their page (no href = not clickable) -->
+                                <a class="waymarker-tile" th:classappend="${waymarker.collected} ? 'is-collected'"
+                                   th:attr="href=${waymarker.collected} ? @{/waymarkers/{id}(id=${waymarker.id})} : null">
+                                    <span class="waymarker-tile-image">
+                                        <img th:if="${waymarker.imagePath}" th:src="${waymarker.imagePath}" alt="" loading="lazy">
+                                        <svg th:unless="${waymarker.imagePath}" class="waymarker-tile-placeholder"
+                                             viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/>
+                                            <circle cx="12" cy="10" r="2.4"/>
+                                        </svg>
+                                        <span class="waymarker-tile-check" aria-hidden="true">
+                                            <svg th:if="${waymarker.collected}" viewBox="0 0 24 24" focusable="false">
+                                                <path d="m6 12.5 4 4 8-9"/>
+                                            </svg>
+                                        </span>
+                                    </span>
+                                    <span class="waymarker-tile-name" th:text="${waymarker.name}">Waymarker</span>
+                                    <span class="visually-hidden" th:text="${waymarker.collected} ? '(collected)' : '(not collected yet)'">(collected)</span>
+                                </a>
+                            </li>
+                        </ul>
+
+                        <p class="collection-none" th:if="${#lists.isEmpty(trail.waymarkers)}">
+                            This trail doesn't have any waymarkers yet.
+                        </p>
+                    </div>
+                </details>
+            </li>
+        </ul>
+    </section>
 </main>
 </body>
 </html>
