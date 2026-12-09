@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+
+    <title>Generate a QR</title>
+
+    <!-- QR Imports -->
+    <script src="https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <script th:src="@{/scripts/pages/admin/generate-qr.js}" defer></script>
+</head>
+<body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<ul>
+    <li th:each="waymarker : ${waymarkers}">
+        <button class="qr-button" type="button" th:text="|${waymarker.name} - ${waymarker.accessCode}|"></button>
+        <span class="waymarker-qr" th:data-access-code="${waymarker.accessCode}"></span>
+    </li>
+</ul>
+</body>
+</html>
