@@ -1,5 +1,8 @@
 package com.example.trailtales.controllers;
-
+import com.example.trailtales.models.WaymarkerSummary;
+import com.example.trailtales.models.StartingTrail;
+import com.example.trailtales.repositories.WaymarkerMapRepository;
+import com.example.trailtales.services.WaymarkerMapService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,7 +28,10 @@ class WaymarkerApiTest {
 
         JdbcTemplate jdbc = new JdbcTemplate(database);
 
-        controller = new WaymarkerApiController(jdbc);
+        WaymarkerMapRepository repository = new WaymarkerMapRepository(jdbc);
+        WaymarkerMapService service = new WaymarkerMapService(repository);
+
+        controller = new WaymarkerApiController(service);
 
         // Emulate the new DB schema
         jdbc.execute("""
@@ -120,14 +126,14 @@ class WaymarkerApiTest {
     // Checks that all waymarkers are returned regardless of if they belong to a trail
     @Test
     void shouldReturnAllWaymarkers() {
-        List<WaymarkerApiController.WaymarkerSummary> waymarkers = controller.listWaymarkers();
+        List<WaymarkerSummary> waymarkers = controller.listWaymarkers();
         assertEquals(5, waymarkers.size());
     }
 
     // Check that waymarkers do not need to belong to a trail to appear on the map
     @Test
     void shouldReturnStandaloneWaymarker() {
-        List<WaymarkerApiController.WaymarkerSummary> waymarkers =
+        List<WaymarkerSummary> waymarkers =
                 controller.listWaymarkers();
 
         assertTrue(waymarkers.stream().anyMatch(w -> w.id() ==4));
@@ -137,7 +143,7 @@ class WaymarkerApiTest {
     // Check the hashmap is correctly grouping starting trails under the same waymarkerId
     @Test
     void shouldReturnMultipleStartingTrails() {
-        WaymarkerApiController.WaymarkerSummary waymarker =
+        WaymarkerSummary waymarker =
                 controller.listWaymarkers().stream()
                         .filter(w -> w.id() == 1)
                         .findFirst().orElseThrow();
@@ -152,7 +158,7 @@ class WaymarkerApiTest {
     // Check only trails that originate from a waymarker are returned
     @Test
     void shouldOnlyReturnTrailsStartingAtWaymarker() {
-        WaymarkerApiController.WaymarkerSummary waymarker =
+        WaymarkerSummary waymarker =
                 controller.listWaymarkers().stream()
                         .filter(w -> w.id() == 2)
                         .findFirst()
@@ -166,7 +172,7 @@ class WaymarkerApiTest {
     // Check waymarkers can belong to trails but do not become start points
     @Test
     void shouldNotReturnStartingTrailsForIntermediateWaymarkers() {
-        WaymarkerApiController.WaymarkerSummary waymarker =
+        WaymarkerSummary waymarker =
                 controller.listWaymarkers().stream()
                         .filter(w -> w.id() == 3)
                         .findFirst().orElseThrow();
@@ -177,7 +183,7 @@ class WaymarkerApiTest {
     // The returned list has to be empty rather than null or JS will fail
     @Test
     void shouldReturnEmptyStartingTrailsForStandaloneWaymarker() {
-        WaymarkerApiController.WaymarkerSummary waymarker =
+        WaymarkerSummary waymarker =
                 controller.listWaymarkers().stream()
                         .filter(w -> w.id() == 4)
                         .findFirst().orElseThrow();
@@ -189,16 +195,16 @@ class WaymarkerApiTest {
     // Also check that CONCAT is formatting them correctly
     @Test
     void shouldReturnCorrectWaymarkerLocation() {
-        List<WaymarkerApiController.WaymarkerSummary> waymarkers =
+        List<WaymarkerSummary> waymarkers =
                 controller.listWaymarkers();
 
-        WaymarkerApiController.WaymarkerSummary firstWaymarker =
+        WaymarkerSummary firstWaymarker =
                 waymarkers.stream()
                         .filter(w -> w.id() == 1)
                         .findFirst()
                         .orElseThrow();
 
-        WaymarkerApiController.WaymarkerSummary secondWaymarker =
+        WaymarkerSummary secondWaymarker =
                 waymarkers.stream()
                         .filter(w -> w.id() == 5)
                         .findFirst()
@@ -211,19 +217,19 @@ class WaymarkerApiTest {
     // Test that the SQL is correctly returning the number of waymarkers in each trail
     @Test
     void shouldReturnCorrectTrailWaymarkerCount() {
-        WaymarkerApiController.WaymarkerSummary waymarker =
+        WaymarkerSummary waymarker =
                 controller.listWaymarkers().stream()
                         .filter(w -> w.id() == 1)
                         .findFirst()
                         .orElseThrow();
 
-        WaymarkerApiController.StartingTrail woodlandTrail =
+        StartingTrail woodlandTrail =
                 waymarker.startingTrails().stream()
                         .filter(t -> t.id() == 1)
                         .findFirst()
                         .orElseThrow();
 
-        WaymarkerApiController.StartingTrail natureTrail =
+        StartingTrail natureTrail =
                 waymarker.startingTrails().stream()
                         .filter(t -> t.id() == 2)
                         .findFirst()
