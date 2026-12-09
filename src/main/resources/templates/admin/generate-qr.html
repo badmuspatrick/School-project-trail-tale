@@ -13,16 +13,10 @@
 
     <!-- QR Imports -->
     <script src="https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js"></script>
-
     <script th:src="@{/scripts/pages/admin/generate-qr.js}" defer></script>
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<ul>
-    <li th:each="waymarker : ${waymarkers}">
-        <button class="qr-button" type="button" th:text="|${waymarker.name} - ${waymarker.accessCode}|"></button>
-        <span class="waymarker-qr" th:data-access-code="${waymarker.accessCode}"></span>
-    </li>
-</ul>
+<ul th:replace="~{fragments/waymarkerQrList :: waymarkerQrList}"></ul>
 </body>
 </html>
