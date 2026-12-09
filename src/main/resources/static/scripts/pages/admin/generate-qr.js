@@ -2,7 +2,7 @@
 
 function createQrCanvas(accessCode) {
     const tempQR = document.createElement("div");
-    new QRCode(tempQR, accessCode);
+    new QRCode(tempQR, window.location.origin + "/waymarker/" + accessCode);
 
     const margin = 40;
     const canvasSize = 256 + margin * 2;
