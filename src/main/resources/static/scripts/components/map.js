@@ -67,6 +67,12 @@ function createWaymarkerPopup(waymarker) {
     card.append(image,content);
     popup.append(card);
 
+    // Link to the full page for whichever item the card is showing
+    const detailsLink = document.createElement("a");
+    detailsLink.className = "popup-details-link";
+    detailsLink.textContent = "View details";
+    popup.append(detailsLink);
+
     const navigation = document.createElement("div");
     navigation.className = "popup-carousel-navigation";
 
@@ -90,11 +96,15 @@ function createWaymarkerPopup(waymarker) {
             pinType.textContent = "Waymarker";
             pinType.dataset.type = "waymarker";
             waymarkerCount.hidden = true;
+            // The backticks and ${...} put the id into the text, e.g. "/waymarkers/2"
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals
+            detailsLink.href = `/waymarkers/${item.id}`;
         } else {
             pinType.textContent = "Trail";
             pinType.dataset.type = "trail";
             waymarkerCount.hidden = false;
             waymarkerCount.textContent = `${item.waymarkerCount} waymarkers`;
+            detailsLink.href = `/trail-details?id=${item.id}`; // e.g. "/trail-details?id=1"
         }
 
         image.src = item.imagePath || '/assets/waymarkers/placeholder.jpg';
@@ -133,6 +143,20 @@ function createWaymarkerPopup(waymarker) {
     // Reset the carousel back to waymarker on close
     popup.resetCarousel = function() {
         currentIndex = 0;
+        renderItem();
+    };
+
+    // Show a trail's card instead of the waymarker's card.
+    // Used when a trail is clicked in the browser panel (pages/homepage.js).
+    // Like resetCarousel above, the function is stored on the popup element itself,
+    // so other files can call it with popup.showTrail(trailId).
+    // The loop starts at 1 because items[0] is the waymarker itself.
+    popup.showTrail = function(trailId) {
+        for (let i = 1; i < items.length; i++) {
+            if (items[i].id === trailId) {
+                currentIndex = i;
+            }
+        }
         renderItem();
     };
 
@@ -177,6 +201,10 @@ function plotWaymarkers(map, waymarkers) {
             closeButton: false,
             autoPan: false
         }).addTo(markers);
+
+        // Remember which waymarker this pin belongs to, so the browser panel can find it later.
+        // A Leaflet marker is a normal JavaScript object, so we can add our own property to it.
+        marker.waymarker = waymarker;
 
         // CHATGPT method level implementation (hover and click behaviour).
         // PROMPT: When hovering I expect the popup to stay when I move my mouse up, but my logic currently
