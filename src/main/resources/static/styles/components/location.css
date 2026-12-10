@@ -24,6 +24,41 @@
     background-color: #f2f2f2;
 }
 
+/* Shows a clear ring when the button is reached with the keyboard (Tab key)
+   Resource used: https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible */
+#location-button:focus-visible {
+    outline: 3px solid #2469d8;
+    outline-offset: 3px;
+}
+
+/* Location is on: the icon turns blue, the same colour as the dot on the map */
+#location-button.is-on {
+    color: #2469d8;
+}
+
+/* Waiting for the GPS: the icon gently fades in and out */
+#location-button.is-searching svg {
+    animation: location-searching 1s ease-in-out infinite alternate;
+}
+
+@keyframes location-searching {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.3;
+    }
+}
+
+/* No animation for users who have asked their device for less motion
+   Resource used: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    #location-button.is-searching svg {
+        animation: none;
+    }
+}
+
 #location-button svg {
     width: 24px;
     height: 24px;

@@ -39,6 +39,8 @@ function initialiseLocation(map) {
         centreOnNextUpdate = true;
 
         if (locationWatchId === null) {
+            setLocationButtonState("searching");
+
             // Start watching the user's position. The browser runs our first function every time
             // the position changes, so the dot follows the user as they walk.
             // If something goes wrong, it runs the second function instead.
@@ -115,6 +117,8 @@ function showUserLocation(map, position) {
         userLocationDot.setLatLng(userPosition);
     }
 
+    setLocationButtonState("on");
+
     // Only move the map when the user asked to (clicked the button).
     // Otherwise the map would keep jumping back while they look around it.
     if (centreOnNextUpdate) {
@@ -139,6 +143,7 @@ function handleLocationError(error) {
     // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/clearWatch
     navigator.geolocation.clearWatch(locationWatchId);
     locationWatchId = null;
+    setLocationButtonState("off");
 
     if (error.code === error.PERMISSION_DENIED) {
         showLocationMessage("Location access is blocked. Allow location for this site in your browser settings, then try again.");
@@ -164,4 +169,29 @@ function showLocationMessage(message) {
             messageBox.textContent = "";
         }, 8000); // 8 seconds
     }
+}
+
+// Changes how the button looks, so users can tell what is happening:
+// - "searching": waiting for the first GPS position (the icon fades in and out)
+// - "on":        we know where the user is (the icon turns blue)
+// - "off":       not showing the location
+// The aria-label is what screen readers read out, so it changes too.
+// Resource used: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label
+function setLocationButtonState(state) {
+    const locationButton = document.getElementById("location-button");
+
+    locationButton.classList.remove("is-searching", "is-on");
+
+    if (state === "searching") {
+        locationButton.classList.add("is-searching");
+        locationButton.setAttribute("aria-label", "Finding your location");
+    } else if (state === "on") {
+        locationButton.classList.add("is-on");
+        locationButton.setAttribute("aria-label", "Show my location (location is on)");
+    } else {
+        locationButton.setAttribute("aria-label", "Show my location");
+    }
+
+    // The title is the tooltip mouse users see, so keep it the same as the label
+    locationButton.title = locationButton.getAttribute("aria-label");
 }
