@@ -60,6 +60,27 @@ public class WaymarkerIssueReportRepository {
         return activeReports != null && activeReports > 0;
     }
 
+    public boolean hasActiveReportByUser(int waymarkerId, long reporterUserId, WaymarkerIssueType issueType) {
+        Integer activeReports = jdbc.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM waymarker_issue_reports
+                WHERE waymarker_id = ?
+                  AND reported_by_user_id = ?
+                  AND issue_type = ?
+                  AND status IN (?, ?)
+                """,
+                Integer.class,
+                waymarkerId,
+                reporterUserId,
+                issueType.name(),
+                IssueReportStatus.OPEN.name(),
+                IssueReportStatus.IN_PROGRESS.name()
+        );
+
+        return activeReports != null && activeReports > 0;
+    }
+
     public List<WaymarkerIssueReport> findByStatus(IssueReportStatus status) {
         return jdbc.query(
                 """
@@ -97,6 +118,8 @@ public class WaymarkerIssueReportRepository {
                 SELECT w.id AS waymarker_id,
                        w.access_code,
                        w.name AS waymarker_name,
+                       SUM(CASE WHEN r.issue_type = 'DAMAGED' THEN 1 ELSE 0 END) AS damaged_report_count,
+                       SUM(CASE WHEN r.issue_type = 'MISSING' THEN 1 ELSE 0 END) AS missing_report_count,
                        COUNT(*) AS total_report_count
                 FROM waymarker_issue_reports r
                 JOIN waymarkers w ON w.id = r.waymarker_id
@@ -108,6 +131,8 @@ public class WaymarkerIssueReportRepository {
                         rs.getLong("waymarker_id"),
                         rs.getString("access_code"),
                         rs.getString("waymarker_name"),
+                        rs.getInt("damaged_report_count"),
+                        rs.getInt("missing_report_count"),
                         rs.getInt("total_report_count")
 
                 )

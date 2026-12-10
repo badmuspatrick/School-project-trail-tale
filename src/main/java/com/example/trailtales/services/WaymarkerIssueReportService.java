@@ -37,6 +37,10 @@ public class WaymarkerIssueReportService {
                         "No waymarker was found for that access code."
                 ));
 
+        if (repository.hasActiveReportByUser(waymarkerId, reporter.id(), issueType)) {
+            return WaymarkerIssueReportResult.ALREADY_REPORTED;
+        }
+
         // Edited by RC: Allow waymarkers to have multiple reports, so waymarkers with issues can be sorted
         // by priority
         boolean hasReport = repository.hasActiveReport(waymarkerId, issueType);
