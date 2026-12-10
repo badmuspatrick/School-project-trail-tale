@@ -17,6 +17,7 @@
     <link rel="stylesheet" th:href="@{/styles/components/trailMap.css}">
     <link rel="stylesheet" th:href="@{/styles/components/browser.css}">
     <link rel="stylesheet" th:href="@{/styles/components/scanner.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/location.css}">
     <!-- Homepage layout -->
     <link rel="stylesheet" th:href="@{/styles/pages/homepage.css}">
     <!-- Component scripts -->
@@ -36,6 +37,14 @@
 
     <section id="map-component">
         <div th:replace="~{fragments/map :: map}"></div>
+
+        <!-- Shows the user's own location on the map (GPS) -->
+        <button type="button" id="location-button" aria-label="Show my location" title="Show my location">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+            </svg>
+        </button>
     </section>
 
     <section id="browser-component">
