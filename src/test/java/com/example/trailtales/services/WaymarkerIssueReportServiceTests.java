@@ -45,7 +45,7 @@ class WaymarkerIssueReportServiceTests {
     }
 
     @Test
-    void doesNotCreateDuplicateActiveReport() {
+    void createsDuplicateActiveReport() {
         when(repository.findWaymarkerIdByAccessCode("ABC123"))
                 .thenReturn(Optional.of(3));
         when(repository.hasActiveReport(3, WaymarkerIssueType.DAMAGED))
@@ -61,6 +61,7 @@ class WaymarkerIssueReportServiceTests {
                 WaymarkerIssueReportResult.ALREADY_REPORTED,
                 result
         );
+        verify(repository).save(3, 7L, WaymarkerIssueType.DAMAGED);
     }
 
     @Test

@@ -41,12 +41,17 @@ public class WaymarkerIssueReportService {
                         "No waymarker was found for that access code."
                 ));
 
-        if (repository.hasActiveReport(waymarkerId, issueType)) {
-            return WaymarkerIssueReportResult.ALREADY_REPORTED;
-        }
+        // Edited by RC: Allow waymarkers to have multiple reports, so waymarkers with issues can be sorted
+        // by priority
+        boolean hasReport = repository.hasActiveReport(waymarkerId, issueType);
 
-        repository.save(waymarkerId, reporter.id(), issueType);
-        return WaymarkerIssueReportResult.CREATED;
+        if (hasReport) {
+            repository.save(waymarkerId, reporter.id(), issueType);
+            return WaymarkerIssueReportResult.ALREADY_REPORTED;
+        } else {
+            repository.save(waymarkerId, reporter.id(), issueType);
+            return WaymarkerIssueReportResult.CREATED;
+        }
     }
 
     public List<WaymarkerIssueReport> findReports(IssueReportStatus status) {
