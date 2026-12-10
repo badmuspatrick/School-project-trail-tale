@@ -32,3 +32,27 @@
     stroke-width: 2;
     stroke-linecap: round;
 }
+
+/* Message shown under the button when we can't get the user's location */
+#location-message {
+    position: absolute;
+    top: 80px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 260px;
+    margin: 0;
+    padding: 12px 14px;
+    background-color: white;
+    border-left: 4px solid var(--color-error-border);
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+    color: #252525;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* Hide the box when there is no message.
+   Resource used: https://developer.mozilla.org/en-US/docs/Web/CSS/:empty */
+#location-message:empty {
+    display: none;
+}

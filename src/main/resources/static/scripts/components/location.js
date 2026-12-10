@@ -14,6 +14,9 @@ let locationWatchId = null;
 // true when the next GPS update should also move the map to the user
 let centreOnNextUpdate = false;
 
+// Timer that hides the error message after a few seconds
+let locationMessageTimeout = null;
+
 // Called from pages/homepage.js once the map has been created
 function initialiseLocation(map) {
     const locationButton = document.getElementById("location-button");
@@ -24,16 +27,35 @@ function initialiseLocation(map) {
     }
 
     locationButton.addEventListener("click", () => {
+        // Clear any old error message
+        showLocationMessage("");
+
+        // Very old browsers cannot share a location at all
+        if (!("geolocation" in navigator)) {
+            showLocationMessage("Sorry, your browser can't share your location.");
+            return;
+        }
+
         centreOnNextUpdate = true;
 
         if (locationWatchId === null) {
-            // Start watching the user's position. The browser runs our function every time
+            // Start watching the user's position. The browser runs our first function every time
             // the position changes, so the dot follows the user as they walk.
+            // If something goes wrong, it runs the second function instead.
             // The first time, the browser asks the user for permission to share their location.
             // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/watchPosition
-            locationWatchId = navigator.geolocation.watchPosition(position => {
-                showUserLocation(map, position);
-            });
+            locationWatchId = navigator.geolocation.watchPosition(
+                position => {
+                    showUserLocation(map, position);
+                },
+                error => {
+                    handleLocationError(error);
+                },
+                {
+                    enableHighAccuracy: true, // use the device's GPS if it has one
+                    timeout: 15000            // give up after 15 seconds (15000 milliseconds)
+                }
+            );
         } else if (userLocationDot !== null) {
             // Already watching, so we know where the user is: just move the map back to them
             map.flyTo(userLocationDot.getLatLng(), 16);
@@ -100,5 +122,46 @@ function showUserLocation(map, position) {
         // Resource used: https://leafletjs.com/reference-1.9.4.html#map-flyto
         map.flyTo(userPosition, 16);
         centreOnNextUpdate = false;
+    }
+}
+
+// Shows a friendly message when we can't get the user's location.
+// error.code tells us what went wrong.
+// Resource used: https://developer.mozilla.org/en-US/docs/Web/API/GeolocationPositionError/code
+function handleLocationError(error) {
+    // If we already know where the user is, a slow update is not worth a message:
+    // keep watching and the dot will move when the next position arrives.
+    if (error.code === error.TIMEOUT && userLocationDot !== null) {
+        return;
+    }
+
+    // Stop watching, so clicking the button again starts a fresh try
+    // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/clearWatch
+    navigator.geolocation.clearWatch(locationWatchId);
+    locationWatchId = null;
+
+    if (error.code === error.PERMISSION_DENIED) {
+        showLocationMessage("Location access is blocked. Allow location for this site in your browser settings, then try again.");
+    } else if (error.code === error.POSITION_UNAVAILABLE) {
+        showLocationMessage("We couldn't find your location. Check that location is turned on for your device, then try again.");
+    } else if (error.code === error.TIMEOUT) {
+        showLocationMessage("Finding your location took too long. Please try again.");
+    }
+}
+
+// Shows a message under the location button for 8 seconds.
+// Passing an empty message ("") hides it straight away.
+function showLocationMessage(message) {
+    const messageBox = document.getElementById("location-message");
+
+    messageBox.textContent = message;
+
+    // Cancel the timer from any earlier message
+    clearTimeout(locationMessageTimeout);
+
+    if (message !== "") {
+        locationMessageTimeout = setTimeout(() => {
+            messageBox.textContent = "";
+        }, 8000); // 8 seconds
     }
 }
