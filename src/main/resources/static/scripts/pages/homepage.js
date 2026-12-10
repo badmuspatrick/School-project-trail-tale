@@ -61,6 +61,9 @@ function createBrowserSync(map, initialMarkers, waymarkers) {
 async function initialiseHomepage() {
     const map = initialiseMap();
 
+    // Set up the "Show my location" button (components/location.js)
+    initialiseLocation(map);
+
     try {
         const waymarkers = await loadWaymarkers();
 
