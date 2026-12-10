@@ -4,6 +4,7 @@ import com.example.trailtales.models.*;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.WaymarkerIssueReportService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -48,8 +49,13 @@ public class WaymarkerIssueReportController {
 
     @GetMapping("/admin/waymarker-reports")
     public String reports(Model model) {
-        List<WaymarkerIssueReportCount> reportCounts = service.findReportCounts();
-        model.addAttribute("reportCounts", reportCounts);
+        try {
+            List<WaymarkerIssueReportCount> reportCounts = service.findReportCounts();
+            model.addAttribute("reportCounts", reportCounts);
+        } catch (DataAccessException exception) {
+            model.addAttribute("reportLoadError", "Failed to load the report counts. Please try again later or contact support.");
+        }
+
         return "admin/waymarker-reports";
     }
 }

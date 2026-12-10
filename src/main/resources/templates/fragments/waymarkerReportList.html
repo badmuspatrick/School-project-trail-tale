@@ -2,10 +2,13 @@
 <html lang="en"
       xmlns:th="http://www.thymeleaf.org">
 <body>
-<ul th:fragment="waymarkerReportList">
-    <li th:each="reportCount : ${reportCounts}"
-        th:text="|${reportCount.waymarkerName} - ${reportCount.accessCode}: ${reportCount.totalReportCount} active report(s) (${reportCount.damagedReportCount} damaged, ${reportCount.missingReportCount} missing)|">
-    </li>
-</ul>
+<div th:fragment="waymarkerReportList">
+    <p th:if="${reportLoadError}" th:text="${reportLoadError}">There was an issue loading the report counts.</p>
+    <ul>
+        <li th:each="reportCount : ${reportCounts}"
+            th:text="|${reportCount.waymarkerName} - ${reportCount.accessCode}: ${reportCount.totalReportCount} active report(s) (${reportCount.damagedReportCount} damaged, ${reportCount.missingReportCount} missing)|">
+        </li>
+    </ul>
+</div>
 </body>
 </html>
