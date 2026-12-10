@@ -86,6 +86,9 @@ VALUES
         description = VALUES(description),
         latitude = VALUES(latitude),
         longitude = VALUES(longitude);
+UPDATE users
+SET location_id = 1
+WHERE username = 'admin';
 
 INSERT IGNORE INTO trails (id, location_id, name, description, image_path)
 VALUES

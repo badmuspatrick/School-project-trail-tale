@@ -43,6 +43,7 @@ CREATE TABLE users
     password VARCHAR(500) NOT NULL,
     enabled  BOOLEAN NOT NULL DEFAULT TRUE,
     group_id SMALLINT UNSIGNED NOT NULL,
+    location_id INT NULL,
     PRIMARY KEY (user_id),
     UNIQUE KEY uq_users_username (username),
     CONSTRAINT fk_users_group
@@ -72,6 +73,11 @@ CREATE TABLE locations (
     longitude DOUBLE,
     PRIMARY KEY (id)
 ) ENGINE = InnoDB;
+
+ALTER TABLE users
+    ADD CONSTRAINT fk_users_location
+        FOREIGN KEY (location_id) REFERENCES locations(id)
+            ON DELETE RESTRICT;
 
 CREATE TABLE trails (
     id INT NOT NULL AUTO_INCREMENT,
