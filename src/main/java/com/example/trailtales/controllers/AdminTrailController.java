@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 @Controller
-@RequestMapping("/admin.trails")
+@RequestMapping("/admin/trails")
 public class AdminTrailController {
     private final BrowseTrailRepository trails;
     public AdminTrailController(BrowseTrailRepository trails) {
