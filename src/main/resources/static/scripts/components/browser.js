@@ -319,7 +319,13 @@
     // Rerender when the collection filter changes
     if (collectionSelect) {
         collectionSelect.addEventListener("change", () => {
-            render();
+            // Remove this if else when trails are included in the collected filtering
+            if (!showWaymarkers.checked) {
+                showWaymarkers.checked = true;
+                showWaymarkers.dispatchEvent(new Event("change"));
+            } else {
+                render(); // Just leave this.
+            }
         });
     }
 
