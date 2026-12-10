@@ -133,9 +133,10 @@ function showUserLocation(map, position) {
 // error.code tells us what went wrong.
 // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/GeolocationPositionError/code
 function handleLocationError(error) {
-    // If we already know where the user is, a slow update is not worth a message:
-    // keep watching and the dot will move when the next position arrives.
-    if (error.code === error.TIMEOUT && userLocationDot !== null) {
+    // If we already know where the user is, a slow or missed GPS reading is only temporary
+    // (for example under trees or in a tunnel). Keep watching, and the dot will move again
+    // when the next position arrives. Only stop if the user has blocked location access.
+    if (userLocationDot !== null && error.code !== error.PERMISSION_DENIED) {
         return;
     }
 
