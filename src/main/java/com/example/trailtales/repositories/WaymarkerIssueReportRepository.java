@@ -1,8 +1,6 @@
 package com.example.trailtales.repositories;
 
-import com.example.trailtales.models.IssueReportStatus;
-import com.example.trailtales.models.WaymarkerIssueReport;
-import com.example.trailtales.models.WaymarkerIssueType;
+import com.example.trailtales.models.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -90,6 +88,29 @@ public class WaymarkerIssueReportRepository {
                         rs.getTimestamp("created_at").toLocalDateTime()
                 ),
                 status.name()
+        );
+    }
+
+    public List<WaymarkerIssueReportCount> findReportCountsByWaymarker() {
+        return jdbc.query(
+                """
+                SELECT w.id AS waymarker_id,
+                       w.access_code,
+                       w.name AS waymarker_name,
+                       COUNT(*) AS total_report_count
+                FROM waymarker_issue_reports r
+                JOIN waymarkers w ON w.id = r.waymarker_id
+                WHERE r.status IN ('OPEN', 'IN_PROGRESS')
+                GROUP BY w.id, w.access_code, w.name
+                ORDER BY total_report_count DESC
+                """,
+                (rs, rowNumber) -> new WaymarkerIssueReportCount(
+                        rs.getLong("waymarker_id"),
+                        rs.getString("access_code"),
+                        rs.getString("waymarker_name"),
+                        rs.getInt("total_report_count")
+
+                )
         );
     }
 }
