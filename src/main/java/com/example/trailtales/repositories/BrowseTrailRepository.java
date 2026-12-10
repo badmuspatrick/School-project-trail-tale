@@ -22,6 +22,43 @@ public class BrowseTrailRepository {
                 )
         );
     }
+    public List<TrailSummary> findLocationId(long locationId) {
+        String sql = """
+               SELECT id, name
+               FROM trails
+               WHERE location_id = ?
+               ORDER BY name, id
+               """;
+        return jdbc.query(sql,(
+                row, rowNumber) -> new TrailSummary(
+                        row.getLong("id"),
+                            row.getString("name")
+            ),locationId
+        );
+    }
+    public Optional<Long> findAssignedLocationId(String username) {
+        String sql = """
+                SELECT location_id
+                FROM users
+                WHERE username = ?
+                    AND enabled = TRUE
+                    AND location_id IS NOT NULL
+                """;
+        return jdbc.query(sql, (row, rowNumber) ->
+                row.getLong("location_id"), username)
+                .stream().findFirst();
+    }
+    public List<LocationOption> findLocations() {
+        return jdbc.query(
+                "SELECT id, name FROM locations ORDER BY name, id",
+                (row, rowNumber) -> new LocationOption(
+                        row.getLong("id"),
+                        row.getString("name")
+                )
+        );
+    }
+    public record LocationOption(long id, String name) {}
+
     public Optional<TrailDetails> findDetailsById(long id) {
         String sql = """
                SELECT t.id, t.name, t.description, t.location,
@@ -40,6 +77,29 @@ public class BrowseTrailRepository {
 
                 ), id).stream().findFirst();
 
+    }
+    public Optional<TrailDetails> findDetailsByIdAndLocation(long trailId, long locationId) {
+        String sql = """
+                SELECT t.id, t.name, t.description, l.location as location,
+                        (SELECT COUNT(*)
+                        FROM waymarkers w
+                        WHERE w.trail_id = t.id) AS waymarker_count
+                FROM trails t
+                JOIN locations l ON l.id = t.location_id
+                WHERE t.id = ? AND t.location_id = ?
+                """;
+        return jdbc.query(
+                sql,
+                (row, rowNumber) -> new TrailDetails(
+                        row.getLong("id"),
+                        row.getString("name"),
+                        row.getString("description"),
+                        row.getString("location"),
+                        row.getLong("waymarker_count")
+                ),
+                trailId,
+                locationId
+        ).stream().findFirst();
     }
     public List<TrailWaymarker> findWaymarkersByTrailId(long trailId) {
         String sql = """
