@@ -1,10 +1,6 @@
 package com.example.trailtales.services;
 
-import com.example.trailtales.models.IssueReportStatus;
-import com.example.trailtales.models.UserProfile;
-import com.example.trailtales.models.WaymarkerIssueReport;
-import com.example.trailtales.models.WaymarkerIssueReportResult;
-import com.example.trailtales.models.WaymarkerIssueType;
+import com.example.trailtales.models.*;
 import com.example.trailtales.repositories.WaymarkerIssueReportRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -57,4 +53,6 @@ public class WaymarkerIssueReportService {
     public List<WaymarkerIssueReport> findReports(IssueReportStatus status) {
         return repository.findByStatus(status);
     }
+
+    public List<WaymarkerIssueReportCount> findReportCounts() {return repository.findReportCountsByWaymarker();}
 }

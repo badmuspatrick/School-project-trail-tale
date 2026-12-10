@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<ul th:fragment="waymarkerReportList">
+    <li th:each="reportCount : ${reportCounts}"
+        th:text="|${reportCount.waymarkerName} - ${reportCount.accessCode}: ${reportCount.totalReportCount} active report(s)|">
+    </li>
+</ul>
+</body>
+</html>
