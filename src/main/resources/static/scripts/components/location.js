@@ -2,6 +2,9 @@
 // The browser's Geolocation API gives us the position, and Leaflet moves the map to it.
 // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API
 
+// The blue dot that shows where the user is (null until we know their position)
+let userLocationDot = null;
+
 // Called from pages/homepage.js once the map has been created
 function initialiseLocation(map) {
     const locationButton = document.getElementById("location-button");
@@ -21,12 +24,34 @@ function initialiseLocation(map) {
     });
 }
 
-// Moves the map to the user's position
+// Shows the user's position as a blue dot and moves the map to it
 function showUserLocation(map, position) {
     const latitude = position.coords.latitude;
     const longitude = position.coords.longitude;
+    const userPosition = [latitude, longitude];
+
+    // Draw the dot the first time. After that, just move the existing dot.
+    if (userLocationDot === null) {
+        // A circleMarker stays the same size on screen when the map is zoomed
+        // Resource used: https://leafletjs.com/reference-1.9.4.html#circlemarker
+        userLocationDot = L.circleMarker(userPosition, {
+            radius: 8,            // size in pixels
+            color: "white",       // border colour
+            weight: 3,            // border width in pixels
+            fillColor: "#2469d8", // blue, like most map apps use for "you are here"
+            fillOpacity: 1
+        });
+
+        // Show "You are here" when the dot is hovered or tapped
+        // Resource used: https://leafletjs.com/reference-1.9.4.html#layer-bindtooltip
+        userLocationDot.bindTooltip("You are here");
+        userLocationDot.addTo(map);
+    } else {
+        // Resource used: https://leafletjs.com/reference-1.9.4.html#circlemarker-setlatlng
+        userLocationDot.setLatLng(userPosition);
+    }
 
     // flyTo moves the map with an animation. 16 is the zoom level (higher means closer).
     // Resource used: https://leafletjs.com/reference-1.9.4.html#map-flyto
-    map.flyTo([latitude, longitude], 16);
+    map.flyTo(userPosition, 16);
 }
