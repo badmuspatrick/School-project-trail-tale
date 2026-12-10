@@ -1,4 +1,5 @@
-<div th:fragment="browser" id="trail-browser" aria-label="Find trails and waymarkers" role="region">
+<div th:fragment="browser" id="trail-browser" aria-label="Find trails and waymarkers" role="region"
+     xmlns:sec="http://www.w3.org/1999/xhtml">
     <!-- Drag handle: only shown on mobile, where the panel is a bottom sheet -->
     <button type="button" class="browser-handle" aria-controls="trail-browser"
             aria-expanded="false" aria-label="Expand panel">
@@ -49,6 +50,20 @@
             <select id="browser-location" aria-label="Filter by location">
                 <option value="">Location</option>
             </select>
+        </div>
+        <div class="browser-select" sec:authorize="isAuthenticated()">
+            <!-- I used ChatGPT to generate the SVG eye icon -->
+            <svg class="browser-icon" viewBox="0 0 24 24"
+                 aria-hidden="true" focusable="false">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <select id="browser-collection" aria-label="Filter by collected/uncollected">
+                <option value="all">Collected & uncollected</option>
+                <option value="collected">Collected only</option>
+                <option value="uncollected">Uncollected only</option>
+            </select>
+            <span id="browser-collection-status" role="status"></span>
         </div>
     </div>
 
