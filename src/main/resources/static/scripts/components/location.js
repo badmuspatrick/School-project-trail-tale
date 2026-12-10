@@ -5,6 +5,9 @@
 // The blue dot that shows where the user is (null until we know their position)
 let userLocationDot = null;
 
+// The light blue circle around the dot that shows how accurate the GPS position is
+let accuracyCircle = null;
+
 // Called from pages/homepage.js once the map has been created
 function initialiseLocation(map) {
     const locationButton = document.getElementById("location-button");
@@ -29,6 +32,29 @@ function showUserLocation(map, position) {
     const latitude = position.coords.latitude;
     const longitude = position.coords.longitude;
     const userPosition = [latitude, longitude];
+
+    // GPS is not exact. accuracy is how far away (in metres) the user could really be.
+    // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/GeolocationCoordinates/accuracy
+    const accuracyInMetres = position.coords.accuracy;
+
+    // Draw the accuracy circle first so the dot sits on top of it
+    if (accuracyCircle === null) {
+        // Unlike circleMarker, a circle's radius is in metres, so it grows and shrinks with the zoom
+        // Resource used: https://leafletjs.com/reference-1.9.4.html#circle
+        accuracyCircle = L.circle(userPosition, {
+            radius: accuracyInMetres,
+            color: "#2469d8",
+            weight: 1,
+            fillColor: "#2469d8",
+            fillOpacity: 0.15,
+            interactive: false // clicks go through it to the map
+        });
+        accuracyCircle.addTo(map);
+    } else {
+        accuracyCircle.setLatLng(userPosition);
+        // Resource used: https://leafletjs.com/reference-1.9.4.html#circle-setradius
+        accuracyCircle.setRadius(accuracyInMetres);
+    }
 
     // Draw the dot the first time. After that, just move the existing dot.
     if (userLocationDot === null) {
