@@ -1,3 +1,11 @@
+let activeRoute = null; // Store currently displayed Leaflet polyline
+let routeRequestId = 0; // Prevent outdated API responses for the routes
+let activeTrailTooltips = []; // Hold tooltips
+let activeTrailMarkers = null;
+let mapStatusTimeout = null;
+
+// =========== Map Initialisation ============
+
 // Resource used to learn the Leaflet map methods and options: https://leafletjs.com/reference-1.9.4.html#marker
 function initialiseMap() {
     const map = L.map("trail-map",{
@@ -18,6 +26,8 @@ function initialiseMap() {
     return map;
 }
 
+// ============== WAYMARKERS ===============
+
 // Simplified version of the previous loadWaymarkers function
 async function loadWaymarkers() {
     const response = await fetch("/api/waymarkers");
@@ -30,7 +40,7 @@ async function loadWaymarkers() {
 }
 
 // Create a custom popup for a waymarker
-function createWaymarkerPopup(waymarker) {
+function createWaymarkerPopup(waymarker, map) {
     const items = [waymarker, ...waymarker.startingTrails];
 
     let currentIndex = 0;
@@ -88,6 +98,15 @@ function createWaymarkerPopup(waymarker) {
     next.textContent = ">";
     next.setAttribute("aria-label", "next-item");
 
+    // Delegate route management to the correct function
+    function updateTrailRoute() {
+        if(currentIndex === 0) {
+            clearTrailRoute(map); // Clear if the user is not viewing popup
+        } else {
+            displayTrailRoute(map, items[currentIndex].id);
+        }
+    }
+
     // Update the existing card when the selected item changes
     function renderItem() {
         const item = items[currentIndex];
@@ -122,6 +141,7 @@ function createWaymarkerPopup(waymarker) {
         if (currentIndex > 0) {
             currentIndex--;
             renderItem();
+            updateTrailRoute();
         }
     });
 
@@ -129,6 +149,7 @@ function createWaymarkerPopup(waymarker) {
         if (currentIndex < items.length - 1) {
             currentIndex++;
             renderItem();
+            updateTrailRoute();
         }
     });
 
@@ -183,19 +204,22 @@ function createWaymarkerIcon(waymarker) {
     });
 }
 
+// ================ WAYMARKER PLOTTING ==================
+
 function plotWaymarkers(map, waymarkers) {
 
     const markers = L.featureGroup().addTo(map);
 
     waymarkers.forEach(waymarker => {
         // Create a popup for this waymarker
-        const popup = createWaymarkerPopup(waymarker);
+        const popup = createWaymarkerPopup(waymarker, map);
 
         const marker = L.marker([
             waymarker.latitude,
             waymarker.longitude
         ], {
-            icon:createWaymarkerIcon(waymarker)
+            icon:createWaymarkerIcon(waymarker),
+            waymarkerId: waymarker.id
         }).bindPopup(popup, {
             className: "custom-waymarker-popup",
             closeButton: false,
@@ -228,6 +252,7 @@ function plotWaymarkers(map, waymarkers) {
         // Display the popup when hovering
         marker.on("mouseover", () => {
             clearTimeout(closeTimeout);
+            animateWaymarker(marker);
             marker.openPopup();
         });
 
@@ -241,6 +266,13 @@ function plotWaymarkers(map, waymarkers) {
             clearTimeout(closeTimeout);
         });
 
+        // Make interaction with popup count as selection
+        popup.addEventListener("click", () => {
+            clearTimeout(closeTimeout);
+            animateWaymarker(marker);
+            isSelected = true;
+        })
+
         // Close when the mouse leaves, unless it was clicked (selected)
         popup.addEventListener("mouseleave", () => {
             scheduleClose();
@@ -250,6 +282,7 @@ function plotWaymarkers(map, waymarkers) {
         marker.on("click", () => {
             clearTimeout(closeTimeout);
             isSelected = true;
+            animateWaymarker(marker);
             marker.openPopup();
         });
 
@@ -257,6 +290,8 @@ function plotWaymarkers(map, waymarkers) {
         marker.on("popupclose", () => {
             clearTimeout(closeTimeout);
             isSelected = false;
+            clearTrailRoute(map);
+            stopWaymarkerAnimation(marker);
             popup.resetCarousel();
         })
     });
@@ -269,4 +304,195 @@ function plotWaymarkers(map, waymarkers) {
     }
 
     return markers;
+}
+
+// ================ TRAIL ROUTES =================
+
+// Removes previous route and cancels any pending route requests or tool tips
+function clearTrailRoute(map) {
+    clearMapStatus();
+    routeRequestId++;
+
+    if(activeRoute !== null) {
+        map.removeLayer(activeRoute);
+        activeRoute = null;
+    }
+
+    for (const tooltip of activeTrailTooltips) {
+        map.removeLayer(tooltip);
+    }
+    activeTrailTooltips = [];
+
+    if(activeTrailMarkers !== null) {
+        map.removeLayer(activeTrailMarkers);
+        activeTrailMarkers = null;
+    }
+}
+
+// Resource for L.Polyline usage: https://leafletjs.com/reference-1.9.4.html#polyline
+// Responsible for drawing lines for the trail route
+async function displayTrailRoute(map, trailId) {
+    clearTrailRoute(map);
+
+    const requestId = routeRequestId;
+
+    try {
+        const response = await fetch(`/api/trails/${trailId}/waymarkers`);
+
+        if (!response.ok) {
+            throw new Error(`Trail request failed: ${response.status}`);
+        }
+
+        const waymarkers = await response.json();
+
+        // Stop old requests messing up / displaying incorrect routes
+        if(requestId !== routeRequestId) {
+            return;
+        }
+
+        // There has to be at least 2 waymarkers (incl the starting one)
+        if (waymarkers.length < 2) {
+            showMapStatus("This trail does not have enough waymarkers to display a route.");
+            return;
+        }
+
+        const coordinates = [];
+
+        for(const waymarker of waymarkers) {
+            // Validate coordinates
+            if (!Number.isFinite(waymarker.latitude) ||
+                !Number.isFinite(waymarker.longitude) || Math.abs(waymarker.latitude) > 90 ||
+                Math.abs(waymarker.longitude) > 180) {
+                showMapStatus("This trail contains invalid waymarker coordinates.");
+                return;
+            }
+
+            coordinates.push([
+                waymarker.latitude,
+                waymarker.longitude
+            ]);
+        }
+
+        activeRoute = L.polyline(coordinates, {
+            color: "#2564EB",
+            weight: 4,
+            opacity: 0.9,
+            dashArray: "8, 6",
+            interactive: false
+        }).addTo(map);
+
+        // Display waymarkers hidden by browser filters
+        displayTrailWaymarkers(map, waymarkers);
+        // Show labels for each waymarker on the trail
+        displayTrailTooltips(map, waymarkers);
+
+    } catch(error) {
+        console.error("Failed to display trail route:", error);
+
+        if (requestId === routeRequestId) {
+            clearTrailRoute(map);
+            showMapStatus("Unable to display the trail route. Please try again.");
+        }
+    }
+}
+
+// Display tool tips for waymarkers on a trail when a trail is selected
+function displayTrailTooltips(map, waymarkers) {
+    for (let i = 0; i < waymarkers.length; i++) {
+        const waymarker = waymarkers[i];
+
+        const content = document.createElement("span");
+        if (i === 0) {
+            // START icon: 🟢
+            content.textContent = `🟢 ${i + 1}. ${waymarker.name}`;
+        } else if (i === waymarkers.length - 1) {
+            // FINISH icon: 🏁
+            content.textContent = `🏁 ${i + 1}. ${waymarker.name}`;
+        } else {
+            content.textContent = `${i+1}. ${waymarker.name}`;
+        }
+
+        const tooltip = L.tooltip({
+            permanent: true,
+            direction: "bottom",
+            offset: [0, 5],
+            className: "trail-waymarker-tooltip",
+            interactive: false,
+            opacity: 1
+        }).setLatLng([
+            waymarker.latitude,
+            waymarker.longitude
+        ]).setContent(content).addTo(map);
+
+        activeTrailTooltips.push(tooltip);
+    }
+}
+
+// Temporarily display waymarkers that belong to the selected trail
+// ... that are currently hidden by the browser filters
+// It only plots waymarkers that are not already visible
+function displayTrailWaymarkers(map, waymarkers) {
+    const visibleWaymarkerIds = new Set();
+
+    map.eachLayer(layer => {
+        if(layer instanceof L.Marker && layer.options.waymarkerId !== undefined) {
+            visibleWaymarkerIds.add(layer.options.waymarkerId);
+        }
+    });
+
+    activeTrailMarkers = L.layerGroup().addTo(map);
+
+    for (const waymarker of waymarkers) {
+        // Avoid duplicating waymarker pins
+        if (!visibleWaymarkerIds.has(waymarker.id)) {
+            L.marker([
+                waymarker.latitude,
+                waymarker.longitude
+            ], {
+                icon: new L.Icon.Default(),
+                interactive: false,
+                keyboard: false
+            }).addTo(activeTrailMarkers);
+        }
+    }
+}
+
+// ================= ANIMATIONS ==================
+
+function animateWaymarker(marker) {
+    marker.getElement()?.classList.add("waymarker-bouncing");
+}
+
+function stopWaymarkerAnimation(marker) {
+    marker.getElement()?.classList.remove("waymarker-bouncing");
+}
+
+// ================ MAP STATUS ===================
+
+// Display temporary feedback when a map operation fails
+function showMapStatus(message) {
+    const status = document.getElementById("map-status");
+
+    if (!status) {
+        return;
+    }
+
+    clearTimeout(mapStatusTimeout);
+
+    status.textContent = message;
+
+    mapStatusTimeout = setTimeout(() => {
+        status.textContent = "";
+    }, 5000); // 5 seconds
+}
+
+// Remove feedback when it is no longer relevant
+function clearMapStatus() {
+    clearTimeout(mapStatusTimeout);
+
+    const status = document.getElementById("map-status");
+
+    if (status) {
+        status.textContent = "";
+    }
 }

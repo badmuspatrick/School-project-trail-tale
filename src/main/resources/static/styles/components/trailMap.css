@@ -179,6 +179,28 @@
 
 /* WAYMARKER POPUP END */
 
+/* WAYMARKER TRAIL TOOLTIPS */
+
+.trail-waymarker-tooltip {
+    background: white;
+    color: var(--color-text);
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+
+.trail-waymarker-tooltip::before {
+    display: none;
+}
+
+/* This positions the tooltip pane above the popup pane */
+.leaflet-tooltip-pane {
+    z-index:750
+}
+
 /* WAYMARKER CAROUSEL MENU */
 
 .popup-carousel-navigation {
@@ -268,4 +290,56 @@
     margin: 0;
     padding: 0;
     pointer-events: none;
+}
+
+/* ANIMATIONS */
+
+/* CHATGPT IMPLEMENTATION:
+PROMPT: Can you create a css bouncing animation called "waymarker-bounce".
+Modified some values and changed template implementation to have the correct class name:
+".leaflet-marker-icon.waymarker-bouncing" */
+@keyframes waymarker-bounce {
+    0%, 100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -8px;
+    }
+}
+
+.leaflet-marker-icon.waymarker-bouncing {
+    animation: waymarker-bounce 0.9s ease-in-out infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .leaflet-marker-icon.waymarker-bouncing {
+        animation: none !important;
+    }
+}
+
+/* MAP STATUS */
+
+/* CHATGPT IMPLEMENTATION:
+PROMPT: Please can you style a map status component in css, the class name should be "map-status".*/
+.map-status {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    background: white;
+    color: #252525;
+    padding: 12px 18px;
+    border-radius: 8px;
+    border-left: 4px solid var(--color-error-border); /* Added token.css colour after prompt */
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+    max-width: calc(100% - 32px);
+    pointer-events: none;
+}
+
+.map-status:empty {
+    display: none;
 }
