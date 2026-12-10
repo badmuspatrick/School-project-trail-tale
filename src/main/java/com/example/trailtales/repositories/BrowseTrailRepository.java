@@ -61,10 +61,11 @@ public class BrowseTrailRepository {
 
     public Optional<TrailDetails> findDetailsById(long id) {
         String sql = """
-               SELECT t.id, t.name, t.description, t.location,
-                   (SELECT COUNT(*) FROM waymarkers w
-                   WHERE w.trail_id = t.id) AS waymarker_count
+               SELECT t.id, t.name, t.description, l.location AS location,
+                   (SELECT COUNT(*) FROM trail_waymarkers tw
+                   WHERE tw.trail_id = t.id) AS waymarker_count
                FROM trails t
+               JOIN locations l ON l.id = t.location_id
                WHERE t.id = ?
                """;
         return jdbc.query(sql,
@@ -82,8 +83,8 @@ public class BrowseTrailRepository {
         String sql = """
                 SELECT t.id, t.name, t.description, l.location as location,
                         (SELECT COUNT(*)
-                        FROM waymarkers w
-                        WHERE w.trail_id = t.id) AS waymarker_count
+                        FROM trail_waymarkers tw
+                        WHERE tw.trail_id = t.id) AS waymarker_count
                 FROM trails t
                 JOIN locations l ON l.id = t.location_id
                 WHERE t.id = ? AND t.location_id = ?
@@ -104,9 +105,10 @@ public class BrowseTrailRepository {
     public List<TrailWaymarker> findWaymarkersByTrailId(long trailId) {
         String sql = """
                 SELECT id, name, description, latitude, longitude
-                FROM waymarkers
-                WHERE trail_id = ?
-                ORDER BY id
+                FROM trail_waymarkers tw
+                JOIN waymarkers w on w.id = tw.waymarker_id
+                WHERE tw.trail_id = ?
+                ORDER BY tw.trail_order
                 """;
         return jdbc.query(sql, (row, rowNumber) -> new TrailWaymarker(
                 row.getLong("id"),
