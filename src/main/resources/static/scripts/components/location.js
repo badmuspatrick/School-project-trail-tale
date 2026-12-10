@@ -8,6 +8,12 @@ let userLocationDot = null;
 // The light blue circle around the dot that shows how accurate the GPS position is
 let accuracyCircle = null;
 
+// The id the browser gives us when we start watching the GPS (null until we start)
+let locationWatchId = null;
+
+// true when the next GPS update should also move the map to the user
+let centreOnNextUpdate = false;
+
 // Called from pages/homepage.js once the map has been created
 function initialiseLocation(map) {
     const locationButton = document.getElementById("location-button");
@@ -18,16 +24,26 @@ function initialiseLocation(map) {
     }
 
     locationButton.addEventListener("click", () => {
-        // Ask the browser for the user's position.
-        // The first time, the browser asks the user for permission to share their location.
-        // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition
-        navigator.geolocation.getCurrentPosition(position => {
-            showUserLocation(map, position);
-        });
+        centreOnNextUpdate = true;
+
+        if (locationWatchId === null) {
+            // Start watching the user's position. The browser runs our function every time
+            // the position changes, so the dot follows the user as they walk.
+            // The first time, the browser asks the user for permission to share their location.
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/watchPosition
+            locationWatchId = navigator.geolocation.watchPosition(position => {
+                showUserLocation(map, position);
+            });
+        } else if (userLocationDot !== null) {
+            // Already watching, so we know where the user is: just move the map back to them
+            map.flyTo(userLocationDot.getLatLng(), 16);
+            centreOnNextUpdate = false;
+        }
     });
 }
 
-// Shows the user's position as a blue dot and moves the map to it
+// Shows the user's position as a blue dot.
+// Runs every time the GPS position changes.
 function showUserLocation(map, position) {
     const latitude = position.coords.latitude;
     const longitude = position.coords.longitude;
@@ -77,7 +93,12 @@ function showUserLocation(map, position) {
         userLocationDot.setLatLng(userPosition);
     }
 
-    // flyTo moves the map with an animation. 16 is the zoom level (higher means closer).
-    // Resource used: https://leafletjs.com/reference-1.9.4.html#map-flyto
-    map.flyTo(userPosition, 16);
+    // Only move the map when the user asked to (clicked the button).
+    // Otherwise the map would keep jumping back while they look around it.
+    if (centreOnNextUpdate) {
+        // flyTo moves the map with an animation. 16 is the zoom level (higher means closer).
+        // Resource used: https://leafletjs.com/reference-1.9.4.html#map-flyto
+        map.flyTo(userPosition, 16);
+        centreOnNextUpdate = false;
+    }
 }
