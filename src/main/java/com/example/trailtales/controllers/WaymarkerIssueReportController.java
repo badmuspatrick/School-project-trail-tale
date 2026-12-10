@@ -9,6 +9,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -45,6 +46,18 @@ public class WaymarkerIssueReportController {
         }
 
         return "redirect:/waymarker/" + accessCode;
+    }
+
+    @PostMapping("/admin/resolve-issues/{waymarkerId}")
+    public String resolveIssue(@PathVariable int waymarkerId, RedirectAttributes redirectAttributes) {
+        try {
+            service.resolveWaymarkerIssues(waymarkerId);
+            redirectAttributes.addFlashAttribute("resolveSuccess", "Issues successfully resolved.");
+        } catch (DataAccessException exception) {
+            redirectAttributes.addFlashAttribute("resolveError", "Something went wrong, please try again.");
+        }
+
+        return "redirect:/admin/waymarker-reports";
     }
 
     @GetMapping("/admin/waymarker-reports")

@@ -59,4 +59,6 @@ public class WaymarkerIssueReportService {
     }
 
     public List<WaymarkerIssueReportCount> findReportCounts() {return repository.findReportCountsByWaymarker();}
+
+    public void resolveWaymarkerIssues(int waymarkerId) {repository.resolveAllWaymarkerIssues(waymarkerId);}
 }

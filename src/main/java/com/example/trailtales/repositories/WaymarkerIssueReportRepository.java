@@ -138,4 +138,15 @@ public class WaymarkerIssueReportRepository {
                 )
         );
     }
+
+    public void resolveAllWaymarkerIssues(int waymarkerId) {
+        jdbc.update(
+                """
+                UPDATE waymarker_issue_reports
+                SET status = 'RESOLVED'
+                WHERE waymarker_id = ?
+                AND status IN ('OPEN', 'IN_PROGRESS')
+                """, waymarkerId
+        );
+    }
 }
