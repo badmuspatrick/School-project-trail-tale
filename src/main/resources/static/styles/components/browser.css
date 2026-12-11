@@ -175,6 +175,7 @@
 .browser-filters {
     display: flex;
     flex-direction: column;
+    gap: var(--spacing-sm);
 }
 
 .browser-select {

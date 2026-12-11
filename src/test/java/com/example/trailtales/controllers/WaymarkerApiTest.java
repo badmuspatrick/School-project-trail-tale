@@ -10,6 +10,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
+import com.example.trailtales.repositories.WaymarkerCollectionRepository;
+import com.example.trailtales.services.WaymarkerCollectionService;
 
 import java.util.List;
 
@@ -31,7 +33,10 @@ class WaymarkerApiTest {
         WaymarkerMapRepository repository = new WaymarkerMapRepository(jdbc);
         WaymarkerMapService service = new WaymarkerMapService(repository);
 
-        controller = new WaymarkerApiController(service);
+        // Added because I introduced WaymarkerCollectionService as a second dependency in WaymarkerApiController
+        WaymarkerCollectionRepository collectionRepository = new WaymarkerCollectionRepository(jdbc);
+        WaymarkerCollectionService collectionService = new WaymarkerCollectionService(collectionRepository);
+        controller = new WaymarkerApiController(service, collectionService);
 
         // Emulate the new DB schema
         jdbc.execute("""

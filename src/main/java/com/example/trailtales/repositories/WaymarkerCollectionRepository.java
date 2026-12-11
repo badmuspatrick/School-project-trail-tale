@@ -131,4 +131,15 @@ public class WaymarkerCollectionRepository {
                 user_id
         );
     }
+
+    // Retrieve IDs of all waymarkers collected by a user
+    public List<Integer> findCollectedWaymarkerIds(Long user_id) {
+        String sql = """
+                SELECT waymarker_id
+                FROM user_waymarker_collections
+                WHERE collected_by_user_id = ?
+                """;
+
+        return jdbc.queryForList(sql, Integer.class, user_id);
+    }
 }
