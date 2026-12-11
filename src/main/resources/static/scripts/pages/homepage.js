@@ -151,6 +151,9 @@ function focusOnPin(item) {
     homepageMap.flyTo(pin.getLatLng(), 16, { duration: 0.5 });
     pin.openPopup();
 
+    // Ask for the user's location so the popup can show the distance (components/location.js)
+    requestLocationForDistance();
+
     // For a trail, show the trail's card in the popup (instead of the waymarker's card),
     // so "View details" opens the trail's page.
     // getPopup() gets the pin's Leaflet popup, and getContent() gets the HTML element we

@@ -332,6 +332,9 @@ function plotWaymarkers(map, waymarkers) {
             isSelected = true;
             animateWaymarker(marker);
             marker.openPopup();
+
+            // Ask for the user's location so the popup can show the distance (components/location.js)
+            requestLocationForDistance();
         });
 
         // Reset selection if closed

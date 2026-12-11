@@ -64,6 +64,23 @@ function initialiseLocation(map) {
     });
 }
 
+// Called when the user selects a waymarker (components/map.js and pages/homepage.js),
+// so its popup can show how far away it is.
+// If we have not asked for the location yet, this is when the browser asks the user for permission.
+function requestLocationForDistance() {
+    if (locationStatus !== "not-asked") {
+        return;
+    }
+
+    // Very old browsers cannot share a location at all
+    if (!("geolocation" in navigator)) {
+        setLocationStatus("unavailable");
+        return;
+    }
+
+    startWatchingLocation();
+}
+
 // Starts watching the user's position, if we are not watching it already.
 function startWatchingLocation() {
     if (locationWatchId !== null) {
