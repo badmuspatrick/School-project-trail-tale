@@ -18,6 +18,8 @@ const scanRetryButton = document.getElementById("scan-retry-button");
 
 const scanCodeTick = document.getElementById("scan-code-tick");
 
+const proximityErrorMessage = document.getElementById("proximity-error-message");
+
 let scanStream = null;
 let scanLoopId = null;
 let lastScannedText = null;
@@ -130,9 +132,40 @@ async function handleScan(code) {
     scanSubmitButton.disabled = false;
 }
 
+async function proximityCheck() {
+    if (locationStatus !== "found") {
+        return;
+    }
+
+    const userPosition = L.latLng(latestUserPosition);
+    const waymarkerList = await loadWaymarkers();
+    let isInProximity = false;
+
+    for (let i = 0; i < waymarkerList.length; i++) {
+        let waymarker = waymarkerList[i];
+        const meters = userPosition.distanceTo([waymarker.latitude, waymarker.longitude]);
+        if (meters <= 50) {
+            isInProximity = true;
+        }
+    }
+
+    if (isInProximity === false) {
+        proximityErrorMessage.textContent = "You must be near a waymarker to collect it!";
+        proximityErrorMessage.hidden = false;
+    } else {
+        proximityErrorMessage.hidden = true;
+    }
+}
+
+document.addEventListener("trailtales:location-changed", proximityCheck);
+
 scanOpenButton.addEventListener("click", function() {
     scanDialog.showModal();
     startCamera();
+
+    startWatchingLocation();
+    proximityCheck();
+
     scanSubmitButton.disabled = true;
 });
 
