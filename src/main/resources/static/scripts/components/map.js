@@ -110,7 +110,19 @@ function createWaymarkerPopup(waymarker, map) {
         if(currentIndex === 0) {
             clearTrailRoute(map); // Clear if the user is not viewing popup
         } else {
-            displayTrailRoute(map, items[currentIndex].id);
+            const trail = items[currentIndex];
+
+            // displayTrailRoute loads the route in the background and then gives back the
+            // trail's total length. .then() runs our function once it has finished.
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then
+            displayTrailRoute(map, trail.id).then(totalMetres => {
+                // Nothing comes back if the route could not be drawn
+                if (totalMetres !== undefined) {
+                    // Remember it on the trail, so the card shows it straight away next time
+                    trail.lengthInMetres = totalMetres;
+                    renderItem();
+                }
+            });
         }
     }
 
@@ -129,7 +141,13 @@ function createWaymarkerPopup(waymarker, map) {
             pinType.textContent = "Trail";
             pinType.dataset.type = "trail";
             waymarkerCount.hidden = false;
-            waymarkerCount.textContent = `${item.waymarkerCount} waymarkers`;
+
+            // e.g. "3 waymarkers", or "3 waymarkers · 240 m long" once the route has loaded
+            let countText = `${item.waymarkerCount} waymarkers`;
+            if (item.lengthInMetres !== undefined) {
+                countText += ` · ${formatMetres(item.lengthInMetres)} long`;
+            }
+            waymarkerCount.textContent = countText;
             detailsLink.href = `/trail-details?id=${item.id}`; // e.g. "/trail-details?id=1"
         }
 
@@ -408,7 +426,8 @@ function clearTrailRoute(map) {
 }
 
 // Resource for L.Polyline usage: https://leafletjs.com/reference-1.9.4.html#polyline
-// Responsible for drawing lines for the trail route
+// Responsible for drawing lines for the trail route.
+// Gives back the trail's total length in metres, or nothing if the route could not be drawn.
 async function displayTrailRoute(map, trailId) {
     clearTrailRoute(map);
 
@@ -463,6 +482,13 @@ async function displayTrailRoute(map, trailId) {
         displayTrailWaymarkers(map, waymarkers);
         // Show labels for each waymarker on the trail
         displayTrailTooltips(map, waymarkers);
+
+        // The trail's total length is the distances between each pair of waymarkers added together
+        let totalMetres = 0;
+        for (let i = 1; i < coordinates.length; i++) {
+            totalMetres += L.latLng(coordinates[i - 1]).distanceTo(coordinates[i]);
+        }
+        return totalMetres;
 
     } catch(error) {
         console.error("Failed to display trail route:", error);
