@@ -17,8 +17,28 @@ let centreOnNextUpdate = false;
 // Timer that hides the error message after a few seconds
 let locationMessageTimeout = null;
 
+// The map the location is shown on (set in initialiseLocation)
+let locationMap = null;
+
+// The user's latest position as [latitude, longitude] (null until we know it)
+let latestUserPosition = null;
+
+// true when the user clicked the location button. Error messages under the button are only
+// shown then; when a waymarker was selected, its popup shows the message instead (components/map.js).
+let startedFromButton = false;
+
+// What we know about the user's location. Other parts of the page read this,
+// for example the waymarker popups use it to show the distance (components/map.js):
+// - "not-asked":   we have not asked for the location yet
+// - "finding":     waiting for the first GPS position
+// - "found":       we know where the user is (see latestUserPosition)
+// - "unavailable": location is blocked, or could not be found
+let locationStatus = "not-asked";
+
 // Called from pages/homepage.js once the map has been created
 function initialiseLocation(map) {
+    locationMap = map;
+
     const locationButton = document.getElementById("location-button");
 
     // Only the homepage has the button
@@ -37,33 +57,62 @@ function initialiseLocation(map) {
         }
 
         centreOnNextUpdate = true;
+        startedFromButton = true;
 
         if (locationWatchId === null) {
-            setLocationButtonState("searching");
-
-            // Start watching the user's position. The browser runs our first function every time
-            // the position changes, so the dot follows the user as they walk.
-            // If something goes wrong, it runs the second function instead.
-            // The first time, the browser asks the user for permission to share their location.
-            // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/watchPosition
-            locationWatchId = navigator.geolocation.watchPosition(
-                position => {
-                    showUserLocation(map, position);
-                },
-                error => {
-                    handleLocationError(error);
-                },
-                {
-                    enableHighAccuracy: true, // use the device's GPS if it has one
-                    timeout: 15000            // give up after 15 seconds (15000 milliseconds)
-                }
-            );
+            startWatchingLocation();
         } else if (userLocationDot !== null) {
             // Already watching, so we know where the user is: just move the map back to them
             map.flyTo(userLocationDot.getLatLng(), 16);
             centreOnNextUpdate = false;
         }
     });
+}
+
+// Called when the user selects a waymarker (components/map.js and pages/homepage.js),
+// so its popup can show how far away it is.
+// If we have not asked for the location yet, this is when the browser asks the user for permission.
+function requestLocationForDistance() {
+    if (locationStatus !== "not-asked") {
+        return;
+    }
+
+    // Very old browsers cannot share a location at all
+    if (!("geolocation" in navigator)) {
+        setLocationStatus("unavailable");
+        return;
+    }
+
+    startedFromButton = false;
+    startWatchingLocation();
+}
+
+// Starts watching the user's position, if we are not watching it already.
+function startWatchingLocation() {
+    if (locationWatchId !== null) {
+        return;
+    }
+
+    setLocationButtonState("searching");
+    setLocationStatus("finding");
+
+    // Start watching the user's position. The browser runs our first function every time
+    // the position changes, so the dot follows the user as they walk.
+    // If something goes wrong, it runs the second function instead.
+    // The first time, the browser asks the user for permission to share their location.
+    // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/watchPosition
+    locationWatchId = navigator.geolocation.watchPosition(
+        position => {
+            showUserLocation(locationMap, position);
+        },
+        error => {
+            handleLocationError(error);
+        },
+        {
+            enableHighAccuracy: true, // use the device's GPS if it has one
+            timeout: 15000            // give up after 15 seconds (15000 milliseconds)
+        }
+    );
 }
 
 // Shows the user's position as a blue dot.
@@ -119,6 +168,10 @@ function showUserLocation(map, position) {
 
     setLocationButtonState("on");
 
+    // Save the position so other parts of the page can use it
+    latestUserPosition = userPosition;
+    setLocationStatus("found");
+
     // Only move the map when the user asked to (clicked the button).
     // Otherwise the map would keep jumping back while they look around it.
     if (centreOnNextUpdate) {
@@ -145,6 +198,12 @@ function handleLocationError(error) {
     navigator.geolocation.clearWatch(locationWatchId);
     locationWatchId = null;
     setLocationButtonState("off");
+    setLocationStatus("unavailable");
+
+    // If a waymarker was selected instead, its popup already shows a message
+    if (!startedFromButton) {
+        return;
+    }
 
     if (error.code === error.PERMISSION_DENIED) {
         showLocationMessage("Location access is blocked. Allow location for this site in your browser settings, then try again.");
@@ -195,4 +254,13 @@ function setLocationButtonState(state) {
 
     // The title is the tooltip mouse users see, so keep it the same as the label
     locationButton.title = locationButton.getAttribute("aria-label");
+}
+
+// Saves the new location status and tells the rest of the page that the location has changed.
+// It sends a "trailtales:location-changed" event (a CustomEvent), the same way
+// components/browser.js sends its messages. Anything that needs the location can listen for it.
+// Resource used: https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent
+function setLocationStatus(status) {
+    locationStatus = status;
+    document.dispatchEvent(new CustomEvent("trailtales:location-changed"));
 }

@@ -122,7 +122,9 @@
     display: flex;
     align-items: stretch;
     width: 100%;
-    height: 85px;
+    /* At least 85px tall, but grows if the text needs more room
+       (for example the two-line "Location access is needed to show the distance") */
+    min-height: 85px;
     overflow: hidden;
     background-color: white;
     border-radius: 10px;
@@ -132,7 +134,11 @@
 .waymarker-popup-thumbnail {
     display: block;
     width: 85px;
-    height: 100%;
+    /* Stretch the photo to the card's height. contain: size stops a tall photo from making
+       the card taller, so the card's height only depends on its text.
+       Resource used: https://developer.mozilla.org/en-US/docs/Web/CSS/contain */
+    align-self: stretch;
+    contain: size;
     object-fit: cover;
     flex-shrink: 0;
 }
@@ -175,6 +181,21 @@
     font-size: 12px;
     color: #666;
     margin-top: 3px;
+}
+
+/* Distance to the waymarker, blue to match the user's location dot */
+.waymarker-popup-distance {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2469d8;
+    margin-top: 3px;
+}
+
+/* "Finding your location…" and "Location access is needed…" are grey, because they are not a distance */
+.waymarker-popup-distance[data-state="finding"],
+.waymarker-popup-distance[data-state="unavailable"] {
+    color: #666;
+    font-weight: 500;
 }
 
 /* WAYMARKER POPUP END */
