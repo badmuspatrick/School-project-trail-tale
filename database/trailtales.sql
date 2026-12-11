@@ -171,3 +171,20 @@ CREATE TABLE parks
     longitude DOUBLE,
     PRIMARY KEY (id)
 );
+
+CREATE TABLE IF NOT EXISTS user_trail_sessions (
+    user_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    trail_id INT NOT NULL,
+    started_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    paused BOOLEAN NOT NULL DEFAULT FALSE,
+
+    PRIMARY KEY (user_id),
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (trail_id)
+        REFERENCES trails(id)
+        ON DELETE CASCADE
+);
