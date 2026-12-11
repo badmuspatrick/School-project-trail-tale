@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trail Details | TrailTales</title>
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+</head>
+<body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+
+<main>
+    <h1 th:text="${trail.name()}">Trail name</h1>
+    <p th:text="${trail.description()}"></p>
+    <dl>
+        <dt>Location</dt>
+        <dd th:text="${trail.location()}"></dd>
+        <dt>Waymarkers</dt>
+        <dd th:text="${trail.waymarkerCount()}"></dd>
+    </dl>
+    <a th:href="@{/admin/trails}">Back to trails</a>
+</main>
+
+</body>
+</html>

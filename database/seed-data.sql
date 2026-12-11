@@ -86,6 +86,9 @@ VALUES
         description = VALUES(description),
         latitude = VALUES(latitude),
         longitude = VALUES(longitude);
+UPDATE users
+SET location_id = 1
+WHERE username = 'admin';
 
 INSERT IGNORE INTO trails (id, location_id, name, description, image_path)
 VALUES
@@ -108,6 +111,24 @@ VALUES
     'Pontcanna Fields',
     'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. '
     'Easy city-center walking with cafes and visitor facilities nearby.', '/assets/waymarkers/pontcanna.jpg');
+
+INSERT INTO locations (name, location)
+SELECT 'Test 2 - Bristol', 'Bristol'
+WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE name = 'Test 2 - Bristol'
+);
+
+INSERT INTO trails (location_id, name, description)
+SELECT l.id, 'Test 2 - Bristol Trail',
+       'Sample trail for testing location access.'
+FROM locations l
+WHERE l.name = 'Test 2 - Bristol'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM trails t
+    WHERE t.location_id = l.id
+      AND t.name = 'Test 2 - Bristol Trail'
+);
 
 INSERT INTO waymarkers
 (id, location_id, name, description, adult_description, access_code,

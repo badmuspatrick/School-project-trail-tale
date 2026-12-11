@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Trails | TrailTales</title>
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+</head>
+<body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+
+<main>
+    <h1>View Trails</h1>
+    
+    <p th:if="${#lists.isEmpty(trails)}">No trails are available.</p>
+    <ul th:unless="${#lists.isEmpty(trails)}">
+        <li th:each="trail : ${trails}">
+            <a th:href="@{/admin/trails/{id}(id=${trail.id()})}"
+            th:text="${trail.name()}"></a>
+        </li>
+    </ul>
+</main>
+
+</body>
+</html>
