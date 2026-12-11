@@ -1,4 +1,25 @@
 <div th:fragment="map" id="trail-map">
     <!-- Map implementation -->
     <div id="map-status" class="map-status" role="status" aria-live="polite"></div>
+    <!-- Map Legend -->
+    <div class="map-key">
+        <button id="map-key-toggle" class="map-key-toggle" type="button"
+                aria-label="Map key" aria-controls="map-key-panel" aria-expanded="false">?
+        </button>
+        <div id="map-key-panel" class="map-key-panel" hidden>
+            <h3>Map key</h3>
+            <div class="map-key-item">
+                <img id="map-key-waymarker-icon" alt="">
+                <span>Waymarker</span>
+            </div>
+            <div class="map-key-item">
+                <img src="/assets/icons/trail-map-pin.svg" alt="">
+                <span>Trail starting point</span>
+            </div>
+            <div class="map-key-item">
+                <span class="map-key-route"></span>
+                <span>Trail route</span>
+            </div>
+        </div>
+    </div>
 </div>
