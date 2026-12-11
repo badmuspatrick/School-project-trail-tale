@@ -177,6 +177,14 @@
     margin-top: 3px;
 }
 
+/* Distance to the waymarker, blue to match the user's location dot */
+.waymarker-popup-distance {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2469d8;
+    margin-top: 3px;
+}
+
 /* WAYMARKER POPUP END */
 
 /* WAYMARKER TRAIL TOOLTIPS */

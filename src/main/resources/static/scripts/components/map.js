@@ -73,7 +73,11 @@ function createWaymarkerPopup(waymarker, map) {
     const waymarkerCount = document.createElement("span");
     waymarkerCount.className = "waymarker-popup-count";
 
-    content.append(pinType, title, location, waymarkerCount);
+    // How far away the waymarker is, e.g. "About 350 m away" (filled in by renderDistance below)
+    const distance = document.createElement("span");
+    distance.className = "waymarker-popup-distance";
+
+    content.append(pinType, title, location, waymarkerCount, distance);
     card.append(image,content);
     popup.append(card);
 
@@ -135,7 +139,29 @@ function createWaymarkerPopup(waymarker, map) {
         counter.textContent = `${currentIndex + 1} of ${items.length}`;
         previous.disabled = currentIndex === 0;
         next.disabled = currentIndex === items.length - 1;
+
+        renderDistance();
     }
+
+    // Shows how far away the waymarker is, using the user's location from components/location.js
+    // (locationStatus and latestUserPosition). Only shown on the waymarker card, not on trail cards.
+    function renderDistance() {
+        if (currentIndex !== 0 || locationStatus !== "found") {
+            distance.hidden = true;
+            return;
+        }
+
+        // distanceTo gives the straight-line distance in metres between two points on the map
+        // Resource used: https://leafletjs.com/reference-1.9.4.html#latlng-distanceto
+        const userPosition = L.latLng(latestUserPosition);
+        const metres = userPosition.distanceTo([waymarker.latitude, waymarker.longitude]);
+
+        distance.textContent = formatDistance(metres);
+        distance.hidden = false;
+    }
+
+    // Update the distance whenever the user's location changes (sent by components/location.js)
+    document.addEventListener("trailtales:location-changed", renderDistance);
 
     previous.addEventListener("click", () => {
         if (currentIndex > 0) {
@@ -182,6 +208,28 @@ function createWaymarkerPopup(waymarker, map) {
     };
 
     return popup;
+}
+
+// Turns a distance in metres into friendly text:
+// - under 1 km it is shown in metres, e.g. "About 350 m away"
+// - otherwise in kilometres to one decimal place, e.g. "About 2.4 km away"
+function formatDistance(metres) {
+    // Round to the nearest 10 m, because GPS is not exact enough to show more
+    const roundedMetres = Math.round(metres / 10) * 10;
+
+    // Standing right next to it
+    if (roundedMetres === 0) {
+        return "Less than 10 m away";
+    }
+
+    if (roundedMetres < 1000) {
+        return `About ${roundedMetres} m away`;
+    }
+
+    // toFixed(1) keeps one decimal place, e.g. 2.4
+    // Resource used: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed
+    const kilometres = (metres / 1000).toFixed(1);
+    return `About ${kilometres} km away`;
 }
 
 // Responsible for creating either the blue (Waymarker) or red (trail) icon
