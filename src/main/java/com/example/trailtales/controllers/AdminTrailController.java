@@ -27,6 +27,19 @@ public class AdminTrailController {
         model.addAttribute("trails", visibleTrails);
         return "admin-trails";
     }
+    @GetMapping("/new")
+    public String showCreateTrailForm(Authentication account, Model model) {
+        if (hasRole(account, "ROLE_SUPERUSER")) {
+            model.addAttribute("locations", trails.findLocations());
+        } else {
+            long assignedLocationId = requireAssignedLocation(account);
+            var assignedLocations = trails.findLocations().stream()
+                    .filter(location -> location.id() == assignedLocationId). toList();
+
+            model.addAttribute("locations", assignedLocations);
+        }
+        return "admin-trail-form";
+    }
     @GetMapping("/{id}")
     public String viewTrail(@PathVariable("id") long id, Authentication account, Model model) {
         var result = hasRole(account, "ROLE_SUPERUSER")

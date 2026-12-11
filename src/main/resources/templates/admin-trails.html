@@ -13,6 +13,7 @@
 
 <main>
     <h1>View Trails</h1>
+    <a th:href="@{/admin/trails/new}">Create Trail</a>
     
     <p th:if="${#lists.isEmpty(trails)}">No trails are available.</p>
     <ul th:unless="${#lists.isEmpty(trails)}">
