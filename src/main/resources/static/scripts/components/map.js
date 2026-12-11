@@ -230,26 +230,33 @@ function createWaymarkerPopup(waymarker, map) {
     return popup;
 }
 
-// Turns a distance in metres into friendly text:
-// - under 1 km it is shown in metres, e.g. "About 350 m away"
-// - otherwise in kilometres to one decimal place, e.g. "About 2.4 km away"
-function formatDistance(metres) {
-    // Round to the nearest 10 m, because GPS is not exact enough to show more
+// Turns a distance in metres into short text:
+// - under 1 km it is shown in metres, e.g. "350 m"
+// - otherwise in kilometres to one decimal place, e.g. "2.4 km"
+// Used for the distance to a waymarker (formatDistance below) and between waymarkers on a trail.
+function formatMetres(metres) {
+    // Round to the nearest 10 m, because GPS positions are not exact enough to show more
     const roundedMetres = Math.round(metres / 10) * 10;
 
-    // Standing right next to it
-    if (roundedMetres === 0) {
-        return "Less than 10 m away";
-    }
-
     if (roundedMetres < 1000) {
-        return `About ${roundedMetres} m away`;
+        return `${roundedMetres} m`;
     }
 
     // toFixed(1) keeps one decimal place, e.g. 2.4
     // Resource used: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed
     const kilometres = (metres / 1000).toFixed(1);
-    return `About ${kilometres} km away`;
+    return `${kilometres} km`;
+}
+
+// Turns the distance from the user to a waymarker into friendly text,
+// e.g. "About 350 m away" or "About 2.4 km away"
+function formatDistance(metres) {
+    // Standing right next to it (this would round to 0 m)
+    if (metres < 5) {
+        return "Less than 10 m away";
+    }
+
+    return `About ${formatMetres(metres)} away`;
 }
 
 // Responsible for creating either the blue (Waymarker) or red (trail) icon
@@ -481,6 +488,17 @@ function displayTrailTooltips(map, waymarkers) {
             content.textContent = `🏁 ${i + 1}. ${waymarker.name}`;
         } else {
             content.textContent = `${i+1}. ${waymarker.name}`;
+        }
+
+        // For every waymarker after the first, add the straight-line distance from the
+        // previous waymarker on the trail, e.g. "2. Duck Pond · 120 m"
+        // Resource used: https://leafletjs.com/reference-1.9.4.html#latlng-distanceto
+        if (i > 0) {
+            const previous = waymarkers[i - 1];
+            const previousPosition = L.latLng(previous.latitude, previous.longitude);
+            const legInMetres = previousPosition.distanceTo([waymarker.latitude, waymarker.longitude]);
+
+            content.textContent += ` · ${formatMetres(legInMetres)}`;
         }
 
         const tooltip = L.tooltip({
