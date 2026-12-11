@@ -76,6 +76,9 @@ function createWaymarkerPopup(waymarker, map) {
     // How far away the waymarker is, e.g. "About 350 m away" (filled in by renderDistance below)
     const distance = document.createElement("span");
     distance.className = "waymarker-popup-distance";
+    // aria-live makes screen readers read the text out when it changes, e.g. when the distance arrives
+    // Resource used: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live
+    distance.setAttribute("aria-live", "polite");
 
     content.append(pinType, title, location, waymarkerCount, distance);
     card.append(image,content);
@@ -146,18 +149,29 @@ function createWaymarkerPopup(waymarker, map) {
     // Shows how far away the waymarker is, using the user's location from components/location.js
     // (locationStatus and latestUserPosition). Only shown on the waymarker card, not on trail cards.
     function renderDistance() {
-        if (currentIndex !== 0 || locationStatus !== "found") {
+        if (currentIndex !== 0) {
             distance.hidden = true;
             return;
         }
 
-        // distanceTo gives the straight-line distance in metres between two points on the map
-        // Resource used: https://leafletjs.com/reference-1.9.4.html#latlng-distanceto
-        const userPosition = L.latLng(latestUserPosition);
-        const metres = userPosition.distanceTo([waymarker.latitude, waymarker.longitude]);
+        if (locationStatus === "finding") {
+            // Still waiting for the GPS. This changes to the distance once it is found,
+            // because location.js sends "trailtales:location-changed" (see the listener below).
+            distance.textContent = "Finding your location…";
+            distance.dataset.state = "finding";
+            distance.hidden = false;
+        } else if (locationStatus === "found") {
+            // distanceTo gives the straight-line distance in metres between two points on the map
+            // Resource used: https://leafletjs.com/reference-1.9.4.html#latlng-distanceto
+            const userPosition = L.latLng(latestUserPosition);
+            const metres = userPosition.distanceTo([waymarker.latitude, waymarker.longitude]);
 
-        distance.textContent = formatDistance(metres);
-        distance.hidden = false;
+            distance.textContent = formatDistance(metres);
+            distance.dataset.state = "found";
+            distance.hidden = false;
+        } else {
+            distance.hidden = true;
+        }
     }
 
     // Update the distance whenever the user's location changes (sent by components/location.js)
