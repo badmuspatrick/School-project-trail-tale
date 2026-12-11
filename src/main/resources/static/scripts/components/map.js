@@ -169,7 +169,13 @@ function createWaymarkerPopup(waymarker, map) {
             distance.textContent = formatDistance(metres);
             distance.dataset.state = "found";
             distance.hidden = false;
+        } else if (locationStatus === "unavailable") {
+            // Location was blocked or could not be found. The rest of the popup still shows as normal.
+            distance.textContent = "Location access is needed to show the distance";
+            distance.dataset.state = "unavailable";
+            distance.hidden = false;
         } else {
+            // "not-asked": nothing to show yet
             distance.hidden = true;
         }
     }

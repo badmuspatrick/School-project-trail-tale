@@ -23,6 +23,10 @@ let locationMap = null;
 // The user's latest position as [latitude, longitude] (null until we know it)
 let latestUserPosition = null;
 
+// true when the user clicked the location button. Error messages under the button are only
+// shown then; when a waymarker was selected, its popup shows the message instead (components/map.js).
+let startedFromButton = false;
+
 // What we know about the user's location. Other parts of the page read this,
 // for example the waymarker popups use it to show the distance (components/map.js):
 // - "not-asked":   we have not asked for the location yet
@@ -53,6 +57,7 @@ function initialiseLocation(map) {
         }
 
         centreOnNextUpdate = true;
+        startedFromButton = true;
 
         if (locationWatchId === null) {
             startWatchingLocation();
@@ -78,6 +83,7 @@ function requestLocationForDistance() {
         return;
     }
 
+    startedFromButton = false;
     startWatchingLocation();
 }
 
@@ -193,6 +199,11 @@ function handleLocationError(error) {
     locationWatchId = null;
     setLocationButtonState("off");
     setLocationStatus("unavailable");
+
+    // If a waymarker was selected instead, its popup already shows a message
+    if (!startedFromButton) {
+        return;
+    }
 
     if (error.code === error.PERMISSION_DENIED) {
         showLocationMessage("Location access is blocked. Allow location for this site in your browser settings, then try again.");
