@@ -17,12 +17,14 @@
     <link rel="stylesheet" th:href="@{/styles/components/trailMap.css}">
     <link rel="stylesheet" th:href="@{/styles/components/browser.css}">
     <link rel="stylesheet" th:href="@{/styles/components/scanner.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/location.css}">
     <!-- Homepage layout -->
     <link rel="stylesheet" th:href="@{/styles/pages/homepage.css}">
     <!-- Component scripts -->
     <script th:src="@{/scripts/components/map.js}" defer></script>
     <script th:src="@{/scripts/components/browser.js}" defer></script>
     <script th:src="@{/scripts/components/scanner.js}" defer></script>
+    <script th:src="@{/scripts/components/location.js}" defer></script>
     <!-- Component synchronisation -->
     <script th:src="@{/scripts/pages/homepage.js}" defer></script>
     <!-- QR Imports -->
@@ -36,6 +38,16 @@
 
     <section id="map-component">
         <div th:replace="~{fragments/map :: map}"></div>
+
+        <!-- Shows the user's own location on the map (GPS) -->
+        <button type="button" id="location-button" aria-label="Show my location" title="Show my location">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+            </svg>
+        </button>
+        <!-- Message shown when we can't get the user's location (empty, and hidden, when there is none) -->
+        <p id="location-message" role="status" aria-live="polite"></p>
     </section>
 
     <section id="browser-component">
