@@ -14,26 +14,27 @@
 <main>
     <h1>Create Trail</h1>
 
+    <p th:if="${error != null}" th:text="${error}" role="alert"></p>
     <form th:action="@{/admin/trails}" method="post">
         <div>
             <label for="name">Trail Name</label>
-            <input type="text" id="name" required name="name" placeholder="Trail Name" autocomplete="off">
+            <input th:value="${name}" maxlength="150" type="text" id="name" required name="name" placeholder="Trail Name" autocomplete="off">
         </div>
         <div>
             <label for="description">Description</label>
-            <textarea name="description" id="description" cols="30" rows="10" required></textarea>
+            <textarea th:text="${description}" name="description" id="description" cols="30" rows="10" required></textarea>
         </div>
         <div>
             <label for="locationId">Location</label>
             <select id="locationId" name="locationId" required>
-                <option th:each="location : ${locations}"
+                <option th:each="location : ${locations}" th:selected="${selectedLocationId == location.id()}"
                 th:value="${location.id()}"
                 th:text="${location.name()}">Select Location</option>
             </select>
         </div>
         <div>
             <label for="imagePath">Image Path(Optional)</label>
-            <input type="text" id="imagePath" name="imagePath">
+            <input th:value="${imagePath}" maxlength="255" type="text" id="imagePath" name="imagePath">
         </div>
 
         <button type="submit">Create Trail</button>
