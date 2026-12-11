@@ -8,6 +8,7 @@ CREATE DATABASE IF NOT EXISTS trailtales
 USE trailtales;
 
 DROP VIEW IF EXISTS user_authorities;
+DROP TABLE IF EXISTS user_trail_sessions;
 DROP TABLE IF EXISTS user_waymarker_collections;
 DROP TABLE IF EXISTS waymarker_issue_reports;
 DROP TABLE IF EXISTS user_roles;
