@@ -7,11 +7,12 @@
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
     <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin-trails.css}">
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
 
-<main>
+<main class="admin-trails">
     <h1>View Trails</h1>
     <a th:href="@{/admin/trails/new}">Create Trail</a>
     
