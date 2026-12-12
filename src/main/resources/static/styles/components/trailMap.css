@@ -364,3 +364,88 @@ PROMPT: Please can you style a map status component in css, the class name shoul
 .map-status:empty {
     display: none;
 }
+
+/* MAP LEGEND ICON */
+/*ChatGPT usage to generate a basic style. Provided class names and asked it to give a baseline style.
+It was then modified to better suit trailtales theme.
+ */
+.map-key {
+    position:absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1000;
+}
+
+.map-key-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #174a2b;
+    background: #1e5b36;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 6px #0002;
+}
+
+.map-key-toggle:hover {
+    background: #174a2b;
+}
+
+.map-key-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 200px;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px #0002;
+}
+
+.map-key-panel h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.map-key-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.map-key-item img {
+    width: 24px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.map-key-route {
+    width: 24px;
+    border-top: 3px dashed #2564eb;
+}
+
+.map-key-item img {
+    width: 18px;
+    height: 30px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .map-key {
+        top: 10px;
+        right: 10px;
+    }
+
+    .map-key-toggle {
+        width: 44px;
+        height: 44px;
+    }
+}
