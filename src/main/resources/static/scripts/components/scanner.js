@@ -112,24 +112,38 @@ async function handleScan(code) {
         lastScannedText = code;
     }
 
-    const response = await fetch("/waymarker?accessCodeInput=" + encodeURIComponent(code));
-    const foundCode = await response.text();
+    try {
+        const response = await fetch("/waymarker?accessCodeInput=" + encodeURIComponent(code));
 
-    if (foundCode === "") {
-        scanErrorMessage.textContent = "That QR code isn't a TrailTales waymarker. Please try another.";
+        if (!response.ok) {
+            throw new Error(`Waymarker request failed: ${response.status}`);
+        }
+
+        const foundCode = await response.text();
+
+        if (foundCode === "") {
+            scanErrorMessage.textContent = "That QR code isn't a TrailTales waymarker. Please try another.";
+            scanErrorMessage.hidden = false;
+            scanCodeTick.hidden = true;
+
+            scanCodeInput.classList.add("scan-code-invalid");
+            return;
+        }
+
+        scanCodeTick.hidden = false;
+        scanErrorMessage.hidden = true;
+        scanCodeInput.classList.remove("scan-code-invalid");
+
+        scanCodeInput.value = foundCode;
+        scanSubmitButton.disabled = false;
+    } catch (error) {
+        console.error('Failed to scan: ', error);
+        scanErrorMessage.textContent = 'We could not load the waymarker. Please try again.';
         scanErrorMessage.hidden = false;
-        scanCodeTick.hidden = true;
 
-        scanCodeInput.classList.add("scan-code-invalid");
+        lastScannedText = null;
         return;
     }
-
-    scanCodeTick.hidden = false;
-    scanErrorMessage.hidden = true;
-    scanCodeInput.classList.remove("scan-code-invalid");
-
-    scanCodeInput.value = foundCode;
-    scanSubmitButton.disabled = false;
 }
 
 async function proximityCheck() {
@@ -195,24 +209,38 @@ scanCodeForm.addEventListener("submit", async function(event) {
 
     const codeInput = scanCodeInput.value.trim();
 
-    const response = await fetch("/waymarker?accessCodeInput=" + encodeURIComponent(codeInput));
-    const foundCode = await response.text();
+    try {
+        const response = await fetch("/waymarker?accessCodeInput=" + encodeURIComponent(codeInput));
 
-    if (foundCode === "") {
-        scanErrorMessage.textContent = "No waymarker found by that code. Please try again.";
+        if (!response.ok) {
+            throw new Error(`Waymarker request failed: ${response.status}`);
+        }
+
+        const foundCode = await response.text();
+
+        if (foundCode === "") {
+            scanErrorMessage.textContent = "No waymarker found by that code. Please try again.";
+            scanErrorMessage.hidden = false;
+
+            scanCodeInput.classList.add("scan-code-invalid");
+            return;
+        }
+
+        let waymarkerAddress = "/waymarker/" + foundCode;
+
+        if (locationStatus === "found") {
+            waymarkerAddress = waymarkerAddress + "?userLatitude=" + latestUserPosition[0] + "&userLongitude=" + latestUserPosition[1];
+        }
+
+        window.location.href = waymarkerAddress;
+    } catch (error) {
+        console.error('Failed to scan: ', error);
+        scanErrorMessage.textContent = 'We could not load the waymarker. Please try again.';
         scanErrorMessage.hidden = false;
 
-        scanCodeInput.classList.add("scan-code-invalid");
+        lastScannedText = null;
         return;
     }
-
-    let waymarkerAddress = "/waymarker/" + foundCode;
-
-    if (locationStatus === "found") {
-        waymarkerAddress = waymarkerAddress + "?userLatitude=" + latestUserPosition[0] + "&userLongitude=" + latestUserPosition[1];
-    }
-
-    window.location.href = waymarkerAddress;
 });
 
 scanDialog.addEventListener("close", function() {
