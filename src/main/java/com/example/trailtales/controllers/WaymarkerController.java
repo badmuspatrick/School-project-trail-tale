@@ -6,6 +6,7 @@ import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.AccessCodeParser;
 import com.example.trailtales.services.PointsService;
+import com.example.trailtales.services.WaymarkerScanService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,12 +25,15 @@ public class WaymarkerController {
     private final WaymarkerRepository waymarkerRepository;
     private final WaymarkerViewRepository waymarkerViewRepository;
     private final WaymarkerCollectionRepository waymarkerCollectionRepository;
+    private final WaymarkerScanService waymarkerScanService;
 
     public WaymarkerController(WaymarkerRepository waymarkerRepository, WaymarkerViewRepository
-                               waymarkerViewRepository, WaymarkerCollectionRepository waymarkerCollectionRepository) {
+                               waymarkerViewRepository, WaymarkerCollectionRepository waymarkerCollectionRepository,
+                               WaymarkerScanService waymarkerScanService) {
         this.waymarkerRepository = waymarkerRepository;
         this.waymarkerViewRepository = waymarkerViewRepository;
         this.waymarkerCollectionRepository = waymarkerCollectionRepository;
+        this.waymarkerScanService = waymarkerScanService;
     }
 
     private Waymarker findWaymarker(String accessCode) {
@@ -68,6 +72,11 @@ public class WaymarkerController {
         if (waymarker == null) {
             return "waymarkerNotFound";
         }
+
+        // Story #98: this route is where a QR code (or typed access code) takes the visitor,
+        // so every visit here counts as one scan. Guests are counted too.
+        // Unknown codes have already returned above, so they are never recorded.
+        waymarkerScanService.recordScan(waymarker.getId(), currentUser);
 
         if (currentUser != null) {
             Boolean hasCollected = waymarkerCollectionRepository.hasCollectedWaymarker(currentUser.getProfile().id(), waymarker.getId());
