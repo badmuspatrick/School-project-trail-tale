@@ -14,6 +14,8 @@ It creates the `trailtales` database and these tables:
 - `roles`: the `USER`, `ADMIN`, and `SUPERUSER` roles.
 - `user_roles`: the many-to-many relationship between users and roles.
 - `waymarker_issue_reports`: authenticated reports of missing or damaged QR waymarkers.
+- `waymarker_scans`: one row for every time a waymarker's QR code is scanned
+  (guests included), used to show admins how many scans each waymarker gets.
 
 It also creates the `user_authorities` view, which exposes authorities in the
 `ROLE_USER` format expected by Spring Security.
