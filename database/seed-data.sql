@@ -202,3 +202,17 @@ VALUES
     (3, 3, 2)
 ON DUPLICATE KEY UPDATE
     trail_order = VALUES(trail_order);
+
+-- Story #98: sample waymarker scans so the admin "Scans per waymarker" table has data to show.
+-- A NULL scanned_by_user_id is a guest scan. The WHERE NOT EXISTS stops the samples being
+-- added again if this script is run on a database that already has scans in it.
+INSERT INTO waymarker_scans (waymarker_id, scanned_by_user_id)
+SELECT sample.waymarker_id, u.user_id
+FROM (SELECT 1 AS waymarker_id, 'user' AS username
+      UNION ALL SELECT 1, NULL
+      UNION ALL SELECT 1, NULL
+      UNION ALL SELECT 2, 'user'
+      UNION ALL SELECT 2, NULL
+      UNION ALL SELECT 4, NULL) AS sample
+         LEFT JOIN users u ON u.username = sample.username
+WHERE NOT EXISTS (SELECT 1 FROM waymarker_scans);
