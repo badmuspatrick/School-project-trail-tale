@@ -11,6 +11,7 @@ import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.PointsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import java.util.Optional;
 
@@ -38,10 +39,12 @@ public class WaymarkerControllerTests {
         Waymarker oakTree = new Waymarker();
         oakTree.setAccessCode("ABC123");
         oakTree.setName("Oak Tree");
+        oakTree.setLatitude(51.4869);
+        oakTree.setLongitude(-3.2720);
 
         when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
 
-        String page = waymarkerController.showWaymarker("ABC123", new ConcurrentModel(), null);
+        String page = waymarkerController.showWaymarker("ABC123", 51.4869, -3.2720, new ConcurrentModel(), null, new RedirectAttributesModelMap());
 
         assertEquals("waymarker", page);
     }
@@ -51,7 +54,7 @@ public class WaymarkerControllerTests {
 
         when(waymarkerRepository.findWaymarkerByAccessCode("NOPE")).thenReturn(Optional.empty());
 
-        String page = waymarkerController.showWaymarker("NOPE", new ConcurrentModel(), null);
+        String page = waymarkerController.showWaymarker("NOPE", null, null, new ConcurrentModel(), null, new RedirectAttributesModelMap());
 
         assertEquals("waymarkerNotFound", page);
     }
@@ -85,6 +88,8 @@ public class WaymarkerControllerTests {
         oakTree.setId(1);
         oakTree.setAccessCode("ABC123");
         oakTree.setName("Oak Tree");
+        oakTree.setLatitude(51.4869);
+        oakTree.setLongitude(-3.2720);
 
         UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
         TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
@@ -92,7 +97,7 @@ public class WaymarkerControllerTests {
         when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
         when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(false);
 
-        waymarkerController.showWaymarker("ABC123", new ConcurrentModel(), currentUser);
+        waymarkerController.showWaymarker("ABC123", 51.4869, -3.2720, new ConcurrentModel(), currentUser, new RedirectAttributesModelMap());
 
         verify(waymarkerCollectionRepository).createCollectionRecord(7L, 1);
     }
@@ -103,6 +108,8 @@ public class WaymarkerControllerTests {
         oakTree.setId(1);
         oakTree.setAccessCode("ABC123");
         oakTree.setName("Oak Tree");
+        oakTree.setLatitude(51.4869);
+        oakTree.setLongitude(-3.2720);
 
         UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
         TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
@@ -110,7 +117,7 @@ public class WaymarkerControllerTests {
         when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
         when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(true);
 
-        waymarkerController.showWaymarker("ABC123", new ConcurrentModel(), currentUser);
+        waymarkerController.showWaymarker("ABC123", 51.4869, -3.2720, new ConcurrentModel(), currentUser, new RedirectAttributesModelMap());
 
         verify(waymarkerCollectionRepository, never()).createCollectionRecord(7L, 1);
     }
@@ -121,6 +128,8 @@ public class WaymarkerControllerTests {
         oakTree.setId(1);
         oakTree.setAccessCode("ABC123");
         oakTree.setName("Oak Tree");
+        oakTree.setLatitude(51.4869);
+        oakTree.setLongitude(-3.2720);
 
         UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
         TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
@@ -129,7 +138,7 @@ public class WaymarkerControllerTests {
         when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(false);
 
         ConcurrentModel model = new ConcurrentModel();
-        waymarkerController.showWaymarker("ABC123", model, currentUser);
+        waymarkerController.showWaymarker("ABC123", 51.4869, -3.2720, model, currentUser, new RedirectAttributesModelMap());
 
         assertEquals(PointsService.POINTS_PER_WAYMARKER, model.getAttribute("pointsEarned"));
     }
@@ -140,6 +149,8 @@ public class WaymarkerControllerTests {
         oakTree.setId(1);
         oakTree.setAccessCode("ABC123");
         oakTree.setName("Oak Tree");
+        oakTree.setLatitude(51.4869);
+        oakTree.setLongitude(-3.2720);
 
         UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
         TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
@@ -148,7 +159,7 @@ public class WaymarkerControllerTests {
         when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(true);
 
         ConcurrentModel model = new ConcurrentModel();
-        waymarkerController.showWaymarker("ABC123", model, currentUser);
+        waymarkerController.showWaymarker("ABC123", 51.4869, -3.2720, model, currentUser, new RedirectAttributesModelMap());
 
         assertNull(model.getAttribute("pointsEarned"));
     }
@@ -161,10 +172,51 @@ public class WaymarkerControllerTests {
         when(waymarkerRepository.findWaymarkerByAccessCode("NOPE")).thenReturn(Optional.empty());
 
         ConcurrentModel model = new ConcurrentModel();
-        waymarkerController.showWaymarker("NOPE", model, currentUser);
+        waymarkerController.showWaymarker("NOPE", null, null, model, currentUser, new RedirectAttributesModelMap());
 
         assertNull(model.getAttribute("pointsEarned"));
         verifyNoInteractions(waymarkerCollectionRepository);
+    }
+
+    @Test
+    void userTooFarAwayIsRedirectedAndDoesNotCollect() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+        oakTree.setName("Oak Tree");
+        oakTree.setLatitude(51.4869);
+        oakTree.setLongitude(-3.2720);
+
+        UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
+        TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+
+        // About 1km north of the Oak Tree
+        String page = waymarkerController.showWaymarker("ABC123", 51.4959, -3.2720, new ConcurrentModel(), currentUser, new RedirectAttributesModelMap());
+
+        assertEquals("redirect:/waymarkers/1", page);
+        verify(waymarkerCollectionRepository, never()).createCollectionRecord(7L, 1);
+    }
+
+    @Test
+    void userWithNoLocationIsRedirectedAndDoesNotCollect() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+        oakTree.setName("Oak Tree");
+        oakTree.setLatitude(51.4869);
+        oakTree.setLongitude(-3.2720);
+
+        UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
+        TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+
+        String page = waymarkerController.showWaymarker("ABC123", null, null, new ConcurrentModel(), currentUser, new RedirectAttributesModelMap());
+
+        assertEquals("redirect:/waymarkers/1", page);
+        verify(waymarkerCollectionRepository, never()).createCollectionRecord(7L, 1);
     }
 
     @Test

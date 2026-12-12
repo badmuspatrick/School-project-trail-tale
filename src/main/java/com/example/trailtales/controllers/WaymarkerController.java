@@ -13,10 +13,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
 
 import java.util.Optional;
 import java.util.List;
+
+import static com.example.trailtales.services.UserToWaymarkerDistanceCheck.calculateDistanceToWaymarker;
 
 @Controller
 public class WaymarkerController {
@@ -24,6 +27,8 @@ public class WaymarkerController {
     private final WaymarkerRepository waymarkerRepository;
     private final WaymarkerViewRepository waymarkerViewRepository;
     private final WaymarkerCollectionRepository waymarkerCollectionRepository;
+
+    public static final int VALID_DISTANCE_TO_WAYMARKER_IN_METERS = 50;
 
     public WaymarkerController(WaymarkerRepository waymarkerRepository, WaymarkerViewRepository
                                waymarkerViewRepository, WaymarkerCollectionRepository waymarkerCollectionRepository) {
@@ -60,13 +65,34 @@ public class WaymarkerController {
     public record DescriptionSection(String heading, String text) {}
 
     @GetMapping("/waymarker/{accessCode}")
-    public String showWaymarker(@PathVariable String accessCode, Model model,
-                                @AuthenticationPrincipal TrailTalesUserDetails currentUser) {
+    public String showWaymarker(@PathVariable String accessCode, @RequestParam(required = false) Double userLatitude,
+                                @RequestParam(required = false) Double userLongitude, Model model,
+                                @AuthenticationPrincipal TrailTalesUserDetails currentUser,
+                                RedirectAttributes redirectAttributes) {
 
         Waymarker waymarker = findWaymarker(accessCode);
 
         if (waymarker == null) {
             return "waymarkerNotFound";
+        }
+
+        Boolean isValidProximity = false;
+
+        // The distance can only be measured if the scanner sent the user's location, otherwise they count as too far
+        if (userLatitude != null && userLongitude != null) {
+            Double userDistanceToWaymarker = calculateDistanceToWaymarker(userLatitude, userLongitude,
+                    waymarker.getLatitude(), waymarker.getLongitude());
+
+            if (userDistanceToWaymarker <= VALID_DISTANCE_TO_WAYMARKER_IN_METERS) {
+                isValidProximity = true;
+            }
+        }
+
+        // If the user is too far away, send them to the regular waymarker page which never collects
+        if (isValidProximity == false) {
+            redirectAttributes.addFlashAttribute("proximityError", "You must be within "
+                    + VALID_DISTANCE_TO_WAYMARKER_IN_METERS + " meters of this waymarker to collect it.");
+            return "redirect:/waymarkers/" + waymarker.getId();
         }
 
         if (currentUser != null) {

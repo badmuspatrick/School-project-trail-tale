@@ -68,5 +68,6 @@
         <a th:href="@{/login}">Log in</a> to report an issue.
     </p>
 </div>
+<p th:if="${proximityError}" th:text="${proximityError}">You must be near this waymarker when you scan it to collect it.</p>
 </body>
 </html>

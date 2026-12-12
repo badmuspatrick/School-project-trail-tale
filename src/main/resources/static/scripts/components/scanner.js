@@ -133,6 +133,12 @@ async function handleScan(code) {
 }
 
 async function proximityCheck() {
+    if (locationStatus === "unavailable") {
+        proximityErrorMessage.textContent = "Waymarkers cannot be collected without GPS verification"
+        proximityErrorMessage.hidden = false;
+        return;
+    }
+
     if (locationStatus !== "found") {
         return;
     }
@@ -200,7 +206,13 @@ scanCodeForm.addEventListener("submit", async function(event) {
         return;
     }
 
-    window.location.href = "/waymarker/" + foundCode;
+    let waymarkerAddress = "/waymarker/" + foundCode;
+
+    if (locationStatus === "found") {
+        waymarkerAddress = waymarkerAddress + "?userLatitude=" + latestUserPosition[0] + "&userLongitude=" + latestUserPosition[1];
+    }
+
+    window.location.href = waymarkerAddress;
 });
 
 scanDialog.addEventListener("close", function() {
