@@ -35,7 +35,8 @@ public class SecurityConfig {
 
     private static final String[] ENDPOINTS_MEMBER = {
             "/account/**",
-            "/myTrails"
+            "/myTrails",
+            "/api/me/trail-session"
     };
 
     // Admin only pages

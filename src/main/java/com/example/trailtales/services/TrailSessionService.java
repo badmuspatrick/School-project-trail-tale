@@ -16,9 +16,7 @@ public class TrailSessionService {
     // Get the user's current trail session
     // Used whenever a user returns to the map including after a refresh or login
     public Optional<TrailSession> getTrailSession(Long userId) {
-        TrailSession session = repository.findTrailSession(userId).orElse(null);
-
-        return Optional.of(session);
+        return repository.findTrailSession(userId);
     }
 
     // Start a trail if the user does not have an existing session
