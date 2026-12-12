@@ -52,3 +52,21 @@ local development only.
 
 Use a firewall or VPN to restrict access to the MariaDB server. Replace this
 development password before using the database outside the team environment.
+
+## Waymarker scans (story #98)
+
+Every time someone opens a waymarker through its QR code or typed access code
+(`/waymarker/{accessCode}`), one row is saved in the `waymarker_scans` table.
+
+- Guests are counted too. Their scans are saved with no user (`NULL`).
+- Opening a waymarker from the menus (`/waymarkers/{id}`) is **not** a scan.
+- An unknown access code is **not** recorded.
+- Scanning the same waymarker again counts again. This is different from
+  collecting, which only happens once per user.
+
+Admins can see the number of scans for each waymarker on the admin trail
+details page (`/admin/trails/{id}`), under **Scans per waymarker**.
+
+The code is in `WaymarkerScanRepository` (SQL), `WaymarkerScanService`
+(guest/user logic) and `WaymarkerController.showWaymarker` (where a scan is
+recorded).
