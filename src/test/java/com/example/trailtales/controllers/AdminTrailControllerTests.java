@@ -1,0 +1,63 @@
+package com.example.trailtales.controllers;
+
+import com.example.trailtales.models.WaymarkerScanCount;
+import com.example.trailtales.repositories.BrowseTrailRepository;
+import com.example.trailtales.services.WaymarkerScanService;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.ui.ConcurrentModel;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+// Tests for the "Scans per waymarker" part of the admin trail details page (story #98)
+class AdminTrailControllerTests {
+
+    private final BrowseTrailRepository trails = mock(BrowseTrailRepository.class);
+    private final WaymarkerScanService scanService = mock(WaymarkerScanService.class);
+    private final AdminTrailController controller = new AdminTrailController(trails, scanService);
+
+    // A logged-in admin. UsernamePasswordAuthenticationToken with authorities counts as authenticated:
+    // https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html#servlet-authentication-authentication
+    private final Authentication admin = new UsernamePasswordAuthenticationToken(
+            "admin", "password", AuthorityUtils.createAuthorityList("ROLE_ADMIN"));
+
+    @Test
+    void trailDetailsPageShowsScanCountsForEachWaymarker() {
+        BrowseTrailRepository.TrailDetails buteTrail =
+                new BrowseTrailRepository.TrailDetails(1, "Bute Trail", "A walk", "Cardiff", 2);
+        List<WaymarkerScanCount> counts = List.of(
+                new WaymarkerScanCount(1, "Old Oak Tree", 1, 3),
+                new WaymarkerScanCount(2, "Duck Pond", 2, 0));
+
+        when(trails.findAssignedLocationId("admin")).thenReturn(Optional.of(1L));
+        when(trails.findDetailsByIdAndLocation(1, 1)).thenReturn(Optional.of(buteTrail));
+        when(scanService.getScanCountsForTrail(1)).thenReturn(counts);
+
+        ConcurrentModel model = new ConcurrentModel();
+        String page = controller.viewTrail(1, admin, model);
+
+        assertEquals("admin-trail-details", page);
+        assertEquals(counts, model.getAttribute("scanCounts"));
+    }
+
+    @Test
+    void adminCannotSeeScanCountsForATrailAtAnotherLocation() {
+        when(trails.findAssignedLocationId("admin")).thenReturn(Optional.of(1L));
+        // The trail is not at the admin's location, so the repository finds nothing
+        when(trails.findDetailsByIdAndLocation(5, 1)).thenReturn(Optional.empty());
+
+        assertThrows(ResponseStatusException.class,
+                () -> controller.viewTrail(5, admin, new ConcurrentModel()));
+        verifyNoInteractions(scanService);
+    }
+}

@@ -1,6 +1,7 @@
 package com.example.trailtales.controllers;
 
 import com.example.trailtales.repositories.BrowseTrailRepository;
+import com.example.trailtales.services.WaymarkerScanService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -14,8 +15,11 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/admin/trails")
 public class AdminTrailController {
     private final BrowseTrailRepository trails;
-    public AdminTrailController(BrowseTrailRepository trails) {
+    private final WaymarkerScanService waymarkerScanService;
+
+    public AdminTrailController(BrowseTrailRepository trails, WaymarkerScanService waymarkerScanService) {
         this.trails = trails;
+        this.waymarkerScanService = waymarkerScanService;
     }
 
     @GetMapping
@@ -35,6 +39,11 @@ public class AdminTrailController {
 
         model.addAttribute("trail", result.orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Trail not found")));
+
+        // Story #98: how many times each waymarker on this trail has been scanned.
+        // This line only runs once the checks above have passed, so an admin can only
+        // see scan counts for trails at their own location.
+        model.addAttribute("scanCounts", waymarkerScanService.getScanCountsForTrail(id));
         return "admin-trail-details";
     }
 

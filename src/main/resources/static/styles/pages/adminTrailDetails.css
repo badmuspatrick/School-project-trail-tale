@@ -1,0 +1,31 @@
+/* Admin trail details page - "Scans per waymarker" table (story #98) */
+/* Uses the shared colours and spacing from tokens.css */
+/* Table styling help from: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Tables */
+
+.scan-counts {
+    margin: var(--spacing-lg) 0;
+}
+
+.scan-counts table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 600px;
+}
+
+.scan-counts th,
+.scan-counts td {
+    border: 1px solid var(--color-border);
+    padding: var(--spacing-sm) var(--spacing-md);
+    text-align: left;
+}
+
+/* Numbers line up better on the right */
+.scan-counts td:last-child {
+    text-align: right;
+}
+
+.scan-counts thead th,
+.scan-counts tfoot th,
+.scan-counts tfoot td {
+    font-weight: bold;
+}
