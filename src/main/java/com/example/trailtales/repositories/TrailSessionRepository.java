@@ -67,4 +67,19 @@ public class TrailSessionRepository {
                 """;
         return jdbc.update(sql, userId);
     }
+
+    // Count every waymarker rather than retrieving every single waymarker object to check
+    //... if a trail has waymarkers
+    public boolean trailHasWaymarkers(Integer trailId) {
+        String sql = """
+                SELECT COUNT(*)
+                FROM trail_waymarkers
+                WHERE trail_id = ?
+                """;
+        Integer count = jdbc.queryForObject(
+                sql, Integer.class, trailId
+        );
+
+        return count != null && count > 0;
+    }
 }
