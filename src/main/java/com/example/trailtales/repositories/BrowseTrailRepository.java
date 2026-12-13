@@ -2,9 +2,11 @@ package com.example.trailtales.repositories;
 
 import java.util.List;
 import java.util.Optional;
+import java.sql.Statement;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
 
 @Repository
 public class BrowseTrailRepository {
@@ -120,6 +122,24 @@ public class BrowseTrailRepository {
                 ), trailId
         );
 
+    }
+    public long createTrail(long locationId, String name, String description, String imagePath) {
+        String sql = """
+                INSERT INTO trails (location_id, name, description, image_path)
+                VALUES (?, ?, ?, ?)
+                """;
+
+        var keyHolder = new GeneratedKeyHolder();
+
+        jdbc.update(connection ->{
+            var statement  = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            statement.setLong(1, locationId);
+            statement.setString(2, name);
+            statement.setString(3, description);
+            statement.setString(4, imagePath);
+            return statement;
+        }, keyHolder);
+        return keyHolder.getKey().longValue();
     }
     public record TrailSummary(long id, String name) {}
 
