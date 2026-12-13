@@ -10,6 +10,7 @@ USE trailtales;
 DROP VIEW IF EXISTS user_authorities;
 DROP TABLE IF EXISTS child_challenge_completions;
 DROP TABLE IF EXISTS waymarker_scans;
+DROP TABLE IF EXISTS user_trail_sessions;
 DROP TABLE IF EXISTS user_waymarker_collections;
 DROP TABLE IF EXISTS waymarker_issue_reports;
 DROP TABLE IF EXISTS user_roles;
@@ -226,4 +227,20 @@ CREATE TABLE parks
     latitude DOUBLE,
     longitude DOUBLE,
     PRIMARY KEY (id)
+);
+
+CREATE TABLE IF NOT EXISTS user_trail_sessions (
+    user_id BIGINT UNSIGNED NOT NULL,
+    trail_id INT NOT NULL,
+    started_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (user_id),
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (trail_id)
+        REFERENCES trails(id)
+        ON DELETE CASCADE
 );

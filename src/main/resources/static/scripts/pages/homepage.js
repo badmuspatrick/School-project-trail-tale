@@ -9,7 +9,14 @@ let showBrowserResultsOnMap = null;
 
 document.addEventListener("trailtales:browser-results", event => {
     latestBrowserItems = event.detail.items;
-    if (showBrowserResultsOnMap) showBrowserResultsOnMap(latestBrowserItems);
+
+    if (isFollowingTrail()) {
+        return;
+    }
+
+    if (showBrowserResultsOnMap) {
+        showBrowserResultsOnMap(latestBrowserItems);
+    }
 });
 
 // Builds the waymarkers the map should show for the browse panel results.
@@ -59,11 +66,111 @@ function createBrowserSync(map, initialMarkers, waymarkers) {
     };
 }
 
+async function initialiseTrailSession() {
+    try {
+        await loadTrailSession();
+
+        announceTrailSession();
+
+        console.log("Restored trail session:", activeTrailSession);
+    } catch (error) {
+        console.error("Failed  to restore trail session:", error);
+    }
+}
+
+
+async function renderActiveTrail(session) {
+    if(homepageMap === null) {
+        return;
+    }
+
+    const map = homepageMap;
+
+    map.closePopup();
+
+    clearTrailRoute(map);
+
+    // remove normal exploration markers
+    if (currentMarkers !== null) {
+        map.removeLayer(currentMarkers);
+    }
+
+    await displayTrailRoute(map, session.trailId);
+
+    focusOnTrailRoute(map);
+}
+
+// Revert back to the normal exploration map when closing active trail
+function restoreExplorationMap() {
+    if (homepageMap === null) {
+        return;
+    }
+
+    clearTrailRoute(homepageMap);
+
+    if (currentMarkers !== null) {
+        currentMarkers.addTo(homepageMap);
+
+        if(currentMarkers.getLayers().length > 0) {
+            homepageMap.fitBounds(currentMarkers.getBounds(), {
+                padding: [50, 50],
+                maxZoom: 17
+            });
+        }
+    }
+
+    if (latestBrowserItems && showBrowserResultsOnMap) {
+        showBrowserResultsOnMap(latestBrowserItems);
+    }
+}
+
+function updateTrailMode(session) {
+
+    const browser = document.getElementById("trail-browser");
+    const panel = document.getElementById("active-trail-panel");
+    const homepage = document.getElementById("homepage");
+
+    const isActive = session !== null;
+
+    browser.hidden = isActive;
+    panel.hidden = !isActive;
+
+    homepage.classList.toggle("trail-mode-active", isActive);
+
+    if (isActive) {
+        document.getElementById("active-trail-instruction")
+            .textContent = "Scan the first waymarker to begin.";
+    }
+}
+
+document.addEventListener("trailtales:session-changed", async event => {
+    const session = event.detail.session;
+    const wasFollowingTrail = document.getElementById("homepage")
+        .classList.contains("trail-mode-active");
+
+    updateTrailMode(session);
+
+    if (session !== null) {
+        await renderActiveTrailPanel(session);
+
+        // Do not render an outdated session after cancellation
+        if (activeTrailSession !== session) {
+            return;
+        }
+
+        await renderActiveTrail(session);
+    } else if (wasFollowingTrail) {
+        restoreExplorationMap();
+    }
+});
+
 async function initialiseHomepage() {
     const map = initialiseMap();
 
     // Set up the "Show my location" button (components/location.js)
     initialiseLocation(map);
+    initialiseActiveTrailHandle();
+    initialiseCancelTrail();
 
     try {
         const waymarkers = await loadWaymarkers();
@@ -75,6 +182,11 @@ async function initialiseHomepage() {
 
         showBrowserResultsOnMap = createBrowserSync(map, markers, waymarkers);
         if (latestBrowserItems) showBrowserResultsOnMap(latestBrowserItems);
+
+        // Only restore sessions for authenticated users
+        if (document.getElementById("browser-collection")) {
+            await initialiseTrailSession();
+        }
 
     } catch (error) {
         console.error('Failed to load waymarkers:', error);
