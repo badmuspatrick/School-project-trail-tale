@@ -106,8 +106,34 @@ class WaymarkerScanRepositoryTests {
 
         // All three waymarkers are listed, including Stone Bridge which has never been scanned
         assertEquals(3, counts.size());
-        assertEquals(new WaymarkerScanCount(2, "Duck Pond", 1, 1), counts.get(0));
-        assertEquals(new WaymarkerScanCount(1, "Old Oak Tree", 2, 2), counts.get(1));
-        assertEquals(new WaymarkerScanCount(3, "Stone Bridge", 3, 0), counts.get(2));
+        assertEquals(new WaymarkerScanCount(2, "Duck Pond", 1, 1, 1), counts.get(0));
+        assertEquals(new WaymarkerScanCount(1, "Old Oak Tree", 2, 2, 1), counts.get(1));
+        assertEquals(new WaymarkerScanCount(3, "Stone Bridge", 3, 0, 0), counts.get(2));
+    }
+
+    @Test
+    void uniqueUsersCountsEachLoggedInUserOnce() {
+        // User 7 scans twice, user 8 scans once: 3 scans but only 2 different users
+        repository.recordScan(1, 7L);
+        repository.recordScan(1, 7L);
+        repository.recordScan(1, 8L);
+
+        WaymarkerScanCount oldOakTree = repository.findScanCountsForTrail(1).get(1);
+
+        assertEquals(3, oldOakTree.scanCount());
+        assertEquals(2, oldOakTree.uniqueUserCount());
+    }
+
+    @Test
+    void guestScansAreNotPartOfTheUniqueCount() {
+        // Guests can't be told apart, so 2 guest scans add to the total but not to unique users
+        repository.recordScan(1, null);
+        repository.recordScan(1, null);
+        repository.recordScan(1, 7L);
+
+        WaymarkerScanCount oldOakTree = repository.findScanCountsForTrail(1).get(1);
+
+        assertEquals(3, oldOakTree.scanCount());
+        assertEquals(1, oldOakTree.uniqueUserCount());
     }
 }

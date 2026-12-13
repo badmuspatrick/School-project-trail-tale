@@ -19,8 +19,8 @@
     text-align: left;
 }
 
-/* Numbers line up better on the right */
-.scan-counts td:last-child {
+/* Numbers line up better on the right (the Scans and Unique users columns) */
+.scan-counts td.number {
     text-align: right;
 }
 

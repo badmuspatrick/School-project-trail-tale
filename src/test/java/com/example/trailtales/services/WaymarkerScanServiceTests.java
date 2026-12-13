@@ -43,7 +43,7 @@ class WaymarkerScanServiceTests {
 
     @Test
     void trailScanCountsComeFromTheRepository() {
-        List<WaymarkerScanCount> counts = List.of(new WaymarkerScanCount(1, "Old Oak Tree", 1, 4));
+        List<WaymarkerScanCount> counts = List.of(new WaymarkerScanCount(1, "Old Oak Tree", 1, 4, 2));
         when(scanRepository.findScanCountsForTrail(1L)).thenReturn(counts);
 
         assertEquals(counts, scanService.getScanCountsForTrail(1L));

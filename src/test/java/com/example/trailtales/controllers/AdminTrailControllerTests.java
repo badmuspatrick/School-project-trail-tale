@@ -36,8 +36,8 @@ class AdminTrailControllerTests {
         BrowseTrailRepository.TrailDetails buteTrail =
                 new BrowseTrailRepository.TrailDetails(1, "Bute Trail", "A walk", "Cardiff", 2);
         List<WaymarkerScanCount> counts = List.of(
-                new WaymarkerScanCount(1, "Old Oak Tree", 1, 3),
-                new WaymarkerScanCount(2, "Duck Pond", 2, 0));
+                new WaymarkerScanCount(1, "Old Oak Tree", 1, 3, 1),
+                new WaymarkerScanCount(2, "Duck Pond", 2, 0, 0));
 
         when(trails.findAssignedLocationId("admin")).thenReturn(Optional.of(1L));
         when(trails.findDetailsByIdAndLocation(1, 1)).thenReturn(Optional.of(buteTrail));

@@ -33,13 +33,19 @@ public class WaymarkerScanRepository {
         return count == null ? 0 : count;
     }
 
-    // Returns every waymarker on a trail (in trail order) with its total number of scans.
+    // Returns every waymarker on a trail (in trail order) with its total number of scans
+    // and the number of different logged-in users who scanned it.
     // A LEFT JOIN is used so waymarkers that have never been scanned are still listed, with a count of 0.
     // Help from: https://www.w3schools.com/sql/sql_join_left.asp
     // and https://www.w3schools.com/sql/sql_groupby.asp
     public List<WaymarkerScanCount> findScanCountsForTrail(long trailId) {
+        // COUNT(DISTINCT ...) counts each user only once, and it skips NULL values,
+        // so guest scans (scanned_by_user_id is NULL) are automatically left out of the unique count.
+        // https://mariadb.com/kb/en/count-distinct/
         String sql = """
-                SELECT w.id, w.name, tw.trail_order, COUNT(s.scan_id) AS scan_count
+                SELECT w.id, w.name, tw.trail_order,
+                       COUNT(s.scan_id) AS scan_count,
+                       COUNT(DISTINCT s.scanned_by_user_id) AS unique_users
                 FROM trail_waymarkers tw
                 JOIN waymarkers w ON w.id = tw.waymarker_id
                 LEFT JOIN waymarker_scans s ON s.waymarker_id = w.id
@@ -54,7 +60,8 @@ public class WaymarkerScanRepository {
                         rs.getInt("id"),
                         rs.getString("name"),
                         rs.getInt("trail_order"),
-                        rs.getInt("scan_count")
+                        rs.getInt("scan_count"),
+                        rs.getInt("unique_users")
                 ),
                 trailId
         );

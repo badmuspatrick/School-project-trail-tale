@@ -25,7 +25,8 @@
     <!-- Story #98: scans per waymarker -->
     <section class="scan-counts" aria-labelledby="scan-counts-heading">
         <h2 id="scan-counts-heading">Scans per waymarker</h2>
-        <p>How many times each waymarker's QR code has been scanned, by guests and logged-in users.</p>
+        <p>How many times each waymarker's QR code has been scanned. <strong>Scans</strong> includes guests.
+            <strong>Unique users</strong> counts each logged-in user once, so guests are not included.</p>
 
         <p th:if="${#lists.isEmpty(scanCounts)}">This trail has no waymarkers yet.</p>
 
@@ -37,13 +38,15 @@
                 <th scope="col">Order</th>
                 <th scope="col">Waymarker</th>
                 <th scope="col">Scans</th>
+                <th scope="col">Unique users</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="count : ${scanCounts}">
                 <td th:text="${count.trailOrder()}">1</td>
                 <td th:text="${count.waymarkerName()}">Old Oak Tree</td>
-                <td th:text="${count.scanCount()}">0</td>
+                <td class="number" th:text="${count.scanCount()}">0</td>
+                <td class="number" th:text="${count.uniqueUserCount()}">0</td>
             </tr>
             </tbody>
             <tfoot>
@@ -51,7 +54,10 @@
                 <th scope="row" colspan="2">Total scans</th>
                 <!-- #aggregates.sum adds up every scanCount in the list:
                      https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html#aggregates -->
-                <td th:text="${#aggregates.sum(scanCounts.![scanCount()])}">0</td>
+                <td class="number" th:text="${#aggregates.sum(scanCounts.![scanCount()])}">0</td>
+                <!-- Left empty on purpose: adding up unique users per waymarker would count
+                     a user who scanned two waymarkers twice, so the sum would be wrong -->
+                <td></td>
             </tr>
             </tfoot>
         </table>
