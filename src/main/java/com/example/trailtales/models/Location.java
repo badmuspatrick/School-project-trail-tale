@@ -5,7 +5,7 @@ import lombok.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Park {
+public class Location {
 
     @Setter(AccessLevel.NONE)
     private Integer id;

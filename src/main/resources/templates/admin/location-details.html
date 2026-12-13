@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Location Details</title>
+
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
+
+<main>
+
+    <h1 th:text="${location.name}">Location Name</h1>
+
+    <h2>Location Details</h2>
+
+    <dl>
+        <dt>Location ID</dt>
+        <dd th:text="${location.id}"></dd>
+
+        <dt>Location</dt>
+        <dd th:text="${location.location}"></dd>
+
+        <dt>Description</dt>
+        <dd th:text="${location.description != null && !#strings.isEmpty(location.description) ? location.description : 'No description available.'}"></dd>
+
+        <dt>Latitude</dt>
+        <dd th:text="${location.latitude != null ? location.latitude : 'Not provided'}"></dd>
+
+        <dt>Longitude</dt>
+        <dd th:text="${location.longitude != null ? location.longitude : 'Not provided'}"></dd>
+    </dl>
+
+    <div th:if="${location.imagePath != null && !#strings.isEmpty(location.imagePath)}">
+        <h2>Location Image</h2>
+        <img th:src="${location.imagePath}"
+             th:alt="|Image of ${location.name}|"
+             style="max-width: 100%; height: auto;">
+    </div>
+
+    <p>
+        <a th:href="@{/admin/locations}">Back to Manage Locations</a>
+    </p>
+    <p>
+        <a th:href="@{/admin/locations/{id}/edit(id=${location.id})}">
+            Edit Location
+        </a>
+    <form id="delete-location-form"
+          th:action="@{/admin/locations/{id}/delete(id=${location.id})}"
+          method="post">
+
+        <button type="submit">Delete Location</button>
+
+    </form>
+    </p>
+</main>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script th:src="@{/scripts/pages/admin/location-delete.js}"></script>
+</body>
+</html>
