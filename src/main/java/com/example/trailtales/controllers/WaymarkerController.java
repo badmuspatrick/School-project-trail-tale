@@ -80,10 +80,8 @@ public class WaymarkerController {
             return "waymarkerNotFound";
         }
 
-        // Story #98: this route is where a QR code (or typed access code) takes the visitor,
-        // so every visit here counts as one scan. Guests are counted too.
-        // Unknown codes have already returned above, so they are never recorded.
-        // Submitting an issue report redirects back here with a report message, which isn't a new scan.
+        // Stops the waymarker scan count from double counting when a user is viewing an accessed waymarker page and
+        // submits a report, causing the refresh/redirect to count the access again
         if (!model.containsAttribute("reportSuccess") && !model.containsAttribute("reportError")) {
             waymarkerScanService.recordScan(waymarker.getId(), currentUser);
         }
@@ -100,8 +98,11 @@ public class WaymarkerController {
             }
         }
 
-        // If the user is too far away, send them to the regular waymarker page which never collects
-        if (isValidProximity == false) {
+        // If the user is too far away and the request is not from an issue report,
+        // send them to the regular waymarker page which never collects
+        if ((isValidProximity == false) && (!model.containsAttribute("reportSuccess") &&
+                !model.containsAttribute("reportError"))) {
+
             redirectAttributes.addFlashAttribute("proximityError", "You must be within "
                     + VALID_DISTANCE_TO_WAYMARKER_IN_METERS + " meters of this waymarker to collect it.");
             return "redirect:/waymarkers/" + waymarker.getId();
