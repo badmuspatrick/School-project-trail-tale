@@ -32,4 +32,13 @@ public class AdminWaymarkerService {
 
         waymarkerRepository.update(id, waymarker, locationId);
     }
+    public boolean deleteWaymarker(Integer id) {
+
+        if (waymarkerRepository.hasRelatedRecords(id)) {
+            return false;
+        }
+
+        waymarkerRepository.deleteById(id);
+        return true;
+    }
 }

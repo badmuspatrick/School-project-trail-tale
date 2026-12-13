@@ -149,4 +149,25 @@ public class AdminWaymarkerController {
         return "redirect:/admin/waymarkers";
     }
 
+    @PostMapping("/{id}/delete")
+    public String deleteWaymarker(
+            @PathVariable Integer id,
+            RedirectAttributes redirectAttributes) {
+
+        boolean deleted = adminWaymarkerService.deleteWaymarker(id);
+
+        if (deleted) {
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "waymarker deleted!"
+            );
+        } else {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "cant delete this waymarker, because it is used somehwere else"
+            );
+        }
+
+        return "redirect:/admin/waymarkers";
+    }
 }

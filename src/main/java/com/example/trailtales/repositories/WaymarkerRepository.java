@@ -158,4 +158,23 @@ public class WaymarkerRepository {
                 waymarker.getImagePath(),
                 id);
     }
+
+    //chatgpt helped me make sure i delete a waymarker
+    //when its not referenced by other tables
+    public boolean hasRelatedRecords(Integer id) {
+        String sql = """
+        SELECT
+            EXISTS (SELECT 1 FROM trail_waymarkers WHERE waymarker_id = ?)
+            OR EXISTS (SELECT 1 FROM waymarker_issue_reports WHERE waymarker_id = ?)
+            OR EXISTS (SELECT 1 FROM user_waymarker_collections WHERE waymarker_id = ?)
+        """;
+
+        return jdbc.queryForObject(sql, Boolean.class, id, id, id);
+
+    }
+    public void deleteById(Integer id) {
+        String sql = "DELETE FROM waymarkers WHERE id = ?";
+
+        jdbc.update(sql, id);
+    }
 }
