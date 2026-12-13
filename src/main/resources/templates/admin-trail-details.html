@@ -11,6 +11,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<p th:if="${success != null}" th:text="${success}" role="status"></p>
 
 <main>
     <h1 th:text="${trail.name()}">Trail name</h1>
