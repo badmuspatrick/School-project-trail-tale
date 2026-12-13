@@ -64,9 +64,21 @@ Every time someone opens a waymarker through its QR code or typed access code
 - Scanning the same waymarker again counts again. This is different from
   collecting, which only happens once per user.
 
-Admins can see the number of scans for each waymarker on the admin trail
-details page (`/admin/trails/{id}`), under **Scans per waymarker**.
+Admins see two numbers for each waymarker:
+
+- **Scans**: every scan, guests included.
+- **Unique users**: how many different logged-in users scanned it. A user who
+  scans twice counts once, and guests are not included because they can't be
+  told apart.
+
+They are shown in two places:
+
+- **Admin trail details** (`/admin/trails/{id}`), under **Scans per waymarker**:
+  the waymarkers on that trail, in trail order.
+- **Waymarker scans** (`/admin/waymarker-scans`, linked from the admin panel):
+  every waymarker at the admin's location, including ones that are not on any
+  trail, most scanned first. Superusers see every location.
 
 The code is in `WaymarkerScanRepository` (SQL), `WaymarkerScanService`
-(guest/user logic) and `WaymarkerController.showWaymarker` (where a scan is
-recorded).
+(guest/user logic), `WaymarkerController.showWaymarker` (where a scan is
+recorded) and `AdminWaymarkerScanController` (the Waymarker scans page).
