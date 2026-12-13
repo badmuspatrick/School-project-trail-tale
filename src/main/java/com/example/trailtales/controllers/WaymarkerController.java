@@ -118,6 +118,23 @@ public class WaymarkerController {
         return "waymarker";
     }
 
+    // Lets the scanner check if the user is close enough to collect a waymarker before they submit its code
+    @GetMapping("/waymarker/proximity")
+    @ResponseBody
+    public Boolean isUserNearWaymarker(@RequestParam String accessCode, @RequestParam Double userLatitude,
+                                       @RequestParam Double userLongitude) {
+        Waymarker waymarker = findWaymarker(accessCode);
+
+        if (waymarker == null) {
+            return false;
+        }
+
+        Double userDistanceToWaymarker = calculateDistanceToWaymarker(userLatitude, userLongitude,
+                waymarker.getLatitude(), waymarker.getLongitude());
+
+        return userDistanceToWaymarker <= VALID_DISTANCE_TO_WAYMARKER_IN_METERS;
+    }
+
     // Separate route for waymarkers for those who have not scanned and instead accessed through the menus
     @GetMapping("/waymarkers/{id}")
     public String viewWaymarker(@PathVariable Integer id, Model model) {

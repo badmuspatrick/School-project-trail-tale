@@ -6,6 +6,7 @@
     --scan-tick: #2e7d46;
     --scan-red: #c0392b;
     --scan-red-ring: rgba(192, 57, 43, 0.16);
+    --scan-amber: #b45309;
     --scan-text: #1b1f1c;
     --scan-text-muted: #4d5650;
     --scan-line: #e2e7e3;
@@ -370,6 +371,14 @@
 #scan-error-message {
     margin-top: 10px;
     color: var(--scan-red);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+#proximity-error-message {
+    margin-top: 10px;
+    color: var(--scan-amber);
     font-size: 14px;
     font-weight: 500;
     line-height: 1.4;

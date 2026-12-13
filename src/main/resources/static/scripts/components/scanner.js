@@ -23,6 +23,7 @@ const proximityErrorMessage = document.getElementById("proximity-error-message")
 let scanStream = null;
 let scanLoopId = null;
 let lastScannedText = null;
+let validWaymarkerCode = null;
 
 const scanCanvas = document.createElement("canvas");
 const scanContext = scanCanvas.getContext("2d", { willReadFrequently: true });
@@ -127,6 +128,8 @@ async function handleScan(code) {
             scanCodeTick.hidden = true;
 
             scanCodeInput.classList.add("scan-code-invalid");
+            validWaymarkerCode = null;
+            proximityCheck();
             return;
         }
 
@@ -136,6 +139,9 @@ async function handleScan(code) {
 
         scanCodeInput.value = foundCode;
         scanSubmitButton.disabled = false;
+
+        validWaymarkerCode = foundCode;
+        proximityCheck();
     } catch (error) {
         console.error('Failed to scan: ', error);
         scanErrorMessage.textContent = 'We could not load the waymarker. Please try again.';
@@ -143,6 +149,45 @@ async function handleScan(code) {
 
         lastScannedText = null;
         return;
+    }
+}
+
+async function checkEnteredCode() {
+    const codeInput = scanCodeInput.value.trim();
+
+    if (codeInput === "") {
+        validWaymarkerCode = null;
+        proximityCheck();
+        return;
+    }
+
+    try {
+        const response = await fetch("/waymarker?accessCodeInput=" + encodeURIComponent(codeInput));
+
+        if (!response.ok) {
+            throw new Error(`Waymarker request failed: ${response.status}`);
+        }
+
+        const foundCode = await response.text();
+
+        // Ignore the answer if the user has kept typing since this check started
+        if (scanCodeInput.value.trim() !== codeInput) {
+            return;
+        }
+
+        if (foundCode === "") {
+            validWaymarkerCode = null;
+            scanCodeTick.hidden = true;
+        } else {
+            validWaymarkerCode = foundCode;
+            scanCodeTick.hidden = false;
+        }
+
+        proximityCheck();
+    } catch (error) {
+        console.error('Failed to check code: ', error);
+        validWaymarkerCode = null;
+        scanCodeTick.hidden = true;
     }
 }
 
@@ -154,6 +199,31 @@ async function proximityCheck() {
     }
 
     if (locationStatus !== "found") {
+        return;
+    }
+
+    // Once a valid code has been entered, only that waymarker's distance matters
+    if (validWaymarkerCode !== null) {
+        try {
+            const response = await fetch("/waymarker/proximity?accessCode=" + encodeURIComponent(validWaymarkerCode)
+                + "&userLatitude=" + latestUserPosition[0] + "&userLongitude=" + latestUserPosition[1]);
+
+            if (!response.ok) {
+                throw new Error(`Proximity request failed: ${response.status}`);
+            }
+
+            const isNearWaymarker = await response.text();
+
+            if (isNearWaymarker === "false") {
+                proximityErrorMessage.textContent = "You're not close enough to collect this waymarker, but you can still view it.";
+                proximityErrorMessage.hidden = false;
+            } else {
+                proximityErrorMessage.hidden = true;
+            }
+        } catch (error) {
+            console.error('Failed to check distance: ', error);
+            proximityErrorMessage.hidden = true;
+        }
         return;
     }
 
@@ -202,6 +272,9 @@ scanCodeInput.addEventListener("input", function() {
     scanCodeInput.classList.remove("scan-code-invalid");
     scanCodeTick.hidden = true;
     scanErrorMessage.hidden = true;
+
+    validWaymarkerCode = null;
+    checkEnteredCode();
 });
 
 scanCodeForm.addEventListener("submit", async function(event) {
@@ -246,6 +319,7 @@ scanCodeForm.addEventListener("submit", async function(event) {
 scanDialog.addEventListener("close", function() {
     stopCamera();
     lastScannedText = null;
+    validWaymarkerCode = null;
     scanCodeTick.hidden = true;
     scanCodeForm.reset();
     scanErrorMessage.hidden = true;
