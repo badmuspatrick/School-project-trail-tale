@@ -1,8 +1,6 @@
 package com.example.trailtales.repositories;
 
-import com.example.trailtales.models.IssueReportStatus;
-import com.example.trailtales.models.WaymarkerIssueReport;
-import com.example.trailtales.models.WaymarkerIssueType;
+import com.example.trailtales.models.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -62,6 +60,27 @@ public class WaymarkerIssueReportRepository {
         return activeReports != null && activeReports > 0;
     }
 
+    public boolean hasActiveReportByUser(int waymarkerId, long reporterUserId, WaymarkerIssueType issueType) {
+        Integer activeReports = jdbc.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM waymarker_issue_reports
+                WHERE waymarker_id = ?
+                  AND reported_by_user_id = ?
+                  AND issue_type = ?
+                  AND status IN (?, ?)
+                """,
+                Integer.class,
+                waymarkerId,
+                reporterUserId,
+                issueType.name(),
+                IssueReportStatus.OPEN.name(),
+                IssueReportStatus.IN_PROGRESS.name()
+        );
+
+        return activeReports != null && activeReports > 0;
+    }
+
     public List<WaymarkerIssueReport> findByStatus(IssueReportStatus status) {
         return jdbc.query(
                 """
@@ -90,6 +109,44 @@ public class WaymarkerIssueReportRepository {
                         rs.getTimestamp("created_at").toLocalDateTime()
                 ),
                 status.name()
+        );
+    }
+
+    public List<WaymarkerIssueReportCount> findReportCountsByWaymarker() {
+        return jdbc.query(
+                """
+                SELECT w.id AS waymarker_id,
+                       w.access_code,
+                       w.name AS waymarker_name,
+                       SUM(CASE WHEN r.issue_type = 'DAMAGED' THEN 1 ELSE 0 END) AS damaged_report_count,
+                       SUM(CASE WHEN r.issue_type = 'MISSING' THEN 1 ELSE 0 END) AS missing_report_count,
+                       COUNT(*) AS total_report_count
+                FROM waymarker_issue_reports r
+                JOIN waymarkers w ON w.id = r.waymarker_id
+                WHERE r.status IN ('OPEN', 'IN_PROGRESS')
+                GROUP BY w.id, w.access_code, w.name
+                ORDER BY total_report_count DESC
+                """,
+                (rs, rowNumber) -> new WaymarkerIssueReportCount(
+                        rs.getLong("waymarker_id"),
+                        rs.getString("access_code"),
+                        rs.getString("waymarker_name"),
+                        rs.getInt("damaged_report_count"),
+                        rs.getInt("missing_report_count"),
+                        rs.getInt("total_report_count")
+
+                )
+        );
+    }
+
+    public void resolveAllWaymarkerIssues(int waymarkerId) {
+        jdbc.update(
+                """
+                UPDATE waymarker_issue_reports
+                SET status = 'RESOLVED'
+                WHERE waymarker_id = ?
+                AND status IN ('OPEN', 'IN_PROGRESS')
+                """, waymarkerId
         );
     }
 }
