@@ -40,6 +40,12 @@ async function startTrail(trailId) {
 
         throw new Error(message || "Unable to start trail.");
     }
+
+    activeTrailSession = await response.json();
+
+    announceTrailSession();
+
+    return activeTrailSession;
 }
 
 // Used to tell other homepage components that the trail session has changed
@@ -51,4 +57,73 @@ function announceTrailSession() {
             }
         }
     ));
+}
+
+// CHATGPT method level implementation
+// PROMPT: create a javascript method to manage the expansion and collapse of the trail component on mobile
+// ... devices.
+function initialiseActiveTrailHandle() {
+    const panel = document.getElementById("active-trail-panel");
+
+    if (!panel) {
+        return;
+    }
+
+    const handle = panel.querySelector(".active-trail-handle");
+
+    if (!handle) {
+        return;
+    }
+
+    let startY = 0;
+    let dragging = false;
+    let wasDragged = false;
+
+    function setExpanded(expanded) {
+        panel.classList.toggle("is-expanded", expanded);
+        handle.setAttribute("aria-expanded", String(expanded));
+
+        handle.setAttribute("aria-label",
+            expanded ? "Collapse active trail panel" : "Expand active trail panel");
+    }
+
+    handle.addEventListener("pointerdown", event => {
+        startY = event.clientY;
+        dragging = true;
+        wasDragged = false;
+
+        handle.setPointerCapture(event.pointerId);
+    });
+
+    handle.addEventListener("pointerup", event => {
+        if (!dragging) {
+            return;
+        }
+
+        const distance = event.clientY - startY;
+
+        dragging = false;
+
+        if(distance < -30) {
+            setExpanded(true);
+            wasDragged = true;
+        } else if (distance > 30) {
+            setExpanded(false);
+            wasDragged = true;
+        }
+    });
+
+    handle.addEventListener("pointercancel", () => {
+        dragging = false;
+        wasDragged = false;
+    });
+
+    handle.addEventListener("click", () => {
+        if (wasDragged) {
+            wasDragged = false;
+            return;
+        }
+
+        setExpanded(!panel.classList.contains("is-expanded"));
+    });
 }

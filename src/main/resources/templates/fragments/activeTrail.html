@@ -1,0 +1,49 @@
+<section th:fragment="activeTrail"
+         id="active-trail-panel"
+         class="active-trail-panel"
+         hidden>
+
+    <button type="button"
+            class="active-trail-handle"
+            aria-label="Expand active trail panel"
+            aria-expanded="false"
+            aria-controls="active-trail-body">
+        <span></span>
+    </button>
+
+    <div class="active-trail-header">
+        <span class="active-trail-label">Active trail</span>
+        <h3 id="active-trail-name">Trail</h3>
+    </div>
+
+    <div class="active-trail-progress">
+        <span id="active-trail-progress-label"></span>
+
+        <progress id="active-trail-progress-bar"
+                  aria-label="Trail progress"
+                  max="100"
+                  value="0">
+        </progress>
+    </div>
+
+    <div id="active-trail-body" class="active-trail-body">
+
+        <p id="active-trail-instruction" aria-live="polite"></p>
+
+        <div id="active-trail-waymarkers"
+             class="active-trail-waymarkers">
+        </div>
+
+    </div>
+
+    <div class="active-trail-actions">
+        <button type="button" id="pause-trail-button" disabled>
+            Pause
+        </button>
+
+        <button type="button" id="cancel-trail-button" disabled>
+            Cancel trail
+        </button>
+    </div>
+
+</section>

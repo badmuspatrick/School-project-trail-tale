@@ -59,7 +59,7 @@ function createBrowserSync(map, initialMarkers, waymarkers) {
     };
 }
 
-async function intitaliseTrailSession() {
+async function initialiseTrailSession() {
     try {
         await loadTrailSession();
 
@@ -71,11 +71,40 @@ async function intitaliseTrailSession() {
     }
 }
 
+function updateTrailMode(session) {
+
+    const browser = document.getElementById("trail-browser");
+    const panel = document.getElementById("active-trail-panel");
+    const homepage = document.getElementById("homepage");
+
+    const isActive = session !== null && !session.paused;
+
+    browser.hidden = isActive;
+    panel.hidden = !isActive;
+
+    homepage.classList.toggle("trail-mode-active", isActive);
+
+    if (isActive) {
+        document.getElementById("active-trail-instruction")
+            .textContent = "Scan the first waymarker to begin.";
+    }
+}
+
+document.addEventListener("trailtales:session-changed", event => {
+    updateTrailMode(event.detail.session);
+});
+
 async function initialiseHomepage() {
     const map = initialiseMap();
 
     // Set up the "Show my location" button (components/location.js)
     initialiseLocation(map);
+    initialiseActiveTrailHandle();
+
+    // Only restore sessions for authenticated users
+    if (document.getElementById("browser-collection")) {
+        await initialiseTrailSession();
+    }
 
     try {
         const waymarkers = await loadWaymarkers();

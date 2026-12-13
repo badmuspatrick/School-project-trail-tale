@@ -1,0 +1,122 @@
+.active-trail-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+
+    padding: 16px;
+    gap: 12px;
+
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+.active-trail-panel[hidden] {
+    display: none;
+}
+
+.active-trail-handle {
+    display: none;
+}
+
+.active-trail-header h3 {
+    margin: 4px 0 0;
+}
+
+.active-trail-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #205c3e;
+}
+
+.active-trail-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#active-trail-progress-bar {
+    width: 100%;
+    height: 8px;
+    accent-color: #205c3e;
+}
+
+.active-trail-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.active-trail-waymarkers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.active-trail-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.active-trail-actions button {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#cancel-trail-button {
+    color: #dc2626;
+    border-color: #dc2626;
+}
+
+/*Mobile*/
+@media (max-width: 768px) {
+
+    .active-trail-panel {
+        height: auto;
+        max-height: 100%;
+        border-radius: 16px 16px 0 0;
+        padding: 8px 16px 16px;
+        box-shadow: 0 -3px 12px #0002;
+    }
+
+    .active-trail-handle {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        min-height: 32px;
+        background: transparent;
+        border: none;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .active-trail-handle span {
+        width: 36px;
+        height: 4px;
+        border-radius: 10px;
+        background: #bbb;
+    }
+
+    .active-trail-body {
+        display: none;
+    }
+
+    .active-trail-panel.is-expanded .active-trail-body {
+        display: block;
+        max-height: 45dvh;
+        overflow-y: auto;
+    }
+
+    .active-trail-actions button {
+        min-height: 44px;
+    }
+}

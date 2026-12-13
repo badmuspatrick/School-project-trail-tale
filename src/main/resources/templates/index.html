@@ -18,6 +18,7 @@
     <link rel="stylesheet" th:href="@{/styles/components/browser.css}">
     <link rel="stylesheet" th:href="@{/styles/components/scanner.css}">
     <link rel="stylesheet" th:href="@{/styles/components/location.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/activeTrail.css}">
     <!-- Homepage layout -->
     <link rel="stylesheet" th:href="@{/styles/pages/homepage.css}">
     <!-- Component scripts -->
@@ -53,6 +54,7 @@
 
     <section id="browser-component">
         <div th:replace="~{fragments/browser :: browser}"></div>
+        <div th:replace="~{fragments/activeTrail :: activeTrail}"></div>
     </section>
 
     <section id="scanner-component">
