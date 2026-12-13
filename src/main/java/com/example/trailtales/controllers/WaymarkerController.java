@@ -76,7 +76,10 @@ public class WaymarkerController {
         // Story #98: this route is where a QR code (or typed access code) takes the visitor,
         // so every visit here counts as one scan. Guests are counted too.
         // Unknown codes have already returned above, so they are never recorded.
-        waymarkerScanService.recordScan(waymarker.getId(), currentUser);
+        // Submitting an issue report redirects back here with a report message, which isn't a new scan.
+        if (!model.containsAttribute("reportSuccess") && !model.containsAttribute("reportError")) {
+            waymarkerScanService.recordScan(waymarker.getId(), currentUser);
+        }
 
         if (currentUser != null) {
             Boolean hasCollected = waymarkerCollectionRepository.hasCollectedWaymarker(currentUser.getProfile().id(), waymarker.getId());
