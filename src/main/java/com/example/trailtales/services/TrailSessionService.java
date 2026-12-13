@@ -54,23 +54,6 @@ public class TrailSessionService {
         return getTrailSession(userId).orElseThrow();
     }
 
-    // Used to pause or resume the user's current trail session
-    public TrailSession setTrailPaused(Long userId, boolean paused) {
-        TrailSession session = getTrailSession(userId)
-                .orElseThrow(() -> new IllegalStateException(
-                        "You do not have an active trail.")
-                );
-        if (session.paused() == paused) {
-            repository.updatePausedStatus(userId, paused);
-        }
-
-        repository.updatePausedStatus(userId, paused);
-
-        return getTrailSession(userId).orElseThrow(() -> new IllegalStateException(
-                "The trail session no longer exists."
-        ));
-    }
-
     // Cancel a trail session without affecting the user's collection
     public void cancelTrail(Long userId) {
         int deletedRows = repository.deleteTrailSession(userId);

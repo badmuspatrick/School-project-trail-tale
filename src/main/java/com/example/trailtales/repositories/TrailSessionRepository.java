@@ -28,15 +28,14 @@ public class TrailSessionRepository {
     // Retrieves a user's current trail session
     public Optional<TrailSession> findTrailSession(Long userId) {
         String sql = """
-                SELECT user_id, trail_id, started_at, paused
+                SELECT user_id, trail_id, started_at
                 FROM user_trail_sessions
                 WHERE user_id = ?
                 """;
         List<TrailSession> results = jdbc.query(sql,(rs, rowNumber) -> new TrailSession(
                 rs.getLong("user_id"),
                 rs.getInt("trail_id"),
-                rs.getObject("started_at", LocalDateTime.class),
-                rs.getBoolean("paused")
+                rs.getObject("started_at", LocalDateTime.class)
                 ),
                 userId
         );
@@ -47,16 +46,6 @@ public class TrailSessionRepository {
         }
 
         return Optional.of(results.get(0));
-    }
-
-    // Update whether the user's trail session gets paused (if they leave the trail)
-    public int updatePausedStatus(Long userId, boolean paused) {
-        String sql = """
-                UPDATE user_trail_sessions
-                SET paused = ?
-                WHERE user_id = ?
-                """;
-        return jdbc.update(sql, paused, userId);
     }
 
     // Remove a current trail session with no impact on a user's collection

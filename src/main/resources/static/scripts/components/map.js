@@ -192,8 +192,7 @@ function plotWaymarkers(map, waymarkers) {
 }
 
 function isFollowingTrail() {
-    return activeTrailSession !== null
-        && !activeTrailSession.paused;
+    return activeTrailSession !== null;
 }
 
 // ================= ANIMATIONS ==================

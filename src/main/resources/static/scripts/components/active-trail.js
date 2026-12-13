@@ -286,7 +286,7 @@ async function renderActiveTrailPanel(session) {
         ]);
 
         // Ignore the response if the session changed while loading.
-        if (activeTrailSession !== session || session.paused) {
+        if (activeTrailSession !== session) {
             return;
         }
 

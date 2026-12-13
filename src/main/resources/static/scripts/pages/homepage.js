@@ -130,7 +130,7 @@ function updateTrailMode(session) {
     const panel = document.getElementById("active-trail-panel");
     const homepage = document.getElementById("homepage");
 
-    const isActive = session !== null && !session.paused;
+    const isActive = session !== null;
 
     browser.hidden = isActive;
     panel.hidden = !isActive;
@@ -150,7 +150,7 @@ document.addEventListener("trailtales:session-changed", async event => {
 
     updateTrailMode(session);
 
-    if (session !== null && !session.paused) {
+    if (session !== null) {
         await renderActiveTrailPanel(session);
 
         // Do not render an outdated session after cancellation

@@ -3,7 +3,6 @@ package com.example.trailtales.controllers;
 import com.example.trailtales.models.StartTrailRequest;
 import com.example.trailtales.models.TrailSession;
 import com.example.trailtales.models.TrailWaymarkerProgress;
-import com.example.trailtales.models.UpdateTrailSessionRequest;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.TrailSessionService;
 import lombok.RequiredArgsConstructor;
@@ -65,24 +64,6 @@ public class TrailSessionApiController {
         TrailSession session = service.startTrail(userId, request.trailId());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(session);
-    }
-
-    // Update the paused status of the user's trail session
-    // Patch rather than Put because we modify only one property of the resource rather than the whole session
-    @PatchMapping
-    public ResponseEntity<TrailSession> updateTrailSession(
-            @AuthenticationPrincipal TrailTalesUserDetails user,
-            @RequestBody UpdateTrailSessionRequest request) {
-
-        if(request.paused() == null) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        Long userId = user.getProfile().id();
-
-        TrailSession session = service.setTrailPaused(userId, request.paused());
-
-        return ResponseEntity.ok(session);
     }
 
     // Cancel a user's trail
