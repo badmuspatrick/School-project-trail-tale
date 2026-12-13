@@ -18,9 +18,13 @@
     <link rel="stylesheet" th:href="@{/styles/components/browser.css}">
     <link rel="stylesheet" th:href="@{/styles/components/scanner.css}">
     <link rel="stylesheet" th:href="@{/styles/components/location.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/activeTrail.css}">
     <!-- Homepage layout -->
     <link rel="stylesheet" th:href="@{/styles/pages/homepage.css}">
     <!-- Component scripts -->
+    <script th:src="@{/scripts/components/active-trail.js}" defer></script>
+    <script th:src="@{/scripts/components/map-popup.js}" defer></script>
+    <script th:src="@{/scripts/components/map-route.js}" defer></script>
     <script th:src="@{/scripts/components/map.js}" defer></script>
     <script th:src="@{/scripts/components/browser.js}" defer></script>
     <script th:src="@{/scripts/components/scanner.js}" defer></script>
@@ -52,6 +56,7 @@
 
     <section id="browser-component">
         <div th:replace="~{fragments/browser :: browser}"></div>
+        <div th:replace="~{fragments/activeTrail :: activeTrail}"></div>
     </section>
 
     <section id="scanner-component">

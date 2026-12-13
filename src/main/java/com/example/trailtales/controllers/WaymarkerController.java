@@ -5,6 +5,7 @@ import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.AccessCodeParser;
+import com.example.trailtales.services.ChildMissions;
 import com.example.trailtales.services.PointsService;
 import com.example.trailtales.services.WaymarkerScanService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -65,6 +66,10 @@ public class WaymarkerController {
             }
         }
         model.addAttribute("adultSections", sections);
+
+        // Task #102: the child description split into short missions for the Child Mode game
+        model.addAttribute("childMissions", ChildMissions.fromDescription(waymarker.getDescription()));
+        model.addAttribute("pointsPerMission", PointsService.POINTS_PER_CHILD_MISSION);
     }
     public record DescriptionSection(String heading, String text) {}
 
