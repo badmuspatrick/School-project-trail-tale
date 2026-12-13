@@ -10,63 +10,82 @@
     <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
     <script th:src="@{/scripts/waymarker-version.js}" defer></script>
     <script th:src="@{/scripts/waymarker-read.js}" defer></script>
-    <title th:text="${waymarker.name}"></title>
+    <title th:text="${waymarker.name} + ' | TrailTales'">Waymarker | TrailTales</title>
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<h1 th:text="${waymarker.name}" id="waymarker-name"></h1>
-<!--Read aloud button-->
-<button type="button" id="read-waymarker">Read Text Aloud</button>
-<button type="button" id="stop-waymarker">Stop Reading</button>
-<p id="waymarker-audio-status" role="status"></p>
-<label class="version-switch">
-    <input type="checkbox" id="child-version-toggle" role="switch" aria-controls="adult-version child-version">
-    Child Version
-</label>
 
-<section id="adult-version">
-    <!--Displaying Adult description-->
-    <p th:if="${#lists.isEmpty(adultSections)}">A details description is not available for this waymarker yet.</p>
-    <section th:each="section : ${adultSections}">
-        <h2 th:text="${section.heading()}"></h2>
-        <p th:text="${section.text()}"></p>
+<!-- One centred reading column. The ids used by waymarker-read.js and waymarker-version.js are unchanged. -->
+<main class="waymarker-page">
 
+    <!-- Photo of the waymarker, only shown if it has one -->
+    <img class="waymarker-photo" th:if="${waymarker.imagePath != null}"
+         th:src="@{${waymarker.imagePath}}" th:alt="|Photo of ${waymarker.name}|">
+
+    <h1 th:text="${waymarker.name}" id="waymarker-name">Waymarker name</h1>
+
+    <!-- Collection result first, because it is what someone wants to see straight after scanning.
+         wasFound hides this from anyone who opened the waymarker from the menus instead of its QR code. -->
+    <div class="waymarker-messages" th:if="${wasFound}">
+        <p class="message message-success" th:if="${hasCollected == false}">
+            <strong>Collected!</strong> This waymarker has been added to your collection.
+            <span class="points" th:if="${pointsEarned != null}" th:text="|+${pointsEarned} points|">+10 points</span>
+        </p>
+        <p class="message" th:if="${hasCollected}">You have already collected this waymarker.</p>
+        <p class="message" sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Log in or register</a> to collect this waymarker and report problems with it.
+        </p>
+        <p class="message message-success" th:if="${reportSuccess}" th:text="${reportSuccess}" role="status">
+            Thank you. We are looking into this issue.
+        </p>
+        <p class="message message-error" th:if="${reportError}" th:text="${reportError}" role="alert">
+            There was a problem submitting the report.
+        </p>
+    </div>
+
+    <!-- Reading tools: child version switch and read aloud -->
+    <div class="waymarker-tools">
+        <label class="version-switch">
+            <input type="checkbox" id="child-version-toggle" role="switch" aria-controls="adult-version child-version">
+            Child version
+        </label>
+        <div class="read-aloud">
+            <button type="button" id="read-waymarker" class="button button-primary">Read aloud</button>
+            <button type="button" id="stop-waymarker" class="button button-secondary">Stop</button>
+        </div>
+    </div>
+    <p id="waymarker-audio-status" class="audio-status" role="status"></p>
+
+    <section id="adult-version" class="waymarker-text">
+        <!--Displaying Adult description-->
+        <p th:if="${#lists.isEmpty(adultSections)}">A detailed description is not available for this waymarker yet.</p>
+        <section th:each="section : ${adultSections}">
+            <h2 th:text="${section.heading()}"></h2>
+            <p th:text="${section.text()}"></p>
+        </section>
     </section>
-</section>
-<section id="child-version" hidden>
-    <h2>Child Version</h2>
-    <p th:text="${waymarker.description}"></p>
-</section>
-<!-- wasFound hides information from someone who didn't find the waymarker via QR code -->
-<div th:if="${wasFound}">
-    <p th:if="${hasCollected == false}">Collected! This waymarker has been added to your collection.</p>
-    <p th:if="${pointsEarned != null}" th:text="|You earned ${pointsEarned} points!|">You earned 10 points!</p>
-    <p th:if="${hasCollected}">You have already collected this waymarker.</p>
-    <p sec:authorize="isAnonymous()">
-        <a th:href="@{/login}">Log in or register</a> to collect this waymarker.
-    </p>
 
-    <details sec:authorize="isAuthenticated()">
-        <summary>Report issue</summary>
+    <section id="child-version" class="waymarker-text waymarker-text-child" hidden>
+        <h2>Child version</h2>
+        <p th:text="${waymarker.description}"></p>
+    </section>
+
+    <!-- Report a damaged or missing QR code (logged-in visitors who scanned it) -->
+    <details class="report-issue" th:if="${wasFound}" sec:authorize="isAuthenticated()">
+        <summary>Report a problem with this QR code</summary>
         <form th:action="@{/account/waymarker-reports}" method="post">
             <input type="hidden" name="accessCode" th:value="${waymarker.accessCode}">
 
             <label for="issueType">What's wrong?</label>
-            <select id="issueType" name="issueType">
-                <option value="DAMAGED">QR code damaged</option>
-                <option value="MISSING">QR code missing</option>
-            </select>
-
-            <button type="submit">Send report</button>
+            <div class="report-row">
+                <select id="issueType" name="issueType">
+                    <option value="DAMAGED">QR code damaged</option>
+                    <option value="MISSING">QR code missing</option>
+                </select>
+                <button type="submit" class="button button-primary">Send report</button>
+            </div>
         </form>
     </details>
-
-    <p th:if="${reportSuccess}" th:text="${reportSuccess}">Thank you. We are looking into this issue.</p>
-    <p th:if="${reportError}" th:text="${reportError}">There was a problem submitting the report.</p>
-
-    <p sec:authorize="isAnonymous()">
-        <a th:href="@{/login}">Log in</a> to report an issue.
-    </p>
-</div>
+</main>
 </body>
 </html>
