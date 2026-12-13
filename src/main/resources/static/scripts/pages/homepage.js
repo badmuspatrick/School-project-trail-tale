@@ -100,6 +100,30 @@ async function renderActiveTrail(session) {
     focusOnTrailRoute(map);
 }
 
+// Revert back to the normal exploration map when closing active trail
+function restoreExplorationMap() {
+    if (homepageMap === null) {
+        return;
+    }
+
+    clearTrailRoute(homepageMap);
+
+    if (currentMarkers !== null) {
+        currentMarkers.addTo(homepageMap);
+
+        if(currentMarkers.getLayers().length > 0) {
+            homepageMap.fitBounds(currentMarkers.getBounds(), {
+                padding: [50, 50],
+                maxZoom: 17
+            });
+        }
+    }
+
+    if (latestBrowserItems && showBrowserResultsOnMap) {
+        showBrowserResultsOnMap(latestBrowserItems);
+    }
+}
+
 function updateTrailMode(session) {
 
     const browser = document.getElementById("trail-browser");
@@ -121,11 +145,22 @@ function updateTrailMode(session) {
 
 document.addEventListener("trailtales:session-changed", async event => {
     const session = event.detail.session;
+    const wasFollowingTrail = document.getElementById("homepage")
+        .classList.contains("trail-mode-active");
 
     updateTrailMode(session);
 
-    if(session !== null && !session.paused) {
+    if (session !== null && !session.paused) {
+        await renderActiveTrailPanel(session);
+
+        // Do not render an outdated session after cancellation
+        if (activeTrailSession !== session) {
+            return;
+        }
+
         await renderActiveTrail(session);
+    } else if (wasFollowingTrail) {
+        restoreExplorationMap();
     }
 });
 
@@ -135,6 +170,7 @@ async function initialiseHomepage() {
     // Set up the "Show my location" button (components/location.js)
     initialiseLocation(map);
     initialiseActiveTrailHandle();
+    initialiseCancelTrail();
 
     try {
         const waymarkers = await loadWaymarkers();

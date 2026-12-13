@@ -1,3 +1,8 @@
+/* CHATGPT REFACTOR OF EXISTING ACTIVETRAIL.CSS */
+/* PROMPT: Clean up this style sheet, remove any duplicated classes and format it cleanly*/
+
+/* ================= ACTIVE TRAIL PANEL ================= */
+
 .active-trail-panel {
     display: flex;
     flex-direction: column;
@@ -11,6 +16,10 @@
 
     background: var(--color-background);
     color: var(--color-text);
+
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
 }
 
 .active-trail-panel[hidden] {
@@ -21,6 +30,9 @@
     display: none;
 }
 
+
+/* ================= TRAIL HEADER ================= */
+
 .active-trail-header h3 {
     margin: 4px 0 0;
 }
@@ -30,6 +42,9 @@
     font-weight: 600;
     color: #205c3e;
 }
+
+
+/* ================= TRAIL PROGRESS ================= */
 
 .active-trail-progress {
     display: flex;
@@ -43,6 +58,14 @@
     accent-color: #205c3e;
 }
 
+#active-trail-progress-label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+
+/* ================= TRAIL BODY ================= */
+
 .active-trail-body {
     flex: 1;
     min-height: 0;
@@ -55,20 +78,116 @@
     gap: 8px;
 }
 
+
+/* ================= WAYMARKER CARDS ================= */
+
+.active-waymarker-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 10px;
+
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+
+    transition: background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.active-waymarker-image {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.active-waymarker-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+}
+
+.active-waymarker-order {
+    font-size: 11px;
+    font-weight: 600;
+    color: #777;
+}
+
+.active-waymarker-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.active-waymarker-status {
+    font-size: 12px;
+    color: #777;
+}
+
+.active-waymarker-indicator {
+    flex-shrink: 0;
+    font-size: 22px;
+    color: #aaa;
+}
+
+
+/* ================= COLLECTED WAYMARKERS ================= */
+
+.active-waymarker-card.is-collected {
+    background: #eaf4ed;
+    border-color: #8bb49a;
+}
+
+.active-waymarker-card.is-collected .active-waymarker-status,
+.active-waymarker-card.is-collected .active-waymarker-indicator {
+    color: #205c3e;
+    font-weight: 600;
+}
+
+
+/* ================= TRAIL ACTIONS ================= */
+
 .active-trail-actions {
     display: flex;
+    flex-shrink: 0;
     gap: 8px;
+}
+
+/* Shared button styling for trail actions and confirmation dialog */
+.active-trail-actions button,
+.cancel-trail-dialog-actions button {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+
+    background: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
 }
 
 .active-trail-actions button {
     flex: 1;
-    padding: 10px 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background: white;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
+}
+
+.active-trail-actions button:hover:not(:disabled),
+.cancel-trail-dialog-actions button:hover:not(:disabled) {
+    background-color: #f5f5f5;
+}
+
+.active-trail-actions button:disabled,
+.cancel-trail-dialog-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 #cancel-trail-button {
@@ -76,7 +195,127 @@
     border-color: #dc2626;
 }
 
-/*Mobile*/
+#cancel-trail-button:hover:not(:disabled) {
+    background-color: #fef2f2;
+}
+
+#cancel-trail-button.is-complete {
+    background-color: #205c3e;
+    border-color: #205c3e;
+    color: #fff;
+}
+
+#cancel-trail-button.is-complete:hover:not(:disabled) {
+    background-color: #17462e;
+    border-color: #17462e;
+}
+
+/* ================= CANCELLATION DIALOG ================= */
+
+.cancel-trail-dialog {
+    width: 90%;
+    max-width: 400px;
+    box-sizing: border-box;
+
+    padding: 24px;
+    border: none;
+    border-radius: 12px;
+
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+.cancel-trail-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.cancel-trail-dialog h3 {
+    margin-top: 0;
+}
+
+.cancel-trail-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#confirm-cancel-trail-button {
+    background-color: #c62828;
+    border-color: #c62828;
+    color: #fff;
+}
+
+#confirm-cancel-trail-button:hover:not(:disabled) {
+    background-color: #a91f1f;
+}
+
+#cancel-trail-error {
+    color: #c62828;
+    font-size: 13px;
+}
+
+#cancel-trail-error:empty {
+    display: none;
+}
+
+/* ================ CANCEL/CONFIRM DIALOG =================== */
+
+.cancel-trail-dialog {
+    width: 90%;
+    max-width: 400px;
+    box-sizing: border-box;
+
+    padding: 24px;
+    border: none;
+    border-radius: 12px;
+
+    background: #fff;
+    color: #171717;
+}
+
+.cancel-trail-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.cancel-trail-dialog h3 {
+    margin-top: 0;
+}
+
+.cancel-trail-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cancel-trail-dialog-actions button {
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+#confirm-cancel-trail-button {
+    background: #c62828;
+    border-color: #c62828;
+    color: white;
+}
+
+#cancel-trail-error {
+    color: #c62828;
+    font-size: 13px;
+}
+
+#cancel-trail-error:empty {
+    display: none;
+}
+
+
+/* ================= MOBILE BOTTOM SHEET ================= */
+
 @media (max-width: 768px) {
 
     .active-trail-panel {
@@ -84,15 +323,18 @@
         max-height: 100%;
         border-radius: 16px 16px 0 0;
         padding: 8px 16px 16px;
-        box-shadow: 0 -3px 12px #0002;
+        box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.13);
     }
 
     .active-trail-handle {
         display: flex;
         justify-content: center;
         align-items: center;
+        flex-shrink: 0;
+
         width: 100%;
         min-height: 32px;
+
         background: transparent;
         border: none;
         cursor: grab;
@@ -112,11 +354,19 @@
 
     .active-trail-panel.is-expanded .active-trail-body {
         display: block;
-        max-height: 45dvh;
-        overflow-y: auto;
     }
 
-    .active-trail-actions button {
+    .active-trail-actions button,
+    .cancel-trail-dialog-actions button {
         min-height: 44px;
+    }
+
+    .active-waymarker-image {
+        width: 54px;
+        height: 54px;
+    }
+
+    .active-waymarker-card {
+        padding: 8px;
     }
 }

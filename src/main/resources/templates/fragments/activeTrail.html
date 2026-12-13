@@ -37,13 +37,33 @@
     </div>
 
     <div class="active-trail-actions">
-        <button type="button" id="pause-trail-button" disabled>
-            Pause
-        </button>
-
-        <button type="button" id="cancel-trail-button" disabled>
-            Cancel trail
+        <button type="button" id="cancel-trail-button">
+            End trail
         </button>
     </div>
 
+    <!-- CANCEL DIALOG -->
+    <dialog id="cancel-trail-dialog"
+            class="cancel-trail-dialog"
+            aria-labelledby="cancel-trail-title">
+
+        <h3 id="cancel-trail-title">Cancel trail?</h3>
+        <p>
+            You will stop following this trail, but any waymarkers
+            you have collected will remain in your collection. You can
+            come back to this trail at any time and continue where you
+            left off.
+        </p>
+        <p id="cancel-trail-error" role="alert"></p>
+
+        <div class="cancel-trail-dialog-actions">
+            <button type="button" id="keep-trail-button">
+                Keep following
+            </button>
+
+            <button type="button" id="confirm-cancel-trail-button">
+                End trail
+            </button>
+        </div>
+    </dialog>
 </section>
