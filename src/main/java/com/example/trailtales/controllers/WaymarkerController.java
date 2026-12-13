@@ -15,10 +15,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
 
 import java.util.Optional;
 import java.util.List;
+
+import static com.example.trailtales.services.UserToWaymarkerDistanceCheck.calculateDistanceToWaymarker;
 
 @Controller
 public class WaymarkerController {
@@ -27,6 +30,8 @@ public class WaymarkerController {
     private final WaymarkerViewRepository waymarkerViewRepository;
     private final WaymarkerCollectionRepository waymarkerCollectionRepository;
     private final WaymarkerScanService waymarkerScanService;
+
+    public static final int VALID_DISTANCE_TO_WAYMARKER_IN_METERS = 50;
 
     public WaymarkerController(WaymarkerRepository waymarkerRepository, WaymarkerViewRepository
                                waymarkerViewRepository, WaymarkerCollectionRepository waymarkerCollectionRepository,
@@ -69,8 +74,10 @@ public class WaymarkerController {
     public record DescriptionSection(String heading, String text) {}
 
     @GetMapping("/waymarker/{accessCode}")
-    public String showWaymarker(@PathVariable String accessCode, Model model,
-                                @AuthenticationPrincipal TrailTalesUserDetails currentUser) {
+    public String showWaymarker(@PathVariable String accessCode, @RequestParam(required = false) Double userLatitude,
+                                @RequestParam(required = false) Double userLongitude, Model model,
+                                @AuthenticationPrincipal TrailTalesUserDetails currentUser,
+                                RedirectAttributes redirectAttributes) {
 
         Waymarker waymarker = findWaymarker(accessCode);
 
@@ -78,12 +85,32 @@ public class WaymarkerController {
             return "waymarkerNotFound";
         }
 
-        // Story #98: this route is where a QR code (or typed access code) takes the visitor,
-        // so every visit here counts as one scan. Guests are counted too.
-        // Unknown codes have already returned above, so they are never recorded.
-        // Submitting an issue report redirects back here with a report message, which isn't a new scan.
+        // Stops the waymarker scan count from double counting when a user is viewing an accessed waymarker page and
+        // submits a report, causing the refresh/redirect to count the access again
         if (!model.containsAttribute("reportSuccess") && !model.containsAttribute("reportError")) {
             waymarkerScanService.recordScan(waymarker.getId(), currentUser);
+        }
+
+        Boolean isValidProximity = false;
+
+        // The distance can only be measured if the scanner sent the user's location, otherwise they count as too far
+        if (userLatitude != null && userLongitude != null) {
+            Double userDistanceToWaymarker = calculateDistanceToWaymarker(userLatitude, userLongitude,
+                    waymarker.getLatitude(), waymarker.getLongitude());
+
+            if (userDistanceToWaymarker <= VALID_DISTANCE_TO_WAYMARKER_IN_METERS) {
+                isValidProximity = true;
+            }
+        }
+
+        // If the user is too far away and the request is not from an issue report,
+        // send them to the regular waymarker page which never collects
+        if ((isValidProximity == false) && (!model.containsAttribute("reportSuccess") &&
+                !model.containsAttribute("reportError"))) {
+
+            redirectAttributes.addFlashAttribute("proximityError", "You must be within "
+                    + VALID_DISTANCE_TO_WAYMARKER_IN_METERS + " meters of this waymarker to collect it.");
+            return "redirect:/waymarkers/" + waymarker.getId();
         }
 
         if (currentUser != null) {
@@ -107,6 +134,23 @@ public class WaymarkerController {
         model.addAttribute("wasFound", true);
 
         return "waymarker";
+    }
+
+    // Lets the scanner check if the user is close enough to collect a waymarker before they submit its code
+    @GetMapping("/waymarker/proximity")
+    @ResponseBody
+    public Boolean isUserNearWaymarker(@RequestParam String accessCode, @RequestParam Double userLatitude,
+                                       @RequestParam Double userLongitude) {
+        Waymarker waymarker = findWaymarker(accessCode);
+
+        if (waymarker == null) {
+            return false;
+        }
+
+        Double userDistanceToWaymarker = calculateDistanceToWaymarker(userLatitude, userLongitude,
+                waymarker.getLatitude(), waymarker.getLongitude());
+
+        return userDistanceToWaymarker <= VALID_DISTANCE_TO_WAYMARKER_IN_METERS;
     }
 
     // Separate route for waymarkers for those who have not scanned and instead accessed through the menus
