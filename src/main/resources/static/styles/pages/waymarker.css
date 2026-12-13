@@ -210,6 +210,47 @@
     line-height: 1.7;
 }
 
+/* ---------- Report a problem ---------- */
+.report-issue {
+    margin-top: var(--spacing-xl);
+    border: 1px solid var(--wm-line);
+    border-radius: 14px;
+}
+
+.report-issue summary {
+    padding: 14px var(--spacing-md);
+    border-radius: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.report-issue form {
+    padding: 0 var(--spacing-md) var(--spacing-md);
+}
+
+.report-issue label {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-size: 14px;
+    color: var(--wm-text-muted);
+}
+
+.report-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.report-issue select {
+    flex: 1 1 200px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--wm-line);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--wm-text);
+}
+
 /* ---------- Bigger screens ---------- */
 @media (min-width: 768px) {
     .waymarker-page {
