@@ -1,6 +1,7 @@
 package com.example.trailtales.services;
 
 import com.example.trailtales.models.WaymarkerScanCount;
+import com.example.trailtales.models.WaymarkerScanTotal;
 import com.example.trailtales.repositories.WaymarkerScanRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import lombok.RequiredArgsConstructor;
@@ -38,5 +39,15 @@ public class WaymarkerScanService {
     // Every waymarker on a trail with its number of scans, for the admin trail details page
     public List<WaymarkerScanCount> getScanCountsForTrail(long trailId) {
         return scanRepository.findScanCountsForTrail(trailId);
+    }
+
+    // Every waymarker at one location with its scan totals, including waymarkers that are not on a trail
+    public List<WaymarkerScanTotal> getScanTotalsForLocation(long locationId) {
+        return scanRepository.findScanTotalsForLocation(locationId);
+    }
+
+    // Every waymarker at every location with its scan totals (for superusers)
+    public List<WaymarkerScanTotal> getScanTotalsForAllWaymarkers() {
+        return scanRepository.findScanTotalsForAllWaymarkers();
     }
 }

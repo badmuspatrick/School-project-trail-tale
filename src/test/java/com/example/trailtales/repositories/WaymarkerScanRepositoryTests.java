@@ -1,6 +1,7 @@
 package com.example.trailtales.repositories;
 
 import com.example.trailtales.models.WaymarkerScanCount;
+import com.example.trailtales.models.WaymarkerScanTotal;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,7 @@ class WaymarkerScanRepositoryTests {
         jdbc.execute("""
                 CREATE TABLE waymarkers (
                     id INT PRIMARY KEY,
+                    location_id INT NOT NULL,
                     name VARCHAR(150) NOT NULL
                 )
                 """);
@@ -53,7 +55,13 @@ class WaymarkerScanRepositoryTests {
                 )
                 """);
 
-        jdbc.update("INSERT INTO waymarkers (id, name) VALUES (1, 'Old Oak Tree'), (2, 'Duck Pond'), (3, 'Stone Bridge')");
+        // Location 1 has four waymarkers: three on trail 1, and Fern Grove which is not on any trail.
+        // Location 2 has one waymarker, which an admin of location 1 should never see.
+        jdbc.update("""
+                INSERT INTO waymarkers (id, location_id, name) VALUES
+                (1, 1, 'Old Oak Tree'), (2, 1, 'Duck Pond'), (3, 1, 'Stone Bridge'),
+                (4, 1, 'Fern Grove'), (5, 2, 'Bristol Bench')
+                """);
         // Trail 1 visits the waymarkers in the order 2, 1, 3
         jdbc.update("INSERT INTO trail_waymarkers (trail_id, waymarker_id, trail_order) VALUES (1, 2, 1), (1, 1, 2), (1, 3, 3)");
     }
@@ -135,5 +143,50 @@ class WaymarkerScanRepositoryTests {
 
         assertEquals(3, oldOakTree.scanCount());
         assertEquals(1, oldOakTree.uniqueUserCount());
+    }
+
+    // ---------- Scan totals for every waymarker at a location ----------
+
+    @Test
+    void locationTotalsIncludeWaymarkersThatAreNotOnATrail() {
+        repository.recordScan(4, 7L);
+        repository.recordScan(4, null);
+
+        List<WaymarkerScanTotal> totals = repository.findScanTotalsForLocation(1);
+
+        // Fern Grove is not on any trail, but it is still listed with its scans
+        assertEquals(new WaymarkerScanTotal(4, "Fern Grove", 0, 2, 1), totals.get(0));
+    }
+
+    @Test
+    void locationTotalsOnlyShowThatLocationsWaymarkers() {
+        repository.recordScan(5, 7L);
+
+        List<WaymarkerScanTotal> totals = repository.findScanTotalsForLocation(1);
+
+        // 4 waymarkers at location 1, and Bristol Bench (location 2) is not one of them
+        assertEquals(4, totals.size());
+        assertEquals(0, totals.stream().filter(total -> total.waymarkerId() == 5).count());
+    }
+
+    @Test
+    void locationTotalsListMostScannedFirstAndUnscannedAsZero() {
+        repository.recordScan(2, 7L);
+        repository.recordScan(2, 8L);
+        repository.recordScan(2, 8L);
+        repository.recordScan(1, null);
+
+        List<WaymarkerScanTotal> totals = repository.findScanTotalsForLocation(1);
+
+        assertEquals(new WaymarkerScanTotal(2, "Duck Pond", 1, 3, 2), totals.get(0));
+        assertEquals(new WaymarkerScanTotal(1, "Old Oak Tree", 1, 1, 0), totals.get(1));
+        // Unscanned waymarkers come last, in name order
+        assertEquals(new WaymarkerScanTotal(4, "Fern Grove", 0, 0, 0), totals.get(2));
+        assertEquals(new WaymarkerScanTotal(3, "Stone Bridge", 1, 0, 0), totals.get(3));
+    }
+
+    @Test
+    void allWaymarkerTotalsIncludeEveryLocation() {
+        assertEquals(5, repository.findScanTotalsForAllWaymarkers().size());
     }
 }

@@ -4,6 +4,7 @@ import com.example.trailtales.models.UserProfile;
 import com.example.trailtales.models.UserStats;
 import com.example.trailtales.models.UserType;
 import com.example.trailtales.models.WaymarkerScanCount;
+import com.example.trailtales.models.WaymarkerScanTotal;
 import com.example.trailtales.repositories.WaymarkerScanRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import org.junit.jupiter.api.Test;
@@ -47,5 +48,13 @@ class WaymarkerScanServiceTests {
         when(scanRepository.findScanCountsForTrail(1L)).thenReturn(counts);
 
         assertEquals(counts, scanService.getScanCountsForTrail(1L));
+    }
+
+    @Test
+    void locationScanTotalsComeFromTheRepository() {
+        List<WaymarkerScanTotal> totals = List.of(new WaymarkerScanTotal(4, "Fern Grove", 0, 2, 1));
+        when(scanRepository.findScanTotalsForLocation(1L)).thenReturn(totals);
+
+        assertEquals(totals, scanService.getScanTotalsForLocation(1L));
     }
 }
