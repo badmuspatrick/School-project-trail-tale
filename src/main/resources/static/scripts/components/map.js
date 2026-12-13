@@ -41,6 +41,12 @@ async function loadWaymarkers() {
 
 // Create a custom popup for a waymarker
 function createWaymarkerPopup(waymarker, map) {
+
+    // Prevent popup cards replacing or removing the route
+    if (isFollowingTrail()) {
+        return;
+    }
+
     const items = [waymarker, ...waymarker.startingTrails];
 
     let currentIndex = 0;
@@ -138,7 +144,9 @@ function createWaymarkerPopup(waymarker, map) {
     // Delegate route management to the correct function
     function updateTrailRoute() {
         if(currentIndex === 0) {
-            clearTrailRoute(map); // Clear if the user is not viewing popup
+            if (!isFollowingTrail()) {
+                clearTrailRoute(map); // Clear if the user is not viewing popup or not following a trail
+            }
         } else {
             const trail = items[currentIndex];
 
@@ -530,6 +538,46 @@ async function displayTrailRoute(map, trailId) {
             showMapStatus("Unable to display the trail route. Please try again.");
         }
     }
+}
+
+// Trail focusing for when a trail is activated
+// Using methods from: https://leafletjs.com/reference-1.9.4.html#fitbounds-options
+function focusOnTrailRoute(map) {
+    if (activeRoute === null) {
+        return;
+    }
+
+    const panel = document.getElementById("active-trail-panel");
+    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+
+    const panelBounds = panel.getBoundingClientRect();
+    const padding = 50;
+
+    let paddingTopLeft = [padding, padding];
+    let paddingBottomRight = [padding, padding];
+
+    if (isMobile) {
+        paddingBottomRight = [
+            padding,
+            panelBounds.height + padding
+        ];
+    } else {
+        paddingTopLeft = [
+            panelBounds.width + padding + 20,
+            padding
+        ];
+    }
+
+    map.fitBounds(activeRoute.getBounds(), {
+        paddingTopLeft: paddingTopLeft,
+        paddingBottomRight: paddingBottomRight,
+        maxZoom: 18
+    });
+}
+
+function isFollowingTrail() {
+    return activeTrailSession !== null
+        && !activeTrailSession.paused;
 }
 
 // Display tool tips for waymarkers on a trail when a trail is selected

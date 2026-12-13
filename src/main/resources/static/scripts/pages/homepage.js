@@ -9,7 +9,14 @@ let showBrowserResultsOnMap = null;
 
 document.addEventListener("trailtales:browser-results", event => {
     latestBrowserItems = event.detail.items;
-    if (showBrowserResultsOnMap) showBrowserResultsOnMap(latestBrowserItems);
+
+    if (isFollowingTrail()) {
+        return;
+    }
+
+    if (showBrowserResultsOnMap) {
+        showBrowserResultsOnMap(latestBrowserItems);
+    }
 });
 
 // Builds the waymarkers the map should show for the browse panel results.
@@ -71,6 +78,28 @@ async function initialiseTrailSession() {
     }
 }
 
+
+async function renderActiveTrail(session) {
+    if(homepageMap === null) {
+        return;
+    }
+
+    const map = homepageMap;
+
+    map.closePopup();
+
+    clearTrailRoute(map);
+
+    // remove normal exploration markers
+    if (currentMarkers !== null) {
+        map.removeLayer(currentMarkers);
+    }
+
+    await displayTrailRoute(map, session.trailId);
+
+    focusOnTrailRoute(map);
+}
+
 function updateTrailMode(session) {
 
     const browser = document.getElementById("trail-browser");
@@ -90,8 +119,14 @@ function updateTrailMode(session) {
     }
 }
 
-document.addEventListener("trailtales:session-changed", event => {
-    updateTrailMode(event.detail.session);
+document.addEventListener("trailtales:session-changed", async event => {
+    const session = event.detail.session;
+
+    updateTrailMode(session);
+
+    if(session !== null && !session.paused) {
+        await renderActiveTrail(session);
+    }
 });
 
 async function initialiseHomepage() {
@@ -100,11 +135,6 @@ async function initialiseHomepage() {
     // Set up the "Show my location" button (components/location.js)
     initialiseLocation(map);
     initialiseActiveTrailHandle();
-
-    // Only restore sessions for authenticated users
-    if (document.getElementById("browser-collection")) {
-        await initialiseTrailSession();
-    }
 
     try {
         const waymarkers = await loadWaymarkers();
@@ -116,6 +146,11 @@ async function initialiseHomepage() {
 
         showBrowserResultsOnMap = createBrowserSync(map, markers, waymarkers);
         if (latestBrowserItems) showBrowserResultsOnMap(latestBrowserItems);
+
+        // Only restore sessions for authenticated users
+        if (document.getElementById("browser-collection")) {
+            await initialiseTrailSession();
+        }
 
     } catch (error) {
         console.error('Failed to load waymarkers:', error);
