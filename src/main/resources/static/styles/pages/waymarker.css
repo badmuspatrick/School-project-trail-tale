@@ -85,6 +85,110 @@
     white-space: nowrap;
 }
 
+/* ---------- Tools: child version switch and read aloud ---------- */
+.waymarker-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) 0;
+    border-top: 1px solid var(--wm-line);
+    border-bottom: 1px solid var(--wm-line);
+}
+
+.read-aloud {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.audio-status {
+    min-height: 1.6em;
+    margin: var(--spacing-sm) 0 0;
+    color: var(--wm-text-muted);
+    font-size: 14px;
+}
+
+/* Buttons: 44px tall so they are easy to tap on a phone */
+.button {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button-primary {
+    border: 1px solid var(--wm-green);
+    background: var(--wm-green);
+    color: #ffffff;
+}
+
+.button-primary:hover {
+    background: var(--wm-green-dark);
+}
+
+.button-secondary {
+    border: 1px solid var(--wm-line);
+    background: #ffffff;
+    color: var(--wm-text);
+}
+
+.button-secondary:hover {
+    border-color: var(--wm-green);
+}
+
+.button:focus-visible,
+.version-switch input:focus-visible,
+.report-issue summary:focus-visible,
+.report-issue select:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--wm-green-ring);
+}
+
+/* waymarker-read.js disables the buttons if the browser can't read aloud */
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Child version on/off switch (a checkbox styled as a switch) */
+.version-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.version-switch input {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    width: 2.75rem;
+    height: 1.5rem;
+    margin: 0;
+    padding: 0.15rem;
+    border-radius: 999px;
+    background: #9aa39d;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.version-switch input::before {
+    content: "";
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.version-switch input:checked {
+    justify-content: flex-end;
+    background: var(--wm-green);
+}
+
 /* ---------- Description text ---------- */
 .waymarker-text h2 {
     font-size: 22px;
@@ -114,38 +218,9 @@
     }
 }
 
-
-.version-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    cursor: pointer;
-}
-.version-switch input {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    width: 2.75rem;
-    height: 1.5rem;
-    margin: 0;
-    padding: 0.15rem;
-    background: #555;
-    cursor: pointer;
-}
-.version-switch input::before {
-    content: "";
-    width: 1.2rem;
-    height: 1.2rem;
-    border-radius: 50%;
-    background: white;
-}
-
-.version-switch input:checked {
-    justify-content: flex-end;
-    background: #236b43;
-}
-.version-switch input:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
+/* Turn off the switch animation for people who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+    .version-switch input {
+        transition: none;
+    }
 }
