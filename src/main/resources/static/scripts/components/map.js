@@ -42,11 +42,6 @@ async function loadWaymarkers() {
 // Create a custom popup for a waymarker
 function createWaymarkerPopup(waymarker, map) {
 
-    // Prevent popup cards replacing or removing the route
-    if (isFollowingTrail()) {
-        return;
-    }
-
     const items = [waymarker, ...waymarker.startingTrails];
 
     let currentIndex = 0;
@@ -143,6 +138,11 @@ function createWaymarkerPopup(waymarker, map) {
 
     // Delegate route management to the correct function
     function updateTrailRoute() {
+        // Prevent popup cards replacing or removing the route
+        if (isFollowingTrail()) {
+            return;
+        }
+
         if(currentIndex === 0) {
             if (!isFollowingTrail()) {
                 clearTrailRoute(map); // Clear if the user is not viewing popup or not following a trail
@@ -426,7 +426,9 @@ function plotWaymarkers(map, waymarkers) {
         marker.on("popupclose", () => {
             clearTimeout(closeTimeout);
             isSelected = false;
-            clearTrailRoute(map);
+            if (!isFollowingTrail()) {
+                clearTrailRoute(map);
+            }
             stopWaymarkerAnimation(marker);
             popup.resetCarousel();
         })
