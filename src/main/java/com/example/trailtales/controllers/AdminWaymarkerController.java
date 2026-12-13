@@ -11,10 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -72,6 +69,81 @@ public class AdminWaymarkerController {
         redirectAttributes.addFlashAttribute(
                 "successMessage",
                 "Waymarker created successfully."
+        );
+
+        return "redirect:/admin/waymarkers";
+    }
+
+    @GetMapping("/{id}/edit")
+    public String showEditWaymarkerForm(@PathVariable Integer id, Model model) {
+
+        Waymarker waymarker = waymarkerRepository.findById(id);
+
+        WaymarkerForm form = new WaymarkerForm();
+        form.setName(waymarker.getName());
+        form.setDescription(waymarker.getDescription());
+        form.setAdultDescription(waymarker.getAdultDescription());
+        form.setAccessCode(waymarker.getAccessCode());
+        form.setLatitude(waymarker.getLatitude());
+        form.setLongitude(waymarker.getLongitude());
+        form.setImagePath(waymarker.getImagePath());
+        form.setLocationId(waymarkerRepository.findLocationId(id));
+
+        model.addAttribute("waymarker", form);
+        model.addAttribute("waymarkerId", id);
+        model.addAttribute("locations", locationRepository.findAll());
+
+        return "admin/waymarker-form";
+    }
+
+
+    @PostMapping("/{id}/edit")
+    public String updateWaymarker(
+            @PathVariable Integer id,
+            @Valid @ModelAttribute("waymarker") WaymarkerForm form,
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("waymarkerId", id);
+            model.addAttribute("locations", locationRepository.findAll());
+            return "admin/waymarker-form";
+        }
+
+        //chatgpt helped making sure that editing prevents a waymarker to use
+        // access code belonging to another waymarker
+        Waymarker existing = waymarkerRepository
+                .findWaymarkerByAccessCode(form.getAccessCode())
+                .orElse(null);
+
+        if (existing != null && !id.equals(existing.getId())) {
+            bindingResult.rejectValue(
+                    "accessCode",
+                    "duplicate",
+                    "This Access Code is already in use."
+            );
+
+            model.addAttribute("waymarkerId", id);
+            model.addAttribute("locations", locationRepository.findAll());
+
+            return "admin/waymarker-form";
+        }
+
+        Waymarker waymarker = new Waymarker();
+        waymarker.setName(form.getName());
+        waymarker.setDescription(form.getDescription());
+        waymarker.setAdultDescription(form.getAdultDescription());
+        waymarker.setAccessCode(form.getAccessCode());
+        waymarker.setLatitude(form.getLatitude());
+        waymarker.setLongitude(form.getLongitude());
+        waymarker.setImagePath(form.getImagePath());
+
+        adminWaymarkerService.updateWaymarker(id, waymarker, form.getLocationId());
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage",
+                "waymarker updated! "
         );
 
         return "redirect:/admin/waymarkers";

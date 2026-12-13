@@ -106,4 +106,56 @@ public class WaymarkerRepository {
         );
     }
 
+    public Waymarker findById(Integer id) {
+        String sql = """
+        SELECT * FROM waymarkers WHERE id = ?
+        """;
+
+        return jdbc.queryForObject(sql, (rs, rowNum) -> {
+            Waymarker waymarker = new Waymarker();
+
+            waymarker.setId(rs.getInt("id"));
+            waymarker.setName(rs.getString("name"));
+            waymarker.setDescription(rs.getString("description"));
+            waymarker.setAdultDescription(rs.getString("adult_description"));
+            waymarker.setAccessCode(rs.getString("access_code"));
+            waymarker.setLatitude(rs.getObject("latitude", Double.class));
+            waymarker.setLongitude(rs.getObject("longitude", Double.class));
+            waymarker.setImagePath(rs.getString("image_path"));
+
+            return waymarker;
+        }, id);
+    }
+
+    public Integer findLocationId(Integer waymarkerId) {
+        String sql = "SELECT location_id FROM waymarkers WHERE id = ?";
+
+        return jdbc.queryForObject(sql, Integer.class, waymarkerId);
+    }
+
+    public void update(Integer id, Waymarker waymarker, Integer locationId) {
+        String sql = """
+        UPDATE waymarkers
+        SET location_id = ?,
+            name = ?,
+            description = ?,
+            adult_description = ?,
+            access_code = ?,
+            latitude = ?,
+            longitude = ?,
+            image_path = ?
+        WHERE id = ?
+        """;
+
+        jdbc.update(sql,
+                locationId,
+                waymarker.getName(),
+                waymarker.getDescription(),
+                waymarker.getAdultDescription(),
+                waymarker.getAccessCode(),
+                waymarker.getLatitude(),
+                waymarker.getLongitude(),
+                waymarker.getImagePath(),
+                id);
+    }
 }

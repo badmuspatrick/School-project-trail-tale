@@ -17,10 +17,13 @@
 <div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
 
 <main>
-    <h1>Add Waymarker</h1>
+
+    <h1 th:text="${waymarkerId == null} ? 'Add Waymarker' : 'Edit Waymarker'">
+        Add Waymarker
+    </h1>
 
     <p>Enter the details of the new Waymarker </p>
-    <form th:action="@{/admin/waymarkers/create}"
+    <form th:action="${waymarkerId == null} ? @{/admin/waymarkers/create} : @{/admin/waymarkers/{id}/edit(id=${waymarkerId})}"
           th:object="${waymarker}"
           method="post">
 
@@ -129,7 +132,10 @@
             </p>
         </div>
 
-        <button type="submit">Add Waymarker</button>
+        <button type="submit"
+                th:text="${waymarkerId == null} ? 'Add Waymarker' : 'Update Waymarker'">
+            Add Waymarker
+        </button>
         <a th:href="@{/admin/waymarkers}">Cancel</a>
     </form>
 </main>

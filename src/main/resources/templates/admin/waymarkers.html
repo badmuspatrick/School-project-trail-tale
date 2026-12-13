@@ -45,6 +45,7 @@
     <table th:unless="${#lists.isEmpty(waymarkers)}">
         <thead>
         <tr>
+            <th>Action</th>
             <th scope="col">ID</th>
             <th scope="col">Waymarker Name</th>
             <th scope="col">Description</th>
@@ -54,6 +55,11 @@
 
         <tbody>
         <tr th:each="waymarker : ${waymarkers}">
+            <td>
+                <a th:href="@{/admin/waymarkers/{id}/edit(id=${waymarker.id})}">
+                    Edit
+                </a>
+            </td>
             <td th:text="${waymarker.id}"></td>
             <td th:text="${waymarker.name}"></td>
             <td th:text="${waymarker.description}"></td>

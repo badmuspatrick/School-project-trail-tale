@@ -23,4 +23,13 @@ public class AdminWaymarkerService {
 
         waymarkerRepository.create(waymarker, locationId);
     }
+
+    public void updateWaymarker(Integer id, Waymarker waymarker, Integer locationId) {
+
+        if (locationId == null || locationRepository.findById(locationId).isEmpty()) {
+            throw new IllegalArgumentException("select a valid location please");
+        }
+
+        waymarkerRepository.update(id, waymarker, locationId);
+    }
 }
