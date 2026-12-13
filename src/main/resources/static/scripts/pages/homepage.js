@@ -59,6 +59,18 @@ function createBrowserSync(map, initialMarkers, waymarkers) {
     };
 }
 
+async function intitaliseTrailSession() {
+    try {
+        await loadTrailSession();
+
+        announceTrailSession();
+
+        console.log("Restored trail session:", activeTrailSession);
+    } catch (error) {
+        console.error("Failed  to restore trail session:", error);
+    }
+}
+
 async function initialiseHomepage() {
     const map = initialiseMap();
 

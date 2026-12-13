@@ -96,6 +96,8 @@
 .waymarker-popup-container {
     display: flex;
     flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
     align-items: center;
     gap: 8px;
 }
@@ -269,21 +271,67 @@
 
 /* WAYMARKER CAROUSEL MENU END */
 
-/* POPUP "VIEW DETAILS" LINK */
-.popup-details-link {
-    background-color: white;
-    border-radius: 50px;
+/* POPUP ACTIONS */
+/* CHATGPT used to generate popup action styling */
+.waymarker-popup-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+
+/* Shared button styling */
+.popup-details-link,
+.start-trail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 6px 14px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    min-height: 32px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 50px;
+    font-family: inherit;
     font-size: 13px;
     font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
     text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* View details */
+.popup-details-link {
+    background-color: white;
+    flex: 0 0 auto;
 }
 
 .popup-details-link:hover {
     background-color: #eee;
 }
-/* POPUP "VIEW DETAILS" LINK END */
+
+/* Start trail */
+.start-trail-button {
+    flex: 1;
+    background-color: #205c3e;
+    color: white;
+}
+
+.start-trail-button:hover {
+    background-color: #17462e;
+}
+
+.start-trail-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.start-trail-button[hidden] {
+    display: none;
+}
+/* POPUP ACTIONS END */
 
 /* TRAIL PIN ICONS */
 .trail-start-icon {

@@ -88,7 +88,37 @@ function createWaymarkerPopup(waymarker, map) {
     const detailsLink = document.createElement("a");
     detailsLink.className = "popup-details-link";
     detailsLink.textContent = "View details";
-    popup.append(detailsLink);
+
+    const startTrailButton = document.createElement("button");
+    startTrailButton.type = "button";
+    startTrailButton.className = "start-trail-button";
+    startTrailButton.textContent = "Start trail";
+    startTrailButton.hidden = true;
+
+    // Wrap both detailsLink and startTrailButton into one div
+    const actions = document.createElement("div");
+    actions.className = "waymarker-popup-actions";
+    popup.append(card);
+
+    actions.append(detailsLink, startTrailButton);
+    popup.append(actions);
+
+    startTrailButton.addEventListener("click", async () => {
+        const trailId = items[currentIndex].id;
+        // Prevent a user repeatedly clicking it when the request is processing
+        startTrailButton.disabled = true;
+
+        try {
+            const session = await startTrail(trailId);
+            console.log("Trail started:", session);
+            map.closePopup();
+        } catch (error) {
+            console.error("Failed to start trail:", error);
+            showMapStatus(error.message);
+        } finally {
+            startTrailButton.disabled = false;
+        }
+    });
 
     const navigation = document.createElement("div");
     navigation.className = "popup-carousel-navigation";
@@ -160,6 +190,8 @@ function createWaymarkerPopup(waymarker, map) {
         counter.textContent = `${currentIndex + 1} of ${items.length}`;
         previous.disabled = currentIndex === 0;
         next.disabled = currentIndex === items.length - 1;
+
+        startTrailButton.hidden = currentIndex === 0;
 
         renderDistance();
     }
