@@ -9,6 +9,7 @@ import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.PointsService;
+import com.example.trailtales.services.WaymarkerScanService;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
@@ -29,9 +30,11 @@ public class WaymarkerControllerTests {
     private final WaymarkerController waymarkerController;
     private final WaymarkerViewRepository waymarkerViewRepository = mock(WaymarkerViewRepository.class);
     private final WaymarkerCollectionRepository waymarkerCollectionRepository = mock(WaymarkerCollectionRepository.class);
+    private final WaymarkerScanService waymarkerScanService = mock(WaymarkerScanService.class);
 
     public WaymarkerControllerTests() {
-        waymarkerController = new WaymarkerController(waymarkerRepository, waymarkerViewRepository, waymarkerCollectionRepository);
+        waymarkerController = new WaymarkerController(waymarkerRepository, waymarkerViewRepository,
+                waymarkerCollectionRepository, waymarkerScanService);
     }
 
     @Test
@@ -230,5 +233,59 @@ public class WaymarkerControllerTests {
         String codeResponse = waymarkerController.codeToWaymarker("http://localhost:8080/waymarker/ABC123");
 
         assertEquals("ABC123", codeResponse);
+    }
+
+    // ---------- Story #98: Record scans per waymarker ----------
+
+    @Test
+    void guestScanOfQrCodeIsRecorded() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+
+        // null means nobody is logged in
+        waymarkerController.showWaymarker("ABC123", null, null, new ConcurrentModel(), null, new RedirectAttributesModelMap());
+
+        verify(waymarkerScanService).recordScan(1, null);
+    }
+
+    @Test
+    void loggedInScanOfQrCodeIsRecordedWithTheUser() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+
+        UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
+        TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+        when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(true);
+
+        waymarkerController.showWaymarker("ABC123", null, null, new ConcurrentModel(), currentUser, new RedirectAttributesModelMap());
+
+        verify(waymarkerScanService).recordScan(1, currentUser);
+    }
+
+    @Test
+    void unknownCodeIsNotRecordedAsAScan() {
+        when(waymarkerRepository.findWaymarkerByAccessCode("NOPE")).thenReturn(Optional.empty());
+
+        waymarkerController.showWaymarker("NOPE", null, null, new ConcurrentModel(), null, new RedirectAttributesModelMap());
+
+        verifyNoInteractions(waymarkerScanService);
+    }
+
+    @Test
+    void openingWaymarkerFromTheMenusIsNotAScan() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+
+        when(waymarkerViewRepository.findById(1)).thenReturn(Optional.of(oakTree));
+
+        waymarkerController.viewWaymarker(1, new ConcurrentModel());
+
+        verifyNoInteractions(waymarkerScanService);
     }
 }

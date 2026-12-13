@@ -4,6 +4,7 @@ import com.example.trailtales.models.Waymarker;
 import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
+import com.example.trailtales.services.WaymarkerScanService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
@@ -27,7 +28,8 @@ public class WaymarkerViewControllerTest {
 
         viewRepository = mock(WaymarkerViewRepository.class);
 
-        controller = new WaymarkerController(repository, viewRepository, mock(WaymarkerCollectionRepository.class));
+        controller = new WaymarkerController(repository, viewRepository, mock(WaymarkerCollectionRepository.class),
+                mock(WaymarkerScanService.class));
 
         model = new ExtendedModelMap();
     }
