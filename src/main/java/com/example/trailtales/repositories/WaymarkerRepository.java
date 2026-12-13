@@ -82,4 +82,28 @@ public class WaymarkerRepository {
 
         return waymarkerList;
     }
+
+
+    public void create(Waymarker waymarker, Integer locationId) {
+
+        String sql = """
+            INSERT INTO waymarkers
+                (location_id, name, description, adult_description,
+                 access_code, latitude, longitude, image_path)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+        jdbc.update(
+                sql,
+                locationId,
+                waymarker.getName(),
+                waymarker.getDescription(),
+                waymarker.getAdultDescription(),
+                waymarker.getAccessCode(),
+                waymarker.getLatitude(),
+                waymarker.getLongitude(),
+                waymarker.getImagePath()
+        );
+    }
+
 }
