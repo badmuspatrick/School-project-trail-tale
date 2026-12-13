@@ -5,7 +5,9 @@ import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.AccessCodeParser;
+import com.example.trailtales.services.ChildMissions;
 import com.example.trailtales.services.PointsService;
+import com.example.trailtales.services.WaymarkerScanService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,12 +26,15 @@ public class WaymarkerController {
     private final WaymarkerRepository waymarkerRepository;
     private final WaymarkerViewRepository waymarkerViewRepository;
     private final WaymarkerCollectionRepository waymarkerCollectionRepository;
+    private final WaymarkerScanService waymarkerScanService;
 
     public WaymarkerController(WaymarkerRepository waymarkerRepository, WaymarkerViewRepository
-                               waymarkerViewRepository, WaymarkerCollectionRepository waymarkerCollectionRepository) {
+                               waymarkerViewRepository, WaymarkerCollectionRepository waymarkerCollectionRepository,
+                               WaymarkerScanService waymarkerScanService) {
         this.waymarkerRepository = waymarkerRepository;
         this.waymarkerViewRepository = waymarkerViewRepository;
         this.waymarkerCollectionRepository = waymarkerCollectionRepository;
+        this.waymarkerScanService = waymarkerScanService;
     }
 
     private Waymarker findWaymarker(String accessCode) {
@@ -56,6 +61,10 @@ public class WaymarkerController {
             }
         }
         model.addAttribute("adultSections", sections);
+
+        // Task #102: the child description split into short missions for the Child Mode game
+        model.addAttribute("childMissions", ChildMissions.fromDescription(waymarker.getDescription()));
+        model.addAttribute("pointsPerMission", PointsService.POINTS_PER_CHILD_MISSION);
     }
     public record DescriptionSection(String heading, String text) {}
 
@@ -67,6 +76,14 @@ public class WaymarkerController {
 
         if (waymarker == null) {
             return "waymarkerNotFound";
+        }
+
+        // Story #98: this route is where a QR code (or typed access code) takes the visitor,
+        // so every visit here counts as one scan. Guests are counted too.
+        // Unknown codes have already returned above, so they are never recorded.
+        // Submitting an issue report redirects back here with a report message, which isn't a new scan.
+        if (!model.containsAttribute("reportSuccess") && !model.containsAttribute("reportError")) {
+            waymarkerScanService.recordScan(waymarker.getId(), currentUser);
         }
 
         if (currentUser != null) {

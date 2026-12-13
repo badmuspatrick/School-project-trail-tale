@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Trail | TrailTales</title>
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin-trail-form.css}">
+</head>
+<body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+
+<main class="trail-create">
+    <h1>Create Trail</h1>
+
+    <p th:if="${error != null}" th:text="${error}" role="alert"></p>
+    <form th:action="@{/admin/trails}" method="post">
+        <div>
+            <label for="name">Trail Name</label>
+            <input th:value="${name}" maxlength="150" type="text" id="name" required name="name" placeholder="Trail Name" autocomplete="off">
+        </div>
+        <div>
+            <label for="description">Description</label>
+            <textarea th:text="${description}" name="description" id="description" cols="30" rows="10" required></textarea>
+        </div>
+        <div>
+            <label for="locationId">Location</label>
+            <select id="locationId" name="locationId" required>
+                <option th:each="location : ${locations}" th:selected="${selectedLocationId == location.id()}"
+                th:value="${location.id()}"
+                th:text="${location.name()}">Select Location</option>
+            </select>
+        </div>
+        <div>
+            <label for="imagePath">Image Path(Optional)</label>
+            <input th:value="${imagePath}" maxlength="255" type="text" id="imagePath" name="imagePath">
+        </div>
+
+        <button type="submit">Create Trail</button>
+        <a th:href="@{/admin/trails}">Cancel</a>
+    </form>
+
+</main>
+
+</body>
+</html>

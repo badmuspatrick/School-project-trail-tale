@@ -19,6 +19,8 @@ function initialiseMap() {
         position: 'bottomright'
     }).addTo(map);
 
+    initialiseMapKey();
+
     return map;
 }
 
@@ -233,4 +235,28 @@ function clearMapStatus() {
     if (status) {
         status.textContent = "";
     }
+}
+
+// ==================== MAP LEGEND =========================
+function initialiseMapKey() {
+    const toggle = document.getElementById("map-key-toggle");
+    const panel = document.getElementById("map-key-panel");
+    const waymarkerIcon = document.getElementById("map-key-waymarker-icon");
+
+    if(!toggle || !panel) {
+        return;
+    }
+
+    // Because we dont have an actual image for the default waymarker icon we have to create one
+    if (waymarkerIcon) {
+        waymarkerIcon.src = new L.Icon.Default().createIcon().src;
+    }
+
+    toggle.addEventListener("click", () => {
+        panel.hidden = !panel.hidden;
+
+        toggle.setAttribute("aria-expanded", String(!panel.hiddenn));
+    });
+    L.DomEvent.disableClickPropagation(toggle.parentElement);
+    L.DomEvent.disableScrollPropagation(toggle.parentElement);
 }

@@ -5,68 +5,163 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <!-- Same header as the homepage and account page -->
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/waymarker.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
     <script th:src="@{/scripts/waymarker-version.js}" defer></script>
     <script th:src="@{/scripts/waymarker-read.js}" defer></script>
-    <title th:text="${waymarker.name}"></title>
+    <script th:src="@{/scripts/waymarker-child-game.js}" defer></script>
+    <title th:text="${waymarker.name} + ' | TrailTales'">Waymarker | TrailTales</title>
 </head>
 <body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<h1 th:text="${waymarker.name}" id="waymarker-name"></h1>
-<!--Read aloud button-->
-<button type="button" id="read-waymarker">Read Text Aloud</button>
-<button type="button" id="stop-waymarker">Stop Reading</button>
-<p id="waymarker-audio-status" role="status"></p>
-<label class="version-switch">
-    <input type="checkbox" id="child-version-toggle" role="switch" aria-controls="adult-version child-version">
-    Child Version
-</label>
+<header th:replace="~{fragments/homeHeader :: homeHeader('waymarker')}"></header>
 
-<section id="adult-version">
-    <!--Displaying Adult description-->
-    <p th:if="${#lists.isEmpty(adultSections)}">A details description is not available for this waymarker yet.</p>
-    <section th:each="section : ${adultSections}">
-        <h2 th:text="${section.heading()}"></h2>
-        <p th:text="${section.text()}"></p>
+<!-- The ids used by waymarker-read.js and waymarker-version.js are unchanged. -->
+<main class="waymarker-page">
 
+   
+    <div class="waymarker-hero" th:classappend="${waymarker.imagePath == null} ? 'waymarker-hero-plain'">
+        <img class="waymarker-photo" th:if="${waymarker.imagePath != null}"
+             th:src="@{${waymarker.imagePath}}" th:alt="|Photo of ${waymarker.name}|">
+        <div class="waymarker-hero-text">
+            <p class="waymarker-eyebrow">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/>
+                    <circle cx="12" cy="10" r="2.3"/>
+                </svg>
+                Waymarker
+            </p>
+            <h1 th:text="${waymarker.name}" id="waymarker-name">Waymarker name</h1>
+        </div>
+    </div>
+
+    <!-- Collection result first, because it is what someone wants to see straight after scanning.
+         wasFound hides this from anyone who opened the waymarker from the menus instead of its QR code. -->
+    <div class="waymarker-messages" th:if="${wasFound}">
+        <p class="message message-success" th:if="${hasCollected == false}">
+            <span class="message-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span class="message-text"><strong>Collected!</strong> This waymarker has been added to your collection.</span>
+            <span class="points" th:if="${pointsEarned != null}" th:text="|+${pointsEarned} points|">+10 points</span>
+        </p>
+        <p class="message" th:if="${hasCollected}">
+            <span class="message-icon message-icon-muted" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span class="message-text">You have already collected this waymarker.</span>
+        </p>
+        <p class="message" sec:authorize="isAnonymous()">
+            <span class="message-text"><a th:href="@{/login}">Log in or register</a> to collect this waymarker and report problems with it.</span>
+        </p>
+        <p class="message message-success" th:if="${reportSuccess}" role="status">
+            <span class="message-text" th:text="${reportSuccess}">Thank you. We are looking into this issue.</span>
+        </p>
+        <p class="message message-error" th:if="${reportError}" role="alert">
+            <span class="message-text" th:text="${reportError}">There was a problem submitting the report.</span>
+        </p>
+    </div>
+
+    <!-- Child Mode switch and read aloud. The switch stays in step with the header's Child Mode button. -->
+    <div class="waymarker-tools">
+        <label class="version-switch">
+            <input type="checkbox" id="child-version-toggle" role="switch" aria-controls="adult-version child-version">
+            <span>Child Mode</span>
+        </label>
+        <div class="read-aloud">
+            <button type="button" id="read-waymarker" class="button button-primary">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>
+                    <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+                </svg>
+                Read aloud
+            </button>
+            <button type="button" id="stop-waymarker" class="button button-secondary">Stop</button>
+        </div>
+    </div>
+    <p id="waymarker-audio-status" class="audio-status" role="status"></p>
+
+    <!-- Adult version: each part of the description is a numbered stop, like points along a trail -->
+    <section id="adult-version" class="waymarker-text">
+        <p th:if="${#lists.isEmpty(adultSections)}">A detailed description is not available for this waymarker yet.</p>
+        <ol class="trail-sections" th:unless="${#lists.isEmpty(adultSections)}">
+            <li th:each="section : ${adultSections}">
+                <h2 th:text="${section.heading()}"></h2>
+                <p th:text="${section.text()}"></p>
+            </li>
+        </ol>
     </section>
-</section>
-<section id="child-version" hidden>
-    <h2>Child Version</h2>
-    <p th:text="${waymarker.description}"></p>
-</section>
-<!-- wasFound hides information from someone who didn't find the waymarker via QR code -->
-<div th:if="${wasFound}">
-    <p th:if="${hasCollected == false}">Collected! This waymarker has been added to your collection.</p>
-    <p th:if="${pointsEarned != null}" th:text="|You earned ${pointsEarned} points!|">You earned 10 points!</p>
-    <p th:if="${hasCollected}">You have already collected this waymarker.</p>
-    <p sec:authorize="isAnonymous()">
-        <a th:href="@{/login}">Log in or register</a> to collect this waymarker.
-    </p>
 
-    <details sec:authorize="isAuthenticated()">
-        <summary>Report issue</summary>
+    <!-- Child version: a mission game. waymarker-child-game.js shows one mission at a time.
+         data-mode tells the game what to say at the end:
+           earn   = logged in and scanned the QR code, so the bonus points are saved
+           guest  = scanned the QR code but not logged in
+           browse = opened from the menus, so there is nothing to earn -->
+    <section id="child-version" class="child-game" hidden
+             th:attr="data-access-code=${waymarker.accessCode},
+                      data-mode=${hasCollected != null ? 'earn' : (wasFound ? 'guest' : 'browse')},
+                      data-points-per-mission=${pointsPerMission}">
+
+        <div class="game-header">
+            <h2 class="game-title">Explorer missions</h2>
+            <p class="game-score" aria-live="polite">
+                <span aria-hidden="true">⭐</span>
+                <strong id="game-points">0</strong> points
+            </p>
+        </div>
+
+        <p th:if="${#lists.isEmpty(childMissions)}">There are no missions for this waymarker yet.</p>
+
+        <!-- One star per mission. A star lights up when its mission is done. -->
+        <ol class="game-stars" th:unless="${#lists.isEmpty(childMissions)}" aria-label="Mission progress">
+            <li th:each="mission : ${childMissions}" class="game-star"
+                th:attr="aria-label=|Mission ${mission.number()}|">★</li>
+        </ol>
+
+        <ol class="missions">
+            <li th:each="mission : ${childMissions}" class="mission">
+                <p class="mission-count" th:text="|Mission ${mission.number()} of ${#lists.size(childMissions)}|">Mission 1 of 4</p>
+                <span class="mission-icon" aria-hidden="true" th:text="${mission.icon()}">👀</span>
+                <p class="mission-text" th:text="${mission.text()}">Look up at the tree.</p>
+                <div class="mission-actions">
+                    <button type="button" class="game-button game-button-secondary mission-read">
+                        <span aria-hidden="true">🔊</span> Read it to me
+                    </button>
+                    <button type="button" class="game-button mission-done">
+                        I did it!
+                        <span class="mission-points"
+                              th:text="|+${pointsPerMission}|">+2</span>
+                    </button>
+                </div>
+            </li>
+        </ol>
+
+        <!-- Shown when every mission is done -->
+        <div class="game-finish" hidden>
+            <div class="confetti" aria-hidden="true"></div>
+            <p class="finish-trophy" aria-hidden="true">🏆</p>
+            <h2 class="finish-title">All missions done!</h2>
+            <p class="finish-message" role="status"></p>
+            <button type="button" class="game-button game-button-secondary play-again">Play again</button>
+        </div>
+    </section>
+
+    <!-- Report a damaged or missing QR code (logged-in visitors who scanned it) -->
+    <details class="report-issue" th:if="${wasFound}" sec:authorize="isAuthenticated()">
+        <summary>Report a problem with this QR code</summary>
         <form th:action="@{/account/waymarker-reports}" method="post">
             <input type="hidden" name="accessCode" th:value="${waymarker.accessCode}">
 
             <label for="issueType">What's wrong?</label>
-            <select id="issueType" name="issueType">
-                <option value="DAMAGED">QR code damaged</option>
-                <option value="MISSING">QR code missing</option>
-            </select>
-
-            <button type="submit">Send report</button>
+            <div class="report-row">
+                <select id="issueType" name="issueType">
+                    <option value="DAMAGED">QR code damaged</option>
+                    <option value="MISSING">QR code missing</option>
+                </select>
+                <button type="submit" class="button button-primary">Send report</button>
+            </div>
         </form>
     </details>
-
-    <p th:if="${reportSuccess}" th:text="${reportSuccess}">Thank you. We are looking into this issue.</p>
-    <p th:if="${reportError}" th:text="${reportError}">There was a problem submitting the report.</p>
-
-    <p sec:authorize="isAnonymous()">
-        <a th:href="@{/login}">Log in</a> to report an issue.
-    </p>
-</div>
+</main>
 </body>
 </html>
