@@ -392,11 +392,12 @@ Modified some values and changed template implementation to have the correct cla
 /* CHATGPT IMPLEMENTATION:
 PROMPT: Please can you style a map status component in css, the class name should be "map-status".*/
 .map-status {
-    position: absolute;
-    bottom: 100px;
+    position: fixed;
+    bottom: auto;
+    top: 90px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 1000;
+    z-index: 1100;
     background: white;
     color: #252525;
     padding: 12px 18px;
