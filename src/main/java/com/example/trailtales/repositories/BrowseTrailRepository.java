@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.sql.Statement;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 
@@ -15,28 +16,33 @@ public class BrowseTrailRepository {
     public BrowseTrailRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
+    // The homepage panel (browser.js) needs each trail's location, waymarker count and image,
+    // not just its id and name, otherwise the trail cards show "undefined waymarkers".
+    // Both queries below share these columns and the same row mapper so they stay in step.
+    private static final String TRAIL_SUMMARY_COLUMNS = """
+            SELECT t.id, t.name, l.location, t.image_path,
+            (SELECT COUNT(*)
+             FROM trail_waymarkers tw
+             WHERE tw.trail_id = t.id) AS waymarker_count
+            FROM trails t
+            JOIN locations l ON l.id = t.location_id
+            """;
+
+    private static final RowMapper<TrailSummary> TRAIL_SUMMARY_MAPPER = (row, rowNumber) -> new TrailSummary(
+            row.getLong("id"),
+            row.getString("name"),
+            row.getString("location"),
+            row.getLong("waymarker_count"),
+            row.getString("image_path")
+    );
+
     public List<TrailSummary> findAll() {
-        return jdbc.query(
-                "SELECT id, name FROM trails ORDER BY name, id",
-                (row, rowNumber) -> new TrailSummary(
-                        row.getLong("id"),
-                        row.getString("name")
-                )
-        );
+        return jdbc.query(TRAIL_SUMMARY_COLUMNS + " ORDER BY t.name, t.id", TRAIL_SUMMARY_MAPPER);
     }
+
     public List<TrailSummary> findLocationId(long locationId) {
-        String sql = """
-               SELECT id, name
-               FROM trails
-               WHERE location_id = ?
-               ORDER BY name, id
-               """;
-        return jdbc.query(sql,(
-                row, rowNumber) -> new TrailSummary(
-                        row.getLong("id"),
-                            row.getString("name")
-            ),locationId
-        );
+        return jdbc.query(TRAIL_SUMMARY_COLUMNS + " WHERE t.location_id = ? ORDER BY t.name, t.id",
+                TRAIL_SUMMARY_MAPPER, locationId);
     }
     public Optional<Long> findAssignedLocationId(String username) {
         String sql = """
@@ -141,7 +147,13 @@ public class BrowseTrailRepository {
         }, keyHolder);
         return keyHolder.getKey().longValue();
     }
-    public record TrailSummary(long id, String name) {}
+    // id and name are used by the admin trails page; location, waymarkerCount and imagePath
+    // are used by the homepage panel (GET /api/trails)
+    public record TrailSummary(long id,
+                               String name,
+                               String location,
+                               long waymarkerCount,
+                               String imagePath) {}
 
     public record TrailDetails(
             long id,
