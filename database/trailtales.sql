@@ -8,6 +8,7 @@ CREATE DATABASE IF NOT EXISTS trailtales
 USE trailtales;
 
 DROP VIEW IF EXISTS user_authorities;
+DROP TABLE IF EXISTS child_challenge_completions;
 DROP TABLE IF EXISTS waymarker_scans;
 DROP TABLE IF EXISTS user_waymarker_collections;
 DROP TABLE IF EXISTS waymarker_issue_reports;
@@ -174,6 +175,28 @@ CREATE TABLE waymarker_scans
             ON DELETE SET NULL,
     -- An index makes "count the scans for this waymarker" fast as the table grows
     KEY idx_scans_waymarker (waymarker_id)
+) ENGINE = InnoDB;
+
+-- Child Mode game (task #102): one row when a logged-in child finishes every mission
+-- on a waymarker page. The UNIQUE key means the bonus points can only be earned once
+-- per waymarker, just like collecting the waymarker itself.
+-- points_earned is saved (not worked out later) so changing a waymarker's child text
+-- never changes points somebody has already earned.
+CREATE TABLE child_challenge_completions
+(
+    completion_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    -- Same types as users.user_id and waymarkers.id, or the foreign keys fail (errno 150)
+    user_id       BIGINT UNSIGNED NOT NULL,
+    waymarker_id  INT NOT NULL,
+    points_earned INT NOT NULL,
+    completed_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (completion_id),
+    UNIQUE KEY uq_child_challenge_user_waymarker (user_id, waymarker_id),
+    CONSTRAINT fk_child_challenge_user
+        FOREIGN KEY (user_id) REFERENCES users (user_id)
+            ON DELETE CASCADE,
+    CONSTRAINT fk_child_challenge_waymarker
+        FOREIGN KEY (waymarker_id) REFERENCES waymarkers (id)
 ) ENGINE = InnoDB;
 
 INSERT INTO user_groups (name)
