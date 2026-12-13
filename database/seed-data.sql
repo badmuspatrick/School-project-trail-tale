@@ -86,6 +86,9 @@ VALUES
         description = VALUES(description),
         latitude = VALUES(latitude),
         longitude = VALUES(longitude);
+UPDATE users
+SET location_id = 1
+WHERE username = 'admin';
 
 INSERT IGNORE INTO trails (id, location_id, name, description, image_path)
 VALUES
@@ -108,6 +111,24 @@ VALUES
     'Pontcanna Fields',
     'A short, level, paved route connecting the River Taff and Castle Green to historic parkland and arboretum trees. '
     'Easy city-center walking with cafes and visitor facilities nearby.', '/assets/waymarkers/pontcanna.jpg');
+
+INSERT INTO locations (name, location)
+SELECT 'Test 2 - Bristol', 'Bristol'
+WHERE NOT EXISTS (
+    SELECT 1 FROM locations WHERE name = 'Test 2 - Bristol'
+);
+
+INSERT INTO trails (location_id, name, description)
+SELECT l.id, 'Test 2 - Bristol Trail',
+       'Sample trail for testing location access.'
+FROM locations l
+WHERE l.name = 'Test 2 - Bristol'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM trails t
+    WHERE t.location_id = l.id
+      AND t.name = 'Test 2 - Bristol Trail'
+);
 
 INSERT INTO waymarkers
 (id, location_id, name, description, adult_description, access_code,
@@ -181,3 +202,23 @@ VALUES
     (3, 3, 2)
 ON DUPLICATE KEY UPDATE
     trail_order = VALUES(trail_order);
+
+-- Story #98: sample waymarker scans so the admin scan tables have data to show.
+-- A NULL scanned_by_user_id is a guest scan. The WHERE NOT EXISTS stops the samples being
+-- added again if this script is run on a database that already has scans in it.
+-- Expected results:  Old Oak Tree 5 scans / 2 unique users ('user' scans twice, guests not counted)
+--                    Duck Pond    2 scans / 1 unique user
+--                    Fern Grove   2 scans / 1 unique user (not on any trail)
+INSERT INTO waymarker_scans (waymarker_id, scanned_by_user_id)
+SELECT sample.waymarker_id, u.user_id
+FROM (SELECT 1 AS waymarker_id, 'user' AS username
+      UNION ALL SELECT 1, 'user'
+      UNION ALL SELECT 1, 'admin'
+      UNION ALL SELECT 1, NULL
+      UNION ALL SELECT 1, NULL
+      UNION ALL SELECT 2, 'user'
+      UNION ALL SELECT 2, NULL
+      UNION ALL SELECT 4, 'user'
+      UNION ALL SELECT 4, NULL) AS sample
+         LEFT JOIN users u ON u.username = sample.username
+WHERE NOT EXISTS (SELECT 1 FROM waymarker_scans);

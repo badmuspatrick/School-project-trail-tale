@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waymarker Scans | TrailTales</title>
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <!-- Reuses the scan table styles from the admin trail details page -->
+    <link rel="stylesheet" th:href="@{/styles/pages/adminTrailDetails.css}">
+</head>
+<body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+
+<main>
+    <h1>Waymarker scans</h1>
+
+    <!-- Story #98: every waymarker at the admin's location, including ones that are not on a trail -->
+    <section class="scan-counts" aria-labelledby="scan-totals-heading">
+        <h2 id="scan-totals-heading">Scans for every waymarker</h2>
+        <p><strong>Scans</strong> counts every time the QR code was scanned, including guests.
+            <strong>Unique users</strong> counts each logged-in user once, so guests are not included.
+            Most scanned waymarkers are listed first.</p>
+
+        <p th:if="${#lists.isEmpty(scanTotals)}">There are no waymarkers at your location yet.</p>
+
+        <table th:unless="${#lists.isEmpty(scanTotals)}">
+            <thead>
+            <tr>
+                <th scope="col">Waymarker</th>
+                <th scope="col">On a trail</th>
+                <th scope="col">Scans</th>
+                <th scope="col">Unique users</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="total : ${scanTotals}">
+                <td th:text="${total.waymarkerName()}">Fern Grove</td>
+                <!-- th:text with a condition: https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html#conditional-expressions -->
+                <td th:text="${total.trailCount() == 0} ? 'Not on a trail'
+                        : (${total.trailCount() == 1} ? '1 trail' : ${total.trailCount()} + ' trails')">1 trail</td>
+                <td class="number" th:text="${total.scanCount()}">0</td>
+                <!-- The name must match the record exactly (WaymarkerScanTotal.uniqueUserCount()).
+                     Templates are only checked when the page is opened, not when the code compiles. -->
+                <td class="number" th:text="${total.uniqueUserCount()}">0</td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <th scope="row" colspan="2">Total scans</th>
+                <td class="number" th:text="${#aggregates.sum(scanTotals.![scanCount()])}">0</td>
+                <!-- Left empty on purpose: adding up unique users per waymarker would count
+                     a user who scanned two waymarkers twice, so the sum would be wrong -->
+                <td></td>
+            </tr>
+            </tfoot>
+        </table>
+    </section>
+
+    <a th:href="@{/admin}">Back to admin</a>
+</main>
+
+</body>
+</html>

@@ -7,8 +7,10 @@
 // when it belongs to several trails (loading them per trail used to list shared waymarkers twice).
 //
 // Fires "trailtales:browser-results" on document with { detail: { items } } every time the
-// list changes, and "trailtales:browser-hover" when a result is hovered or focused, so other
-// components can stay in sync. pages/homepage.js uses the results to show matching map pins.
+// list changes, "trailtales:browser-hover" when a result is hovered or focused, and
+// "trailtales:browser-select" when a result is clicked, so other components can stay in sync.
+// pages/homepage.js uses the results to show matching map pins, and moves the map to the
+// clicked result's pin.
 (function () {
     const browser = document.getElementById("trail-browser");
     if (!browser) return;
@@ -18,6 +20,8 @@
     const showTrails = document.getElementById("browser-show-trails");
     const showWaymarkers = document.getElementById("browser-show-waymarkers");
     const locationSelect = document.getElementById("browser-location");
+    const collectionSelect = document.getElementById("browser-collection");
+    const collectionStatus = document.getElementById("browser-collection-status");
     const resultCount = document.getElementById("browser-result-count");
     const resultList = document.getElementById("browser-result-list");
     const status = document.getElementById("browser-status");
@@ -27,6 +31,8 @@
     let waymarkers = null; // loaded the first time the Waymarkers toggle is switched on
     let waymarkersLoading = null;
     let waymarkersFailed = false;
+    let collectedWaymarkerIds = new Set();
+    let collectionLoaded = false;
 
     const ICONS = {
         trail: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/>' +
@@ -88,6 +94,36 @@
         return waymarkersLoading;
     }
 
+    // Retrieve authenticated user's collected waymarker IDs
+    async function loadCollectedWaymarkers() {
+        // The collection dropdown is unavailable to guest users
+        if (!collectionSelect) {
+            return;
+        }
+
+        try {
+            const ids = await fetchJson("/api/me/collected-waymarkers");
+
+            collectedWaymarkerIds = new Set(ids);
+            collectionLoaded = true;
+
+            collectionSelect.disabled = false;
+            collectionStatus.textContent = "";
+
+            render();
+        } catch (error) {
+            console.error("Failed to load collected waymarkers:", error);
+
+            collectionLoaded = false;
+            collectionSelect.disabled = true;
+            collectionSelect.value = "all";
+
+            collectionStatus.textContent = "Unable to load collection data. Try again later.";
+
+            render();
+        }
+    }
+
     function fillLocations() {
         const locations = [...new Set(trails.map(t => t.location).filter(Boolean))].sort();
         locations.forEach(location => locationSelect.add(new Option(location, location)));
@@ -120,7 +156,39 @@
         const items = [];
         if (showTrails.checked) trails.forEach(t => items.push({ type: "trail", data: t }));
         if (showWaymarkers.checked && waymarkers) waymarkers.forEach(w => items.push({ type: "waymarker", data: w }));
-        return items.filter(item => matches(item, query, location));
+        return items.filter(item => matches(item, query, location) && matchesCollection(item));
+    }
+
+    // Determines whether a waymarker matches the selected collection filter
+    function matchesCollection(item) {
+        // Collection filtering currently does not apply to trails
+        if (item.type === "trail") {
+            return true;
+        }
+
+        // Do not filter if data is not available
+        if (!collectionSelect || !collectionLoaded) {
+            return true;
+        }
+
+        const filter = collectionSelect.value;
+
+        if (filter === "all") {
+            return true;
+        }
+
+        // Check if the waymarker ID exists in the user's collection
+        const isCollected = collectedWaymarkerIds.has(item.data.id);
+
+        if (filter === "collected") {
+            return isCollected;
+        }
+
+        if (filter === "uncollected") {
+            return !isCollected;
+        }
+
+        return true;
     }
 
     /* ---------- Rendering ---------- */
@@ -179,6 +247,28 @@
         link.addEventListener("mouseenter", () => announce("trailtales:browser-hover", item));
         link.addEventListener("focus", () => announce("trailtales:browser-hover", item));
 
+        // Clicking a result shows it on the map instead of opening its page.
+        // The page can still be opened from the "View details" link in the map popup.
+        // Pressing Enter on a result also counts as a click, so keyboard users get the same behaviour.
+        link.addEventListener("click", event => {
+            // A link normally opens its page when clicked. preventDefault() stops that,
+            // so we stay on the homepage.
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
+            event.preventDefault();
+
+            // Send a "browser-select" message with the clicked item. pages/homepage.js listens for it.
+            // (announce() is defined below and uses a CustomEvent to send the message.)
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/Events/Creating_and_triggering_events
+            announce("trailtales:browser-select", item);
+
+            // On mobile, close the bottom sheet so the map can be seen.
+            // aria-expanded and aria-label tell screen readers that the panel is now closed.
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded
+            browser.classList.remove("is-expanded");
+            handle.setAttribute("aria-expanded", "false");
+            handle.setAttribute("aria-label", "Expand panel");
+        });
+
         li.append(link);
         return li;
     }
@@ -231,11 +321,6 @@
 
     [showTrails, locationSelect].forEach(el => el.addEventListener("change", render));
 
-    showWaymarkers.addEventListener("change", () => {
-        render();
-        if (showWaymarkers.checked && !waymarkers) loadWaymarkers().then(render);
-    });
-
     // Mobile bottom sheet: tap the handle to expand/collapse
     handle.addEventListener("click", () => {
         const expanded = browser.classList.toggle("is-expanded");
@@ -243,5 +328,31 @@
         handle.setAttribute("aria-label", expanded ? "Collapse panel" : "Expand panel");
     });
 
+    showWaymarkers.addEventListener("change", () => {
+        if (collectionSelect) {
+            collectionSelect.disabled = !collectionLoaded;
+        }
+        render();
+
+        if (showWaymarkers.checked && !waymarkers) {
+            loadWaymarkers().then(render);
+        }
+
+    });
+
+    // Rerender when the collection filter changes
+    if (collectionSelect) {
+        collectionSelect.addEventListener("change", () => {
+            // Remove this if else when trails are included in the collected filtering
+            if (!showWaymarkers.checked) {
+                showWaymarkers.checked = true;
+                showWaymarkers.dispatchEvent(new Event("change"));
+            } else {
+                render(); // Just leave this.
+            }
+        });
+    }
+
     loadTrails();
+    loadCollectedWaymarkers();
 })();

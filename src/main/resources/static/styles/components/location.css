@@ -1,0 +1,93 @@
+/* "Show my location" button in the top right corner of the homepage map */
+
+#location-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    /* Leaflet's own map controls use z-index 1000, so this keeps the button above the map */
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    color: #333;
+    cursor: pointer;
+}
+
+#location-button:hover {
+    background-color: #f2f2f2;
+}
+
+/* Shows a clear ring when the button is reached with the keyboard (Tab key)
+   Resource used: https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible */
+#location-button:focus-visible {
+    outline: 3px solid #2469d8;
+    outline-offset: 3px;
+}
+
+/* Location is on: the icon turns blue, the same colour as the dot on the map */
+#location-button.is-on {
+    color: #2469d8;
+}
+
+/* Waiting for the GPS: the icon gently fades in and out */
+#location-button.is-searching svg {
+    animation: location-searching 1s ease-in-out infinite alternate;
+}
+
+@keyframes location-searching {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.3;
+    }
+}
+
+/* No animation for users who have asked their device for less motion
+   Resource used: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    #location-button.is-searching svg {
+        animation: none;
+    }
+}
+
+#location-button svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+/* Message shown under the button when we can't get the user's location */
+#location-message {
+    position: absolute;
+    top: 80px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 260px;
+    margin: 0;
+    padding: 12px 14px;
+    background-color: white;
+    border-left: 4px solid var(--color-error-border);
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+    color: #252525;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* Hide the box when there is no message.
+   Resource used: https://developer.mozilla.org/en-US/docs/Web/CSS/:empty */
+#location-message:empty {
+    display: none;
+}
