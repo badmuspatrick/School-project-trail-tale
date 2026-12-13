@@ -1,0 +1,406 @@
+/* Homepage browser panel (fragments/browser.html) */
+
+#trail-browser {
+    --br-green: #1e5b36;
+    --br-green-soft: #e4efe7;
+    --br-green-ring: rgba(30, 91, 54, 0.18);
+    --br-text: #1b1f1c;
+    --br-text-muted: #4d5650;
+    --br-line: #e2e7e3;
+    --br-surface: #ffffff;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-height: 100%;
+    padding: 20px;
+    background: var(--br-surface);
+    color: var(--br-text);
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+}
+
+#trail-browser *,
+#trail-browser *::before,
+#trail-browser *::after {
+    box-sizing: border-box;
+}
+
+#trail-browser [hidden] {
+    display: none !important;
+}
+
+#trail-browser .browser-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#trail-browser :focus-visible {
+    outline: 3px solid var(--br-green);
+    outline-offset: 2px;
+}
+
+.browser-heading {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* ---------- Mobile handle (hidden on desktop) ---------- */
+.browser-handle {
+    display: none;
+}
+
+/* ---------- Search ---------- */
+.browser-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 0 8px 0 16px;
+    min-height: 52px;
+    border: 1px solid var(--br-line);
+    border-radius: 14px;
+    background: var(--br-surface);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.browser-search:focus-within {
+    border-color: var(--br-green);
+    box-shadow: 0 0 0 3px var(--br-green-ring);
+}
+
+#browser-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 0;
+    border: 0;
+    background: transparent;
+    color: var(--br-text);
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+}
+
+#browser-search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+#browser-search-clear {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--br-text);
+    cursor: pointer;
+}
+
+#browser-search-clear:hover {
+    background: var(--br-green-soft);
+}
+
+/* ---------- Trails / Waymarkers toggles ---------- */
+.browser-toggles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.browser-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px 0 14px;
+    min-height: 54px;
+    border: 1px solid var(--br-line);
+    border-radius: 12px;
+    background: var(--br-surface);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.browser-toggle span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.browser-toggle:has(input:checked) {
+    background: var(--br-green-soft);
+    border-color: #c6dccd;
+    color: var(--br-green);
+}
+
+.browser-toggle:has(input:checked) span {
+    color: var(--br-text);
+}
+
+.browser-toggle input {
+    appearance: none;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 1.5px solid #b9c4bd;
+    border-radius: 5px;
+    background: var(--br-surface) center / 16px no-repeat;
+    cursor: pointer;
+}
+
+.browser-toggle input:checked {
+    border-color: var(--br-green);
+    background-color: var(--br-green);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+/* ---------- Filters ---------- */
+.browser-filters {
+    display: flex;
+    flex-direction: column;
+}
+
+.browser-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--br-line);
+    border-radius: 12px;
+    background: var(--br-surface);
+}
+
+.browser-select .browser-icon {
+    position: absolute;
+    left: 14px;
+    pointer-events: none;
+}
+
+.browser-select select {
+    appearance: none;
+    width: 100%;
+    padding: 14px 44px 14px 48px;
+    border: 0;
+    border-radius: inherit;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1f1c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 20px no-repeat;
+    color: var(--br-text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.browser-select select:disabled {
+    color: var(--br-text-muted);
+    cursor: not-allowed;
+}
+
+/* ---------- Results ---------- */
+.browser-results {
+    padding-top: 20px;
+    border-top: 1px solid var(--br-line);
+}
+
+#browser-status {
+    margin: 0;
+    color: var(--br-text-muted);
+    font-size: 14px;
+}
+
+#browser-status:empty {
+    display: none;
+}
+
+#browser-result-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#browser-result-list li + li {
+    border-top: 1px solid var(--br-line);
+}
+
+.browser-result {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 4px;
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.browser-result:hover {
+    background: #f4f7f5;
+}
+
+.browser-thumb {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 104px;
+    height: 62px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #cfe3d4, #9cc4a6);
+    color: var(--br-green);
+}
+
+.browser-thumb-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.browser-thumb-waymarker {
+    background: linear-gradient(135deg, #e7eee9, #c7d8cc);
+}
+
+.browser-thumb-icon {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.browser-result-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.browser-result-title {
+    font-size: 17px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.browser-result-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--br-text);
+    font-size: 14px;
+}
+
+.browser-result-meta span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.browser-meta-icon,
+.browser-chevron {
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.browser-meta-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.browser-chevron {
+    width: 22px;
+    height: 22px;
+}
+
+/* ---------- Mobile: bottom sheet ---------- */
+@media (max-width: 768px) {
+    #trail-browser {
+        gap: 14px;
+        padding: 8px 16px 16px;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    .browser-handle {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .browser-handle span {
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: #c9d0cb;
+    }
+
+    .browser-search {
+        min-height: 46px;
+    }
+
+    #browser-search-input {
+        padding: 11px 0;
+        font-size: 14px;
+    }
+
+    .browser-toggle {
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    /* Filters only appear once the sheet is expanded */
+    .browser-filters {
+        display: none;
+    }
+
+    #trail-browser.is-expanded .browser-filters {
+        display: flex;
+    }
+
+    .browser-results {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .browser-thumb {
+        width: 84px;
+        height: 54px;
+    }
+
+    .browser-result-title {
+        font-size: 15px;
+    }
+
+    .browser-result-meta {
+        font-size: 13px;
+    }
+}

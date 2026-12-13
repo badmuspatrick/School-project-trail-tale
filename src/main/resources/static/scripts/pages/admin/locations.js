@@ -12,12 +12,12 @@ $(document).ready(function () {
     const longitudeInput = $("#longitude");
     const longitudeError = $("#longitude-error");
 
-    function validateParkName() {
+    function validateLocationName() {
         const name = nameInput.val().trim();
 
 
         if (name.length === 0) {
-            nameError.text("park name cant be empty or has only spaces");
+            nameError.text("location name cant be empty or has only spaces");
             nameError.prop('hidden', false);
             return false;
         }
@@ -26,14 +26,14 @@ $(document).ready(function () {
         return true;
     }
 
-    //check park name on while typing
+    //check location name on while typing
     nameInput.on('input', function () {
-        validateParkName();
+        validateLocationName();
     })
     //stop the form from submitting if the name or location or lat or lon is invalid
     nameInput.closest("form").on("submit", function (event) {
-        const isNameValid = validateParkName();
-        const isLocationValid = validateParkLocation();
+        const isNameValid = validateLocationName();
+        const isLocationValid = validateLocationAddress();
         const isLatitudeValid = validateLatitude();
         const isLongitudeValid = validateLongitude();
 
@@ -46,11 +46,11 @@ $(document).ready(function () {
         }
     })
 
-    function validateParkLocation() {
+    function validateLocationAddress() {
         const location = locationInput.val().trim();
 
         if (location.length === 0) {
-            locationError.text("Park location cannot be empty or contain only spaces.");
+            locationError.text(" location address cannot be empty or contain only spaces.");
             locationError.prop("hidden", false);
             return false;
         }
@@ -60,7 +60,7 @@ $(document).ready(function () {
         return true;
     }
     locationInput.on("input", function () {
-        validateParkLocation();
+        validateLocationAddress();
     })
 
     function validateLatitude() {

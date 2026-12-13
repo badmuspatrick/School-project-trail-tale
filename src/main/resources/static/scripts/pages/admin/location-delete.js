@@ -1,9 +1,9 @@
 $(document).ready(function () {
 
-    $("#delete-park-form").on("submit", function (event) {
+    $("#delete-location-form").on("submit", function (event) {
 
         const confirmed = window.confirm(
-            "Are you sure you want to delete this park?"
+            "Are you sure you want to delete this location?"
         );
 
         if (!confirmed) {

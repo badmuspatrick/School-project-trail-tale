@@ -1,7 +1,7 @@
 
 package com.example.trailtales.controllers;
 
-import com.example.trailtales.services.ParkService;
+import com.example.trailtales.services.LocationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,31 +13,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.doThrow;
 
 @ExtendWith(MockitoExtension.class)
-class AdminParkControllerTest {
+class AdminLocationControllerTest {
 
     @Mock
-    private ParkService parkService;
+    private LocationService locationService;
 
     @InjectMocks
-    private AdminParkController controller;
+    private AdminLocationController controller;
 
     @Test
-    void deleteNonexistentParkDisplaysError() {
-        Integer parkId = 999999;
+    void deleteNonexistentLocationDisplaysError() {
+        Integer locationId = 999999;
 
         doThrow(new IllegalArgumentException(
-                "park not found with id: " + parkId
-        )).when(parkService).deletePark(parkId);
+                "park not found with id: " + locationId
+        )).when(locationService).deleteLocation(locationId);
 
         RedirectAttributesModelMap redirectAttributes =
                 new RedirectAttributesModelMap();
 
-        String result = controller.deletePark(
-                parkId,
+        String result = controller.deleteLocation(
+                locationId,
                 redirectAttributes
         );
 
-        assertEquals("redirect:/admin/parks", result);
+        assertEquals("redirect:/admin/locations", result);
 
         assertEquals(
                 "park not found with id: 999999",

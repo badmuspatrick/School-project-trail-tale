@@ -61,4 +61,25 @@ public class WaymarkerRepository {
         });
     }
 
+    public List<Waymarker> findAllWaymarkers() {
+        List<Waymarker> waymarkerList = jdbc.query(
+                "SELECT * FROM waymarkers ORDER BY id",
+                (rs, rowNumber) -> {
+                    Waymarker waymarker = new Waymarker();
+
+                    waymarker.setId(rs.getInt("id"));
+                    waymarker.setName(rs.getString("name"));
+                    waymarker.setAccessCode(rs.getString("access_code"));
+                    waymarker.setDescription(rs.getString("description"));
+                    waymarker.setAdultDescription(rs.getString("adult_description"));
+                    waymarker.setImagePath(rs.getString("image_path"));
+                    waymarker.setLatitude(rs.getDouble("latitude"));
+                    waymarker.setLongitude(rs.getDouble("longitude"));
+
+                    return waymarker;
+                }
+        );
+
+        return waymarkerList;
+    }
 }

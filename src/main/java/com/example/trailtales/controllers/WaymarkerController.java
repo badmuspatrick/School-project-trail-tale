@@ -6,7 +6,6 @@ import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.AccessCodeParser;
 import com.example.trailtales.services.PointsService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,7 +17,6 @@ import com.example.trailtales.repositories.WaymarkerViewRepository;
 
 import java.util.Optional;
 import java.util.List;
-import java.util.ArrayList;
 
 @Controller
 public class WaymarkerController {

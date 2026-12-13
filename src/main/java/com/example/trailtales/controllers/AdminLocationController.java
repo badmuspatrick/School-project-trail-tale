@@ -1,9 +1,9 @@
 package com.example.trailtales.controllers;
 
 
-import com.example.trailtales.models.Park;
+import com.example.trailtales.models.Location;
 import org.springframework.ui.Model;
-import com.example.trailtales.services.ParkService;
+import com.example.trailtales.services.LocationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -14,50 +14,50 @@ import java.util.Optional;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/admin/parks")
-public class AdminParkController {
+@RequestMapping("/admin/locations")
+public class AdminLocationController {
 
-private final ParkService parkService;
+private final LocationService locationService;
 
 @GetMapping
-    public String listParks(Model model){
-    model.addAttribute("parks", parkService.findAll());
-    return "admin/parks";
+    public String listLocations(Model model){
+    model.addAttribute("locations", locationService.findAll());
+    return "admin/locations";
 }
 
 
     @GetMapping("/{id}")
-    public String viewParkDetails(
+    public String viewLocationDetails(
             @PathVariable Integer id,
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        Optional<Park> park = parkService.getParkById(id);
+        Optional<Location> location = locationService.getLocationById(id);
 
-        if (park.isEmpty()) {
+        if (location.isEmpty()) {
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
-                    "park not found with id: " + id
+                    "location not found with id: " + id
             );
 
-            return "redirect:/admin/parks";
+            return "redirect:/admin/locations";
         }
 
-        model.addAttribute("park", park.get());
+        model.addAttribute("location", location.get());
 
-        return "admin/park-details";
+        return "admin/location-details";
     }
 
     @GetMapping("/create")
-    public String showCreateParkForm(Model model) {
-        model.addAttribute("park", new Park());
-        return "admin/park-form";
+    public String showCreateLocationForm(Model model) {
+        model.addAttribute("location", new Location());
+        return "admin/location-form";
     }
 
 
     @PostMapping
-    public String createPark(
-            @ModelAttribute("park") Park park,
+    public String createLocation(
+            @ModelAttribute("location") Location location,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
@@ -67,109 +67,109 @@ private final ParkService parkService;
                     "errorMessage",
                     "Please check the form values and try again."
             );
-            return "admin/park-form";
+            return "admin/location-form";
         }
 
         try {
-            parkService.createPark(park);
+            locationService.createLocation(location);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
-                    "Park created successfully."
+                    "Location created successfully."
             );
 
-            return "redirect:/admin/parks";
+            return "redirect:/admin/locations";
 
         } catch (IllegalArgumentException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
 
-            return "admin/park-form";
+            return "admin/location-form";
         }
     }
 
 
     @GetMapping("/{id}/edit")
-    public String showEditParkForm(
+    public String showEditLocationForm(
             @PathVariable Integer id,
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        Optional<Park> park = parkService.getParkById(id);
+        Optional<Location> location = locationService.getLocationById(id);
 
-        if (park.isEmpty()) {
+        if (location.isEmpty()) {
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
-                    "Park not found with ID: " + id
+                    "Location not found with ID: " + id
             );
 
-            return "redirect:/admin/parks";
+            return "redirect:/admin/locations";
         }
 
-        model.addAttribute("park", park.get());
+        model.addAttribute("location", location.get());
         model.addAttribute("editMode", true);
-        model.addAttribute("parkId", id);
+        model.addAttribute("locationId", id);
 
-        return "admin/park-form";
+        return "admin/location-form";
     }
 
 
     @PostMapping("/{id}/edit")
-    public String updatePark(
+    public String updateLocation(
             @PathVariable Integer id,
-            @ModelAttribute("park") Park park,
+            @ModelAttribute("location") Location location,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        if (parkService.getParkById(id).isEmpty()) {
+        if (locationService.getLocationById(id).isEmpty()) {
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
-                    "Park not found with ID: " + id
+                    "Location not found with ID: " + id
             );
-            return "redirect:/admin/parks";
+            return "redirect:/admin/locations";
         }
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("editMode", true);
-            model.addAttribute("parkId", id);
+            model.addAttribute("locationId", id);
             model.addAttribute(
                     "errorMessage",
                     "Please check the form values and try again."
             );
-            return "admin/park-form";
+            return "admin/location-form";
         }
 
         try {
-            parkService.updatePark(id, park);
+            locationService.updateLocation(id, location);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
-                    "Park updated successfully."
+                    "Location updated successfully."
             );
 
-            return "redirect:/admin/parks";
+            return "redirect:/admin/locations";
 
         } catch (IllegalArgumentException exception) {
             model.addAttribute("editMode", true);
-            model.addAttribute("parkId", id);
+            model.addAttribute("locationId", id);
             model.addAttribute("errorMessage", exception.getMessage());
 
-            return "admin/park-form";
+            return "admin/location-form";
         }
     }
 
 
     @PostMapping("/{id}/delete")
-    public String deletePark(
+    public String deleteLocation(
             @PathVariable Integer id,
             RedirectAttributes redirectAttributes) {
 
         try {
-            parkService.deletePark(id);
+            locationService.deleteLocation(id);
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
-                    "Park deleted successfully."
+                    "Location deleted successfully."
             );
 
         } catch (IllegalArgumentException exception) {
@@ -179,7 +179,7 @@ private final ParkService parkService;
             );
         }
 
-        return "redirect:/admin/parks";
+        return "redirect:/admin/locations";
     }
 
 }

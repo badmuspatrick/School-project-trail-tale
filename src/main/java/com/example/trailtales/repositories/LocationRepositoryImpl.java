@@ -1,29 +1,26 @@
 
 package com.example.trailtales.repositories;
 
-import com.example.trailtales.models.Park;
+import com.example.trailtales.models.Location;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
-import java.sql.PreparedStatement;
-import java.sql.Statement;
+
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class ParkRepositoryImpl implements ParkRepository {
+public class LocationRepositoryImpl implements LocationRepository {
 
     private final JdbcTemplate jdbc;
-    private final RowMapper<Park> parkMapper;
+    private final RowMapper<Location> locationMapper;
 
-    public ParkRepositoryImpl(JdbcTemplate jdbc) {
+    public LocationRepositoryImpl(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
 
-        this.parkMapper = (rs, rowNumber) -> new Park(
+        this.locationMapper = (rs, rowNumber) -> new Location(
                 rs.getInt("id"),
                 rs.getString("name"),
                 rs.getString("location"),
@@ -35,19 +32,21 @@ public class ParkRepositoryImpl implements ParkRepository {
     }
 
     @Override
-    public List<Park> findAll() {
+    public List<Location> findAll() {
         String sql = """
                 SELECT id, name, location, description,
                        image_path, latitude, longitude
-                FROM parks
+                FROM locations
                 ORDER BY id
                 """;
 
-        return jdbc.query(sql, parkMapper);
+        return jdbc.query(sql, locationMapper);
     }
 
+    //chatgpt was used here to help me if the location doesnt exist
+    //what am i supposed to return
     @Override
-    public Optional<Park> findById(Integer id) {
+    public Optional<Location> findById(Integer id) {
         if (id == null) {
             return Optional.empty();
         }
@@ -55,13 +54,13 @@ public class ParkRepositoryImpl implements ParkRepository {
         String sql = """
                 SELECT id, name, location, description,
                        image_path, latitude, longitude
-                FROM parks
+                FROM locations
                 WHERE id = ?
                 """;
 
         try {
-            Park park = jdbc.queryForObject(sql, parkMapper, id);
-            return Optional.ofNullable(park);
+            Location location = jdbc.queryForObject(sql, locationMapper, id);
+            return Optional.ofNullable(location);
 
         } catch (EmptyResultDataAccessException exception) {
             return Optional.empty();
@@ -69,21 +68,21 @@ public class ParkRepositoryImpl implements ParkRepository {
     }
 
     @Override
-    public Park save(Park park) {
+    public Location save(Location location) {
 
-        if (park.getId() == null) {
-            insert(park);
+        if (location.getId() == null) {
+            insert(location);
         } else {
-            update(park);
+            update(location);
         }
 
-        return park;
+        return location;
     }
 
-    private void insert(Park park) {
+    private void insert(Location location) {
 
         String sql = """
-            INSERT INTO parks
+            INSERT INTO locations
                 (name, location, description,
                  image_path, latitude, longitude)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -91,20 +90,20 @@ public class ParkRepositoryImpl implements ParkRepository {
 
         jdbc.update(
                 sql,
-                park.getName(),
-                park.getLocation(),
-                park.getDescription(),
-                park.getImagePath(),
-                park.getLatitude(),
-                park.getLongitude()
+                location.getName(),
+                location.getLocation(),
+                location.getDescription(),
+                location.getImagePath(),
+                location.getLatitude(),
+                location.getLongitude()
         );
     }
 
 
-    private void update(Park park) {
+    private void update(Location location) {
 
         String sql = """
-            UPDATE parks
+            UPDATE locations
             SET name = ?,
                 location = ?,
                 description = ?,
@@ -116,21 +115,21 @@ public class ParkRepositoryImpl implements ParkRepository {
 
         jdbc.update(
                 sql,
-                park.getName(),
-                park.getLocation(),
-                park.getDescription(),
-                park.getImagePath(),
-                park.getLatitude(),
-                park.getLongitude(),
-                park.getId()
+                location.getName(),
+                location.getLocation(),
+                location.getDescription(),
+                location.getImagePath(),
+                location.getLatitude(),
+                location.getLongitude(),
+                location.getId()
         );
     }
 
     @Override
-    public void delete(Park park) {
+    public void delete(Location location) {
 
-        String sql = "DELETE FROM parks WHERE id = ?";
+        String sql = "DELETE FROM locations WHERE id = ?";
 
-        jdbc.update(sql, park.getId());
+        jdbc.update(sql, location.getId());
     }
 }

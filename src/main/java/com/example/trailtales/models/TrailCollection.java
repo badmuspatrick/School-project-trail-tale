@@ -17,7 +17,10 @@ public class TrailCollection {
     private Integer id;
 
     private String name;
+    private String description;
+    private String imagePath;
     private Integer collectedCount;
     private Integer totalCount;
-    private List<Waymarker> collectedWaymarkers;
+    // Every waymarker on the trail, with whether the user has collected it
+    private List<TrailWaymarkerProgress> waymarkers;
 }

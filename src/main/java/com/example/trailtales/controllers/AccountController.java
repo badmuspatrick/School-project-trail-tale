@@ -2,12 +2,10 @@ package com.example.trailtales.controllers;
 
 import com.example.trailtales.models.RegistrationForm;
 import com.example.trailtales.models.TrailCollection;
-import com.example.trailtales.models.Waymarker;
 import com.example.trailtales.repositories.WaymarkerCollectionRepository;
 import com.example.trailtales.services.PointsService;
 import com.example.trailtales.services.SignUpService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.example.trailtales.models.WaymarkerIssueType;
 import com.example.trailtales.security.TrailTalesUserDetails;
@@ -20,7 +18,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.ServletException;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Controller
@@ -96,11 +93,10 @@ public class AccountController {
         List<TrailCollection> trailCollections =
                 waymarkerCollectionRepository.findCollectedTrails(currentUser.getProfile().id());
 
-        // Builds the full list of collected waymarkers from each trail, belonging to the current user
+        // Adds every waymarker on each trail, marking the ones the current user has collected
         for (TrailCollection trailCollection : trailCollections) {
-            List<Waymarker> waymarkerList = waymarkerCollectionRepository.findUserWaymarkerCollectedFromTrail(currentUser.getProfile().id(), trailCollection.getId());
-
-            trailCollection.setCollectedWaymarkers(waymarkerList);
+            trailCollection.setWaymarkers(waymarkerCollectionRepository.findTrailWaymarkersWithProgress(
+                    currentUser.getProfile().id(), trailCollection.getId()));
         }
 
         model.addAttribute("userProfile", currentUser.getProfile());
