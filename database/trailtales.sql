@@ -82,11 +82,6 @@ ALTER TABLE users
         FOREIGN KEY (location_id) REFERENCES locations(id)
             ON DELETE RESTRICT;
 
-ALTER TABLE users
-    ADD CONSTRAINT fk_users_location
-        FOREIGN KEY (location_id) REFERENCES locations(id)
-            ON DELETE RESTRICT;
-
 CREATE TABLE trails (
     id INT NOT NULL AUTO_INCREMENT,
     location_id INT NOT NULL,
@@ -235,7 +230,7 @@ CREATE TABLE parks
 );
 
 CREATE TABLE IF NOT EXISTS user_trail_sessions (
-    user_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
     trail_id INT NOT NULL,
     started_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
