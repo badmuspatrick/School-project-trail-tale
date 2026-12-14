@@ -9,9 +9,11 @@ import com.example.trailtales.repositories.WaymarkerRepository;
 import com.example.trailtales.repositories.WaymarkerViewRepository;
 import com.example.trailtales.security.TrailTalesUserDetails;
 import com.example.trailtales.services.PointsService;
+import com.example.trailtales.services.WaymarkerScanService;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,9 +30,11 @@ public class WaymarkerControllerTests {
     private final WaymarkerController waymarkerController;
     private final WaymarkerViewRepository waymarkerViewRepository = mock(WaymarkerViewRepository.class);
     private final WaymarkerCollectionRepository waymarkerCollectionRepository = mock(WaymarkerCollectionRepository.class);
+    private final WaymarkerScanService waymarkerScanService = mock(WaymarkerScanService.class);
 
     public WaymarkerControllerTests() {
-        waymarkerController = new WaymarkerController(waymarkerRepository, waymarkerViewRepository, waymarkerCollectionRepository);
+        waymarkerController = new WaymarkerController(waymarkerRepository, waymarkerViewRepository,
+                waymarkerCollectionRepository, waymarkerScanService);
     }
 
     @Test
@@ -178,5 +182,76 @@ public class WaymarkerControllerTests {
         String codeResponse = waymarkerController.codeToWaymarker("http://localhost:8080/waymarker/ABC123");
 
         assertEquals("ABC123", codeResponse);
+    }
+
+    // ---------- Story #98: Record scans per waymarker ----------
+
+    @Test
+    void guestScanOfQrCodeIsRecorded() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+
+        // null means nobody is logged in
+        waymarkerController.showWaymarker("ABC123", new ConcurrentModel(), null);
+
+        verify(waymarkerScanService).recordScan(1, null);
+    }
+
+    @Test
+    void loggedInScanOfQrCodeIsRecordedWithTheUser() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+        oakTree.setAccessCode("ABC123");
+
+        UserProfile profile = new UserProfile(7L, "testuser", UserType.CHILD, new UserStats(0));
+        TrailTalesUserDetails currentUser = new TrailTalesUserDetails(profile, "password", true, new String[]{"USER"});
+
+        when(waymarkerRepository.findWaymarkerByAccessCode("ABC123")).thenReturn(Optional.of(oakTree));
+        when(waymarkerCollectionRepository.hasCollectedWaymarker(7L, 1)).thenReturn(true);
+
+        waymarkerController.showWaymarker("ABC123", new ConcurrentModel(), currentUser);
+
+        verify(waymarkerScanService).recordScan(1, currentUser);
+    }
+
+    @Test
+    void unknownCodeIsNotRecordedAsAScan() {
+        when(waymarkerRepository.findWaymarkerByAccessCode("NOPE")).thenReturn(Optional.empty());
+
+        waymarkerController.showWaymarker("NOPE", new ConcurrentModel(), null);
+
+        verifyNoInteractions(waymarkerScanService);
+    }
+
+    @Test
+    void openingWaymarkerFromTheMenusIsNotAScan() {
+        Waymarker oakTree = new Waymarker();
+        oakTree.setId(1);
+
+        when(waymarkerViewRepository.findById(1)).thenReturn(Optional.of(oakTree));
+
+        waymarkerController.viewWaymarker(1, new ConcurrentModel());
+
+        verifyNoInteractions(waymarkerScanService);
+    }
+
+    // Task #102: the child description is sent to the page as missions for the Child Mode game
+    @Test
+    void childDescriptionIsSentToThePageAsMissions() {
+        Waymarker duckPond = new Waymarker();
+        duckPond.setId(2);
+        duckPond.setDescription("Watch the pond. Can you spot a duck? Tell someone what you saw.");
+
+        when(waymarkerViewRepository.findById(2)).thenReturn(Optional.of(duckPond));
+
+        ConcurrentModel model = new ConcurrentModel();
+        waymarkerController.viewWaymarker(2, model);
+
+        List<?> missions = (List<?>) model.getAttribute("childMissions");
+        assertEquals(2, missions.size());
+        assertEquals(PointsService.POINTS_PER_CHILD_MISSION, model.getAttribute("pointsPerMission"));
     }
 }

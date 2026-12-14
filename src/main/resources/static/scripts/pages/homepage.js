@@ -1,3 +1,7 @@
+// The map and the pins currently shown on it (set in initialiseHomepage and createBrowserSync)
+let homepageMap = null;
+let currentMarkers = null;
+
 // Latest results from the browse panel (components/browser.js). Kept so they can be applied
 // once the map has finished loading, if the panel reports its results first.
 let latestBrowserItems = null;
@@ -48,18 +52,26 @@ function createBrowserSync(map, initialMarkers, waymarkers) {
         if (key === previousKey) return;
         previousKey = key;
 
+        clearTrailRoute(map); // Clear the selected trail when the browser reuilds the marker layer
         map.removeLayer(markers);
         markers = plotWaymarkers(map, visibleWaymarkers); // also zooms to fit the new pins
+        currentMarkers = markers;
     };
 }
 
 async function initialiseHomepage() {
     const map = initialiseMap();
 
+    // Set up the "Show my location" button (components/location.js)
+    initialiseLocation(map);
+
     try {
         const waymarkers = await loadWaymarkers();
 
         const markers = plotWaymarkers(map, waymarkers);
+
+        homepageMap = map;
+        currentMarkers = markers;
 
         showBrowserResultsOnMap = createBrowserSync(map, markers, waymarkers);
         if (latestBrowserItems) showBrowserResultsOnMap(latestBrowserItems);
@@ -70,3 +82,87 @@ async function initialiseHomepage() {
 }
 
 initialiseHomepage();
+
+// ---------- Story 83: selecting an item in the browser focuses on its pin in the map ----------
+
+// components/browser.js sends this event (a "CustomEvent") when a result is clicked
+// (or chosen with the Enter key). event.detail holds the clicked item, for example:
+//   { type: "trail", data: { id: 1, name: "Bute Trail", ... } }
+// Resources used:
+//   https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent
+//   https://developer.mozilla.org/en-US/docs/Web/Events/Creating_and_triggering_events
+// "event => { ... }" is an arrow function, a shorter way to write function (event) { ... }
+//   https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions
+document.addEventListener("trailtales:browser-select", event => {
+    focusOnPin(event.detail);
+});
+
+// Finds the pin for a browser result:
+// - a waymarker result uses its own pin
+// - a trail result uses the pin where that trail starts
+function findPinForItem(item) {
+    let foundPin = null;
+
+    // eachLayer is a Leaflet method that runs the function once for every pin in the group
+    // Resource used: https://leafletjs.com/reference-1.9.4.html#layergroup-eachlayer
+    currentMarkers.eachLayer(marker => {
+        // The waymarker we stored on the pin in plotWaymarkers (components/map.js)
+        const waymarker = marker.waymarker;
+
+        if (item.type === "waymarker" && waymarker.id === item.data.id) {
+            foundPin = marker;
+        }
+
+        if (item.type === "trail") {
+            // for...of goes through each trail in the list, one at a time
+            // Resource used: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of
+            for (const trail of waymarker.startingTrails) {
+                if (trail.id === item.data.id) {
+                    foundPin = marker;
+                }
+            }
+        }
+    });
+
+    return foundPin;
+}
+
+// Moves the map to the pin and opens its popup
+function focusOnPin(item) {
+    // The map may still be loading
+    if (homepageMap === null || currentMarkers === null) {
+        return;
+    }
+
+    const pin = findPinForItem(item);
+
+    if (pin === null) {
+        return;
+    }
+
+    // Leaflet methods used here:
+    // - getLatLng() gets the pin's position (latitude and longitude)
+    //   https://leafletjs.com/reference-1.9.4.html#marker-getlatlng
+    // - flyTo() moves the map there with an animation.
+    //   16 is the zoom level (higher means closer) and duration is in seconds.
+    //   https://leafletjs.com/reference-1.9.4.html#map-flyto
+    // - openPopup() opens the pin's information card
+    //   https://leafletjs.com/reference-1.9.4.html#layer-openpopup
+    homepageMap.flyTo(pin.getLatLng(), 16, { duration: 0.5 });
+    pin.openPopup();
+
+    // Ask for the user's location so the popup can show the distance (components/location.js)
+    requestLocationForDistance();
+
+    // For a trail, show the trail's card in the popup (instead of the waymarker's card),
+    // so "View details" opens the trail's page.
+    // getPopup() gets the pin's Leaflet popup, and getContent() gets the HTML element we
+    // built for it in createWaymarkerPopup (components/map.js), which has showTrail().
+    // Resources used:
+    //   https://leafletjs.com/reference-1.9.4.html#layer-getpopup
+    //   https://leafletjs.com/reference-1.9.4.html#popup-getcontent
+    if (item.type === "trail") {
+        const popup = pin.getPopup().getContent();
+        popup.showTrail(item.data.id);
+    }
+}

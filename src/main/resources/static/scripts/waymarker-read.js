@@ -75,5 +75,7 @@
 
     stopButton.addEventListener('click', stopReading);
     toggle.addEventListener('change', stopReading);
+    // Child Mode can also be switched from the header, which does not fire the switch's change event
+    document.addEventListener('trailtales:childmode', stopReading);
     window.addEventListener('pagehide', stopReading);
 })();
