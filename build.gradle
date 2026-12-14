@@ -36,6 +36,7 @@ dependencies {
 	testAnnotationProcessor 'org.projectlombok:lombok'
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
 	runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
+	implementation 'net.sf.geographiclib:GeographicLib-Java:2.1'
 }
 
 tasks.named('test') {
