@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="waymarkerReportList">
+    <p th:if="${reportLoadError}" th:text="${reportLoadError}">There was an issue loading the report counts.</p>
+    <p th:if="${resolveSuccess}" th:text="${resolveSuccess}">Issues successfully resolved.</p>
+    <p th:if="${resolveError}" th:text="${resolveError}">Something went wrong, please try again.</p>
+    <ul>
+        <li th:each="reportCount : ${reportCounts}">
+            <span th:text="|${reportCount.waymarkerName} - ${reportCount.accessCode}: ${reportCount.totalReportCount} active report(s) (${reportCount.damagedReportCount} damaged, ${reportCount.missingReportCount} missing)|"></span>
+            <span th:if="${reportCount.totalReportCount} >= 3">⚠ Waymarker has substantial reports, please review. ⚠</span>
+            <form th:action="@{/admin/resolve-issues/{id}(id=${reportCount.waymarkerId})}" method="post">
+                <button type="submit">Mark as Resolved</button>
+            </form>
+        </li>
+    </ul>
+</div>
+</body>
+</html>

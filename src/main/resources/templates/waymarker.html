@@ -62,6 +62,13 @@
         </p>
     </div>
 
+    <!-- Error alert to display when a user is not within proximity of a waymarker when they try to access it. -->
+    <div class="waymarker-messages" th:if="${proximityError}">
+        <p class="message message-error" th:if="${proximityError}" role="alert">
+            <span class="message-text" th:text="${proximityError}">You must be near this waymarker when you scan it to collect it.</span>
+        </p>
+    </div>
+
     <!-- Child Mode switch and read aloud. The switch stays in step with the header's Child Mode button. -->
     <div class="waymarker-tools">
         <label class="version-switch">

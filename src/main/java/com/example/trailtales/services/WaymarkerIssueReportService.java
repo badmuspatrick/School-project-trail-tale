@@ -1,10 +1,6 @@
 package com.example.trailtales.services;
 
-import com.example.trailtales.models.IssueReportStatus;
-import com.example.trailtales.models.UserProfile;
-import com.example.trailtales.models.WaymarkerIssueReport;
-import com.example.trailtales.models.WaymarkerIssueReportResult;
-import com.example.trailtales.models.WaymarkerIssueType;
+import com.example.trailtales.models.*;
 import com.example.trailtales.repositories.WaymarkerIssueReportRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -41,15 +37,28 @@ public class WaymarkerIssueReportService {
                         "No waymarker was found for that access code."
                 ));
 
-        if (repository.hasActiveReport(waymarkerId, issueType)) {
+        if (repository.hasActiveReportByUser(waymarkerId, reporter.id(), issueType)) {
             return WaymarkerIssueReportResult.ALREADY_REPORTED;
         }
 
-        repository.save(waymarkerId, reporter.id(), issueType);
-        return WaymarkerIssueReportResult.CREATED;
+        // Edited by RC: Allow waymarkers to have multiple reports, so waymarkers with issues can be sorted
+        // by priority
+        boolean hasReport = repository.hasActiveReport(waymarkerId, issueType);
+
+        if (hasReport) {
+            repository.save(waymarkerId, reporter.id(), issueType);
+            return WaymarkerIssueReportResult.ALREADY_REPORTED;
+        } else {
+            repository.save(waymarkerId, reporter.id(), issueType);
+            return WaymarkerIssueReportResult.CREATED;
+        }
     }
 
     public List<WaymarkerIssueReport> findReports(IssueReportStatus status) {
         return repository.findByStatus(status);
     }
+
+    public List<WaymarkerIssueReportCount> findReportCounts() {return repository.findReportCountsByWaymarker();}
+
+    public void resolveWaymarkerIssues(int waymarkerId) {repository.resolveAllWaymarkerIssues(waymarkerId);}
 }

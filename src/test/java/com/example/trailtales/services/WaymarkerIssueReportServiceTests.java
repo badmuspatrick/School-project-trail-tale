@@ -10,10 +10,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class WaymarkerIssueReportServiceTests {
 
@@ -37,7 +36,7 @@ class WaymarkerIssueReportServiceTests {
                 reporter
         );
 
-        org.junit.jupiter.api.Assertions.assertEquals(
+        assertEquals(
                 WaymarkerIssueReportResult.CREATED,
                 result
         );
@@ -45,7 +44,7 @@ class WaymarkerIssueReportServiceTests {
     }
 
     @Test
-    void doesNotCreateDuplicateActiveReport() {
+    void createsNewActiveReportWhenOneExists() {
         when(repository.findWaymarkerIdByAccessCode("ABC123"))
                 .thenReturn(Optional.of(3));
         when(repository.hasActiveReport(3, WaymarkerIssueType.DAMAGED))
@@ -57,10 +56,31 @@ class WaymarkerIssueReportServiceTests {
                 reporter
         );
 
-        org.junit.jupiter.api.Assertions.assertEquals(
+        assertEquals(
                 WaymarkerIssueReportResult.ALREADY_REPORTED,
                 result
         );
+        verify(repository).save(3, 7L, WaymarkerIssueType.DAMAGED);
+    }
+
+    @Test
+    void newReportRefusedOfSameTypeBySameUser() {
+        when(repository.findWaymarkerIdByAccessCode("ABC123"))
+                .thenReturn(Optional.of(3));
+        when(repository.hasActiveReportByUser(3, 7L, WaymarkerIssueType.DAMAGED))
+                .thenReturn(true);
+
+        WaymarkerIssueReportResult result = service.submitReport(
+                "ABC123",
+                WaymarkerIssueType.DAMAGED,
+                reporter
+        );
+
+        assertEquals(
+                WaymarkerIssueReportResult.ALREADY_REPORTED,
+                result
+        );
+        verify(repository, never()).save(3, 7L, WaymarkerIssueType.DAMAGED);
     }
 
     @Test

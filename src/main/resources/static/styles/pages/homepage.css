@@ -53,6 +53,11 @@ body {
     z-index: 20;
 }
 
+#trail-browser[hidden],
+#active-trail-panel[hidden] {
+    display: none;
+}
+
 /* Mobile: the browser becomes a bottom sheet and the scan button sits on top of it */
 @media (max-width: 768px) {
     #browser-component {
@@ -66,12 +71,13 @@ body {
         transition: max-height 0.25s ease;
     }
 
-    #browser-component:has(.is-expanded) {
+    #browser-component:has(> .is-expanded:not([hidden])) {
         max-height: 88%;
     }
 
     /* Leave room under the list for the Scan Waymarker button */
-    #trail-browser {
+    #trail-browser,
+    #active-trail-panel {
         padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
     }
 
