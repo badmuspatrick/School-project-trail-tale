@@ -1,6 +1,6 @@
 package com.example.trailtales.repositories;
 
-import com.example.trailtales.models.RegistrationForm;
+import com.example.trailtales.models.*;
 import com.example.trailtales.security.DatabaseUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
+import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
@@ -68,6 +69,43 @@ public class AccountRepository {
                 """;
 
         jdbc.update(sql, username, roleName);
+    }
+
+    // Not new code. Moved from DatabaseUserDetailsService
+
+    public List<Account> findAccountsByUsername(String username) {
+        // Retrieve the database row and create an application profile before
+        // creating Spring Security's UserDetails object.
+        String userSql = """
+                SELECT u.user_id, u.username, u.password, u.enabled, u.must_change_password, ug.name AS user_type
+                FROM users u
+                JOIN user_groups ug ON ug.group_id = u.group_id
+                WHERE u.username = ?
+                """;
+
+        return jdbc.query(userSql, (rs, rowNumber) -> new Account(
+                new UserProfile(
+                        rs.getLong("user_id"),
+                        rs.getString("username"),
+                        UserType.valueOf(rs.getString("user_type")),
+                        new UserStats(0)
+                ),
+                rs.getString("password"),
+                rs.getBoolean("enabled"),
+                rs.getBoolean("must_change_password")
+        ), username);
+    }
+
+    public List<String> findRolesByUsername(String username) {
+        // Query string for retrieving user's roles.
+        String roleSql = """
+                SELECT roles.name
+                FROM roles
+                JOIN user_roles ON roles.role_id = user_roles.role_id
+                JOIN users ON user_roles.user_id = users.user_id
+                WHERE users.username = ?""";
+
+        return jdbc.queryForList(roleSql, String.class,username);
     }
 
 }

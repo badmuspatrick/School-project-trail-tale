@@ -79,7 +79,6 @@ CREATE TABLE locations (
 ) ENGINE = InnoDB;
 
 ALTER TABLE users
-    ADD COLUMN must_change_password BOOLEAN NOT NULL DEFAULT FALSE;
     ADD CONSTRAINT fk_users_location
         FOREIGN KEY (location_id) REFERENCES locations(id)
             ON DELETE RESTRICT;
