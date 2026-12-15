@@ -173,7 +173,7 @@ public class BrowseTrailRepository {
             String name,
             String description,
             String locationName,
-            String image_path
+            String imagePath
     ) {}
     // id and name are used by the admin trails page; location, waymarkerCount and imagePath
     // are used by the homepage panel (GET /api/trails)
