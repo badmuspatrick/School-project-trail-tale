@@ -12,6 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.doThrow;
 
+//chatgpt helped with this test
 @ExtendWith(MockitoExtension.class)
 class AdminLocationControllerTest {
 

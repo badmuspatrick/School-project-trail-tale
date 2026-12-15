@@ -132,4 +132,18 @@ public class LocationRepositoryImpl implements LocationRepository {
 
         jdbc.update(sql, location.getId());
     }
+
+    //chatgpt helped in preventing location deletion thats being used
+    //this finds if location is being referenced in other tables
+    @Override
+    public boolean hasRelatedRecords(Integer id) {
+        String sql = """
+        SELECT
+            EXISTS (SELECT 1 FROM users WHERE location_id = ?)
+            OR EXISTS (SELECT 1 FROM trails WHERE location_id = ?)
+            OR EXISTS (SELECT 1 FROM waymarkers WHERE location_id = ?)
+        """;
+
+        return jdbc.queryForObject(sql, Boolean.class, id, id, id);
+    }
 }

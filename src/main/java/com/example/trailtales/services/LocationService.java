@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+/* chatgpt helped with the manual validation initially
+but im aware that i should've followed the worksheet with form validation
+ which makes this process easier, and i did so with waymarkers management*/
 @Service
 @RequiredArgsConstructor
 public class LocationService {
@@ -57,6 +60,8 @@ public class LocationService {
         return locationRepository.save(existingLocation);
     }
 
+    //chatgpt helped create this method to make sure
+    //a location being referenced by others cannot be deleted
     @Transactional
     public void deleteLocation(Integer id) {
         if (id == null) {
@@ -68,6 +73,11 @@ public class LocationService {
                         new IllegalArgumentException("location not found with id: " + id)
                 );
 
+        if (locationRepository.hasRelatedRecords(id)) {
+            throw new IllegalArgumentException(
+                    "Cannot delete this location because it is still in use."
+            );
+        }
         locationRepository.delete(existingLocation);
     }
 

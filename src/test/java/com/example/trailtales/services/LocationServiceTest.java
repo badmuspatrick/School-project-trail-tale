@@ -16,6 +16,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+// chatgpt helped with the making of the tests
+
 @ExtendWith(MockitoExtension.class)
 class LocationServiceTest {
 

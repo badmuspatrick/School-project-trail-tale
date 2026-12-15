@@ -21,8 +21,10 @@
     <h1>Manage Locations</h1>
 
     <p>
+        <a th:href="@{/admin}">Back to Admin page</a>
+        <a th:href="@{/admin/waymarkers}">Manage Waymarkers</a>
         <a th:href="@{/admin/locations/create}">Add Location</a>
-        <a th:href="@{/admin/waymarkers/create}">Add Waymarker</a>
+
     </p>
 
     <p th:if="${errorMessage != null}"

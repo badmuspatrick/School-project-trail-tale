@@ -14,4 +14,6 @@ public interface LocationRepository {
     Location save(Location location);
 
     void delete(Location location);
+
+    boolean hasRelatedRecords(Integer id);
 }

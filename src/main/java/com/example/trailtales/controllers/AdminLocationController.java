@@ -54,7 +54,9 @@ private final LocationService locationService;
         return "admin/location-form";
     }
 
-
+    /*chatgpt helped me handle the errors throughout,
+     because of the manual validation i used in the LocationService
+     */
     @PostMapping
     public String createLocation(
             @ModelAttribute("location") Location location,

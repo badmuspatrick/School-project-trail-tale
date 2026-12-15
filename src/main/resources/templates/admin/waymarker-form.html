@@ -79,7 +79,8 @@
                    th:field="*{latitude}"
                    min="-90"
                    max="90"
-                   step="any">
+                   step="any"
+                required>
             <p th:if="${#fields.hasErrors('latitude')}"
                th:errors="*{latitude}"
                role="alert">
@@ -93,7 +94,9 @@
                    th:field="*{longitude}"
                    min="-180"
                    max="180"
-                   step="any">
+                   step="any"
+                    required>
+
             <p th:if="${#fields.hasErrors('longitude')}"
                th:errors="*{longitude}"
                role="alert">

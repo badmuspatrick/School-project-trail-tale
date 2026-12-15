@@ -61,6 +61,30 @@ public class WaymarkerRepository {
         });
     }
 
+    public List<Waymarker> findByLocationId(Long locationId) {
+        String sql = """
+        SELECT id, name, description, access_code,
+               latitude, longitude, image_path
+        FROM waymarkers
+        WHERE location_id = ?
+        ORDER BY id
+        """;
+
+        return jdbc.query(sql, (rs, rowNum) -> {
+            Waymarker waymarker = new Waymarker();
+
+            waymarker.setId(rs.getInt("id"));
+            waymarker.setName(rs.getString("name"));
+            waymarker.setDescription(rs.getString("description"));
+            waymarker.setAccessCode(rs.getString("access_code"));
+            waymarker.setLatitude(rs.getObject("latitude", Double.class));
+            waymarker.setLongitude(rs.getObject("longitude", Double.class));
+            waymarker.setImagePath(rs.getString("image_path"));
+
+            return waymarker;
+        }, locationId);
+    }
+
     public List<Waymarker> findAllWaymarkers() {
         List<Waymarker> waymarkerList = jdbc.query(
                 "SELECT * FROM waymarkers ORDER BY id",
@@ -167,9 +191,11 @@ public class WaymarkerRepository {
             EXISTS (SELECT 1 FROM trail_waymarkers WHERE waymarker_id = ?)
             OR EXISTS (SELECT 1 FROM waymarker_issue_reports WHERE waymarker_id = ?)
             OR EXISTS (SELECT 1 FROM user_waymarker_collections WHERE waymarker_id = ?)
+            OR EXISTS (SELECT 1 FROM waymarker_scans WHERE waymarker_id = ?)
+            OR EXISTS (SELECT 1 FROM child_challenge_completions WHERE waymarker_id = ?)
         """;
 
-        return jdbc.queryForObject(sql, Boolean.class, id, id, id);
+        return jdbc.queryForObject(sql, Boolean.class, id, id, id, id, id);
 
     }
     public void deleteById(Integer id) {

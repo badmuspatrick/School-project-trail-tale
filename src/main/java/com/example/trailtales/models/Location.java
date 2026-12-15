@@ -7,7 +7,6 @@ import lombok.*;
 @AllArgsConstructor
 public class Location {
 
-    @Setter(AccessLevel.NONE)
     private Integer id;
 
     private String name;

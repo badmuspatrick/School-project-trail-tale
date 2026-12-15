@@ -21,8 +21,8 @@
     <h1>Manage Waymarkers</h1>
 
     <p>
-
-        <a th:href="@{/admin/locations}">Back to Locations</a>
+        <a th:href="@{/admin}">Back to Admin page</a>
+        <a th:href="@{/admin/locations}">Manage Locations</a>
         <a th:href="@{/admin/waymarkers/create}">Add Waymarker</a>
     </p>
 
@@ -35,11 +35,6 @@
        th:text="${successMessage}"
        role="status">
     </p>
-    <p th:if="${errorMessage}"
-       th:text="${errorMessage}"
-       role="alert">
-    </p>
-
     <p>View and manage the waymarkers on TrailTales.</p>
 
     <p th:if="${#lists.isEmpty(waymarkers)}">
