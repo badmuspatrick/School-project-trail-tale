@@ -120,6 +120,22 @@ public class AdminTrailController {
         model.addAttribute("scanCounts", waymarkerScanService.getScanCountsForTrail(id));
         return "admin-trail-details";
     }
+    @GetMapping("/{id}/edit")
+    public String showEditTrailForm(
+            @PathVariable("id") long id,
+            Authentication account,
+            Model model
+    ) {
+        long assignedLocationId = hasRole(account, "ROLE_SUPERUSER")
+                ? null
+                : requireAssignedLocation(account);
+
+        var trail = trails.findTrailForEdit(id, assignedLocationId).orElseThrow(()
+                -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trail not found"));
+
+        model.addAttribute("trail", trail);
+        return "admin-trail-edit";
+    }
 
     private Long requireAssignedLocation(Authentication account) {
         if (!hasRole(account, "ROLE_ADMIN")) {

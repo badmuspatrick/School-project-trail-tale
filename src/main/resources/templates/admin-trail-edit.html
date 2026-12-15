@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Trail | TrailTales</title>
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin-trail-form.css}">
+</head>
+<body>
+<main class="trail-create">
+    <h1>Edit Trail</h1>
+
+    <form method="post" th:action="@{/admin/trails/{id}/edit(id=${trail.id()})}">
+        <div>
+            <label for="name">Trail Name</label>
+            <input type="text" id="name" name="name"
+            th:value="${trail.name()}" maxlength="150" required>
+        </div>
+        <div>
+            <label for="description">Description</label>
+            <textarea name="description" id="description" rows="5" required
+            th:text="${trail.description()}"></textarea>
+        </div>
+        <div>
+            <label for="Location">Location</label>
+            <input type="text" id="location"
+            th:value="${trail.location()}" readonly>
+        </div>
+        <div>
+            <label for="imagePath">Image Path</label>
+            <input type="text" id="imagePath" name="imagePath"
+            th:value="${trail.imagePath()}" maxlength="255">
+        </div>
+
+        <button type="submit" disabled>Save Changes</button>
+        <a th:href="@{/admin/trails/{id}(id=${trail.id()})}">Cancel</a>
+    </form>
+
+</main>
+
+</body>
+</html>
