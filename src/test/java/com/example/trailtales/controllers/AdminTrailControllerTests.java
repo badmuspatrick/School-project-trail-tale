@@ -9,6 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
 // Tests for the "Scans per waymarker" part of the admin trail details page (story #98)
 class AdminTrailControllerTests {
@@ -82,6 +84,32 @@ class AdminTrailControllerTests {
 
         assertEquals("admin-trail-edit", page);
         assertEquals(trail, model.getAttribute("trail"));
+
+    }
+    @Test
+    void adminCanViewTrailsWithinAssignedLocation() {
+
+        List<BrowseTrailRepository.TrailSummary> trailList = List.of(
+                new BrowseTrailRepository.TrailSummary(
+                        1L, "Bute Trail", "Cardiff", 3L, "/images/bute.jpg"),
+                new BrowseTrailRepository.TrailSummary(
+                        2L, "CastellCoch", "Cardiff", 4L, "/images/coch.jpg"),
+                new BrowseTrailRepository.TrailSummary(
+                        3L, "Cardiff Castle", "Cardiff", 2L, "/images/castle.jpg")
+        );
+        when(trails.findAssignedLocationId("admin"))
+                .thenReturn(Optional.of(1L));
+        when(trails.findLocationId(1L))
+                .thenReturn(trailList);
+
+        ConcurrentModel model = new ConcurrentModel();
+
+        String page = controller.listTrails(admin, model);
+
+        assertEquals("admin-trails", page);
+        assertEquals(trailList, model.getAttribute("trails"));
+
+        verify(trails).findLocationId(1L);
 
     }
 }
