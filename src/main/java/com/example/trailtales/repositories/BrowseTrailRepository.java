@@ -147,7 +147,7 @@ public class BrowseTrailRepository {
         }, keyHolder);
         return keyHolder.getKey().longValue();
     }
-    public Optional<TrailForEdit> findTrailForEdit(long trailId, long assignedLocationId) {
+    public Optional<TrailForEdit> findTrailForEdit(long trailId, Long assignedLocationId) {
         String sql = """
                 SELECT t.id, t.name, t.description, l.name AS location_name, t.image_path
                 FROM trails t
