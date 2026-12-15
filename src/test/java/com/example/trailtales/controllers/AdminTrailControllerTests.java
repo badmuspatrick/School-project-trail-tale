@@ -60,4 +60,28 @@ class AdminTrailControllerTests {
                 () -> controller.viewTrail(5, admin, new ConcurrentModel()));
         verifyNoInteractions(scanService);
     }
+    @Test
+    void adminCanViewExistingTrailInEditForm() {
+
+        BrowseTrailRepository.TrailForEdit trail =
+                new BrowseTrailRepository.TrailForEdit(
+                        1L,
+                        "Bute Trail",
+                        "A scenic walk through Bute Park",
+                        "Cardiff",
+                        "/images/bute-trail.png"
+                );
+        when(trails.findAssignedLocationId("admin"))
+                .thenReturn(Optional.of(1L));
+
+        when(trails.findTrailForEdit(1L, 1L))
+                .thenReturn(Optional.of(trail));
+
+        ConcurrentModel model = new ConcurrentModel();
+        String page = controller.showEditTrailForm(1L, admin, model);
+
+        assertEquals("admin-trail-edit", page);
+        assertEquals(trail, model.getAttribute("trail"));
+
+    }
 }
