@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
@@ -108,4 +109,27 @@ public class AccountRepository {
         return jdbc.queryForList(roleSql, String.class,username);
     }
 
+    // Find the stored hashed password for an enabled account that requires a password change
+    public Optional<String> findTemporaryPasswordHash(long userId) {
+        String sql = """
+                SELECT password
+                FROM users
+                WHERE user_id = ?
+                    AND enabled = TRUE
+                    AND must_change_password = TRUE""";
+        return jdbc.queryForList(sql, String.class, userId).stream().findFirst();
+    }
+
+    // Replace a temporary password and set must_change_password to false
+    public boolean replaceTemporaryPassword(long userId, String encodedPassword) {
+        String sql = """
+                UPDATE users
+                SET password = ?, must_change_password = FALSE
+                WHERE user_id = ?
+                    AND enabled = TRUE
+                    AND must_change_password = TRUE
+                """;
+        // Only first session can clear the flag
+        return jdbc.update(sql, encodedPassword, userId) == 1;
+    }
 }

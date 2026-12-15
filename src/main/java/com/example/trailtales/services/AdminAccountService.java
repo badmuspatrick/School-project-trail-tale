@@ -8,7 +8,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 // Responsible for validating admin registration and saving the account, location, and role together
@@ -39,18 +38,8 @@ public class AdminAccountService {
             errors.add(LOCATION_REQUIRED);
         }
 
-        // CHATGPT RESOURCES USED.
-        /* PROMPT: I implemented admin account creation using BCryptPasswordEncoder. The service checks that the
-        * password is present, meets minimum length, and matches the confirmation. But how would you validate
-        * a maximum length? I don't really know what a maximum length for a password should be or if that's even an issue?
-        *
-        * I was informed that BCrypt accepts up to 72 bytes of password input and to check the UTF-8 byte count before
-        * hashing so oversized passwords dont cause a validation error.
-        *
-        * Further resources used to confirm:
-        * https://docs.oracle.com/javase/tutorial/i18n/text/string.html
-        * https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#input-limits-of-bcrypt*/
-        if (password != null && password.getBytes(StandardCharsets.UTF_8).length > 72) {
+        // CHATGPT RESOURCES USED, please read in AccountCredentialValidator for full context
+        if (AccountCredentialValidator.exceedsBcryptLimit(password)) {
             errors.add("The temporary password must be at most 72 UTF-8 bytes.");
         }
 
