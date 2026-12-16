@@ -1,6 +1,44 @@
-One sentence of what we are building and why:
+# TrailTales
 
-An application to digitise and display educational trail walk leaflets for various locations in a fun and educational way.
+TrailTales is a web app that turns paper trail leaflets into interactive walks. Visitors follow a trail on a map,
+scan QR codes at each waymarker, read about what they have found, and collect points along the way. Children get
+their own version, with short missions instead of long descriptions.
+
+This was a team project for my MSc at Cardiff University. This copy is my portfolio version.
+
+**Built with:** Java 25, Spring Boot, Spring Security, Thymeleaf, JdbcTemplate, MariaDB, JavaScript, Leaflet, JUnit 5,
+Mockito and H2.
+
+## What I worked on
+
+My teammates built other parts of the app, including login and registration, QR scanning, starting a trail and most of
+the admin pages. These are the parts I worked on:
+
+- **Trail page:** a progress bar, numbered stops and a map with matching pins.
+- **Waymarker page and Child Mode:** one mission at a time, read aloud, with bonus points that can only be earned once.
+- **Location on the map:** the visitor's live GPS position, and the distance to each waymarker.
+- **Browse panel:** search and filters that update the map pins to match.
+- **Account page:** points, and the waymarkers collected on each trail.
+- **Scan counts for admins:** total scans and unique users for every waymarker at their location.
+- **Database setup:** the first version of the user and role tables, and starting MariaDB automatically.
+- **QR code problem reports:** the first version, pair programmed with a teammate.
+
+## How I used AI
+
+Claude Code wrote much of the code in the features I worked on. I chose what to build, directed and reviewed its work,
+and edited parts of it. The complex AI-generated code is marked in the comments, with my review notes. Claude also wrote
+some simpler code that isn't marked, and helped to write this section. Other AI tools are credited in the code where
+they were used.
+
+## Running it
+
+Follow the [database setup guide](database/README.md), then run:
+
+```bash
+./gradlew bootRun
+```
+
+Open <http://localhost:8080> and sign in with one of the sample accounts listed below.
 
 ## MariaDB setup
 
