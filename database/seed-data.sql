@@ -56,7 +56,11 @@ ON DUPLICATE KEY UPDATE
     group_id = VALUES(group_id);
 
 -- Story #109: two more location admins, so each one can be tested with their own location.
--- AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: these two accounts and their roles.
+-- AI-GENERATED (Claude Code, Claude Opus 5.5): these two accounts and their roles.
+-- Code review by Patrick:
+-- - I checked the column names against trailtales.sql, and that both accounts are in the role queries below.
+-- - I tested it by logging in as roathadmin and bayadmin.
+-- - Error handling: ON DUPLICATE KEY UPDATE lets the script run again without creating them twice.
 -- They use the same password hash as 'admin', so their password is also 'admin' (local testing only).
 INSERT INTO users (username, password, enabled, group_id)
 SELECT 'roathadmin',
@@ -160,7 +164,11 @@ WHERE l.name = 'Test 2 - Bristol'
 );
 
 -- Story #109: three more locations, with an admin for Roath Park and Cardiff Bay.
--- AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick.
+-- AI-GENERATED (Claude Code, Claude Opus 5.5).
+-- Code review by Patrick:
+-- - I checked the column names against trailtales.sql, and the coordinates on OpenStreetMap.
+-- - I tested that each new admin only sees the trails at their own location.
+-- - Error handling: ON DUPLICATE KEY UPDATE lets the script run again without creating them twice.
 -- These come after the Bristol insert, because Bristol gets its id (2) automatically.
 -- Coordinates looked up on OpenStreetMap: https://www.openstreetmap.org
 INSERT INTO locations
@@ -201,7 +209,11 @@ SET location_id = 4
 WHERE username = 'bayadmin';
 
 -- Story #109: one trail for each new location. Bristol already has trail 5.
--- AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick.
+-- AI-GENERATED (Claude Code, Claude Opus 5.5).
+-- Code review by Patrick:
+-- - I checked that the location ids (3, 4 and 5) match the locations above.
+-- - I tested that all three trails show on the homepage and open their own page.
+-- - Error handling: INSERT IGNORE skips trails that already exist, and a trail with no photo shows an icon in the list.
 INSERT IGNORE INTO trails (id, location_id, name, description, image_path)
 VALUES
     (6, 3,
@@ -270,7 +282,11 @@ VALUES
      NULL),
 
     -- Story #109: two waymarkers for each new location, and two for Bristol.
-    -- AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick.
+    -- AI-GENERATED (Claude Code, Claude Opus 5.5).
+    -- Code review by Patrick:
+    -- - I checked each location id, that no access code is used twice, and the coordinates on OpenStreetMap.
+    -- - I tested that the new waymarkers open, with their adult text and their Child Mode missions.
+    -- - Error handling: ON DUPLICATE KEY UPDATE lets the script run again without creating them twice.
     -- Coordinates looked up on OpenStreetMap: https://www.openstreetmap.org
     (6, 2,
      'Cabot Tower',
@@ -371,7 +387,10 @@ VALUES
     (3, 2, 1),
     (3, 3, 2),
     -- Story #109: Bristol, Roath Park, Cardiff Bay and Cathays Campus
-    -- AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick.
+    -- AI-GENERATED (Claude Code, Claude Opus 5.5).
+    -- Code review by Patrick:
+    -- - I checked that each trail and its waymarkers are at the same location, and that the order starts at 1.
+    -- - I tested that each new trail page shows its two stops in the right order.
     (5, 6, 1),
     (5, 7, 2),
     (6, 8, 1),
