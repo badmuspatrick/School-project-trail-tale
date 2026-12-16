@@ -57,8 +57,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(request -> request
                 .requestMatchers(ENDPOINTS_WHITELIST).permitAll()
                 .requestMatchers(ENDPOINTS_MEMBER).hasRole("USER")
-                .requestMatchers(ENDPOINTS_ADMIN).hasRole("ADMIN")
-                .anyRequest().authenticated())
+                        .requestMatchers(ENDPOINTS_ADMIN).hasAnyRole("ADMIN", "SUPERUSER")                .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login")
                     .defaultSuccessUrl("/index?loginSuccess", true)
                     .failureUrl("/login?error"))

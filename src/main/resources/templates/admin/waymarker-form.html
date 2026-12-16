@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Waymarker - TrailTales</title>
+
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
+
+<main>
+
+    <h1 th:text="${waymarkerId == null} ? 'Add Waymarker' : 'Edit Waymarker'">
+        Add Waymarker
+    </h1>
+
+    <p>Enter the details of the new Waymarker </p>
+    <form th:action="${waymarkerId == null} ? @{/admin/waymarkers/create} : @{/admin/waymarkers/{id}/edit(id=${waymarkerId})}"
+          th:object="${waymarker}"
+          method="post">
+
+        <div>
+            <label for="name">Waymarker Name </label>
+            <input type="text"
+                   id="name"
+                   th:field="*{name}"
+                   maxlength="150"
+                   required>
+            <p th:if="${#fields.hasErrors('name')}"
+               th:errors="*{name}"
+               role="alert">
+            </p>
+        </div>
+
+        <div>
+            <label for="description">Description</label>
+            <textarea id="description"
+                      th:field="*{description}"
+                      rows="5"></textarea>
+        </div>
+
+        <div>
+            <label for="adultDescription">Adult Description</label>
+            <textarea id="adultDescription"
+                      th:field="*{adultDescription}"
+                      rows="5"
+                      required></textarea>
+        </div>
+        <p th:if="${#fields.hasErrors('adultDescription')}"
+           th:errors="*{adultDescription}"
+           role="alert">
+        </p>
+
+        <div>
+            <label for="accessCode">Access Code</label>
+            <input type="text"
+                   id="accessCode"
+                   th:field="*{accessCode}"
+                   maxlength="20"
+                   required>
+            <p th:if="${#fields.hasErrors('accessCode')}"
+               th:errors="*{accessCode}"
+               role="alert">
+            </p>
+        </div>
+
+        <div>
+            <label for="latitude">Latitude</label>
+            <input type="number"
+                   id="latitude"
+                   th:field="*{latitude}"
+                   min="-90"
+                   max="90"
+                   step="any"
+                required>
+            <p th:if="${#fields.hasErrors('latitude')}"
+               th:errors="*{latitude}"
+               role="alert">
+            </p>
+        </div>
+
+        <div>
+            <label for="longitude">Longitude</label>
+            <input type="number"
+                   id="longitude"
+                   th:field="*{longitude}"
+                   min="-180"
+                   max="180"
+                   step="any"
+                    required>
+
+            <p th:if="${#fields.hasErrors('longitude')}"
+               th:errors="*{longitude}"
+               role="alert">
+            </p>
+        </div>
+
+        <div>
+            <label for="imagePath">Image Path</label>
+            <input type="text"
+                   id="imagePath"
+                   th:field="*{imagePath}"
+                   maxlength="255">
+            <p th:if="${#fields.hasErrors('imagePath')}"
+               th:errors="*{imagePath}"
+               role="alert">
+            </p>
+        </div>
+
+        <div>
+            <label for="locationId">Location</label>
+
+            <select id="locationId"
+                    th:field="*{locationId}"
+                    required>
+
+                <option value="">Select a Location</option>
+
+                <option th:each="location : ${locations}"
+                        th:value="${location.id}"
+                        th:text="${location.name}">
+                </option>
+            </select>
+            <p th:if="${#fields.hasErrors('locationId')}"
+               th:errors="*{locationId}"
+               role="alert">
+            </p>
+        </div>
+
+        <button type="submit"
+                th:text="${waymarkerId == null} ? 'Add Waymarker' : 'Update Waymarker'">
+            Add Waymarker
+        </button>
+        <a th:href="@{/admin/waymarkers}">Cancel</a>
+    </form>
+</main>
+
+</body>
+</html>
