@@ -1,24 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
-    <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
-    <title>Admin Panel</title>
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{styles/components/adminNav.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin.css}">
+    <title>Admin Overview</title>
 </head>
 <body>
-<header th:fragment="navigationBar" class="navigation-bar">
-<h1>
-    Admin test!
-</h1>
-<a th:href="@{/admin/generate-qr}">Generate Waymarker QR Codes</a>
-<a th:href="@{/admin/trails}">View Trails</a>
-<a th:href="@{/admin/waymarker-scans}">View Waymarker Scans</a>
-<a th:href="@{/admin/waymarker-reports}">View Waymarker Reports</a>
-</header>
+    <header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin')}"></nav>
+    <main class="admin-page">
+        <h1>
+            Admin test!
+        </h1>
+        <a th:href="@{/admin/generate-qr}">Generate Waymarker QR Codes</a>
+        <a th:href="@{/admin/trails}">View Trails</a>
+        <a th:href="@{/admin/waymarker-scans}">View Waymarker Scans</a>
+        <a th:href="@{/admin/waymarker-reports}">View Waymarker Reports</a>
+        <p th:text="${totalWaymarkers}">Total Waymarkers Text</p>
+        <p th:text="${totalScans}">Total Scans Text</p>
+        <p th:text="${firstTimeScans}">First Time Scans Text</p>
+        <p th:text="${totalIssueReports}">Waymarker IDs</p>
+    </main>
 </body>
 </html>
