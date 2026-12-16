@@ -8,16 +8,6 @@
     --hh-line: #e2e7e3;
     --hh-surface: #ffffff;
 
-    position: relative;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    height: 72px;
-    padding: 0 32px;
-    background: var(--hh-surface);
-    color: var(--hh-text);
-    border-bottom: 1px solid var(--hh-line);
     box-sizing: border-box;
 }
 

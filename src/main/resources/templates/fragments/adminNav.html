@@ -40,17 +40,17 @@
                 <span>Scans</span>
             </a>
         </li>
-        <li>
+        <li sec:authorize="hasRole('SUPERUSER')">
             <a th:href="@{/admin/locations}" class="admin-tab"
                th:classappend="${activePage == 'admin/locations'} ? 'is-active'"
                th:aria-current="${activePage == 'admin/locations'} ? 'page'">
                 <span>Locations</span>
             </a>
         </li>
-        <li>
-            <a th:href="@{/admin/register-admin}" class="admin-tab"
-               th:classappend="${activePage == 'admin/register-admin'} ? 'is-active'"
-               th:aria-current="${activePage == 'admin/register-admin'} ? 'page'">
+        <li sec:authorize="hasRole('SUPERUSER')">
+            <a th:href="@{/admin/accounts}" class="admin-tab"
+               th:classappend="${activePage == 'admin/accounts'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/accounts'} ? 'page'">
                 <span>Register New Admin</span>
             </a>
         </li>
