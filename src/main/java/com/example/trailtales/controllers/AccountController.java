@@ -42,11 +42,6 @@ public class AccountController {
         return "login";
     }
 
-    @GetMapping("/admin")
-    public String admin() {
-        return "admin";
-    }
-
     // Modified from 6. Implement User Registration Feature:
     // https://www.codejava.net/frameworks/spring-boot/user-registration-and-login-tutorial
     @PostMapping("/signup")

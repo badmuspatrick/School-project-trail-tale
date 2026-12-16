@@ -61,7 +61,7 @@ class LocationServiceTest {
         );
 
         assertEquals(
-                "location name is can't be null or empty",
+                "Location name cannot be empty.",
                 exception.getMessage()
         );
 
@@ -82,7 +82,7 @@ class LocationServiceTest {
         );
 
         assertEquals(
-                "location location can't be null or empty",
+                "Location address cannot be empty.",
                 exception.getMessage()
         );
 
@@ -108,7 +108,7 @@ class LocationServiceTest {
         );
 
         assertEquals(
-                "location not found with id: 999",
+                "Location not found with ID:" + parkId,
                 exception.getMessage()
         );
 
@@ -193,7 +193,7 @@ class LocationServiceTest {
         );
 
         assertEquals(
-                "location not found with id: 999",
+                "Location not found with ID:" + parkId,
                 exception.getMessage()
         );
 

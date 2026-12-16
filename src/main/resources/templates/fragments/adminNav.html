@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="adminNav(activePage)" id="admin-header">
+    <ul class="admin-tabs">
+        <li>
+            <a th:href="@{/admin}" class="admin-tab"
+               th:classappend="${activePage == 'admin'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin'} ? 'page'">
+                <span>Overview</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/waymarkers}" class="admin-tab"
+               th:classappend="${activePage == 'admin/waymarkers'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/waymarkers'} ? 'page'">
+                <span>Waymarkers</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/trails}" class="admin-tab"
+               th:classappend="${activePage == 'admin/trails'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/trails'} ? 'page'">
+                <span>Trails</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/generate-qr}" class="admin-tab"
+               th:classappend="${activePage == 'admin/generate-qr'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/generate-qr'} ? 'page'">
+                <span>QR/Access and Issues</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/waymarker-scans}" class="admin-tab"
+               th:classappend="${activePage == 'admin/waymarker-scans'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/waymarker-scans'} ? 'page'">
+                <span>Scans</span>
+            </a>
+        </li>
+        <li sec:authorize="hasRole('SUPERUSER')">
+            <a th:href="@{/admin/locations}" class="admin-tab"
+               th:classappend="${activePage == 'admin/locations'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/locations'} ? 'page'">
+                <span>Locations</span>
+            </a>
+        </li>
+        <li sec:authorize="hasRole('SUPERUSER')">
+            <a th:href="@{/admin/accounts}" class="admin-tab"
+               th:classappend="${activePage == 'admin/accounts'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/accounts'} ? 'page'">
+                <span>Register New Admin</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+</body>
+</html>

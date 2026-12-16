@@ -3,9 +3,11 @@
 --   admin     -> admin
 --   user      -> user
 --   superuser -> user
+--   roathadmin -> admin
+--   bayadmin   -> admin
 --
 -- Sample grouping:
---   admin and superuser -> ADULT
+--   admin, superuser, roathadmin and bayadmin -> ADULT
 --   user                -> CHILD
 
 INSERT IGNORE INTO user_groups (name)
@@ -53,17 +55,48 @@ ON DUPLICATE KEY UPDATE
     enabled = VALUES(enabled),
     group_id = VALUES(group_id);
 
+-- Story #109: two more location admins, so each one can be tested with their own location.
+-- AI-GENERATED (Claude Code, Claude Opus 5.5): these two accounts and their roles.
+-- Code review by Patrick:
+-- - I checked the column names against trailtales.sql, and that both accounts are in the role queries below.
+-- - I tested it by logging in as roathadmin and bayadmin.
+-- - Error handling: ON DUPLICATE KEY UPDATE lets the script run again without creating them twice.
+-- They use the same password hash as 'admin', so their password is also 'admin' (local testing only).
+INSERT INTO users (username, password, enabled, group_id)
+SELECT 'roathadmin',
+       '$2a$12$zKMHlbOC7UXOLCdq5ZibC.ANCzcxgpoGbode97Dc2Fi1zakG2fP6O',
+       TRUE,
+       group_id
+FROM user_groups
+WHERE name = 'ADULT'
+ON DUPLICATE KEY UPDATE
+    password = VALUES(password),
+    enabled = VALUES(enabled),
+    group_id = VALUES(group_id);
+
+INSERT INTO users (username, password, enabled, group_id)
+SELECT 'bayadmin',
+       '$2a$12$zKMHlbOC7UXOLCdq5ZibC.ANCzcxgpoGbode97Dc2Fi1zakG2fP6O',
+       TRUE,
+       group_id
+FROM user_groups
+WHERE name = 'ADULT'
+ON DUPLICATE KEY UPDATE
+    password = VALUES(password),
+    enabled = VALUES(enabled),
+    group_id = VALUES(group_id);
+
 INSERT IGNORE INTO user_roles (user_id, role_id)
 SELECT u.user_id, r.role_id
 FROM users u
          INNER JOIN roles r ON r.name = 'ADMIN'
-WHERE u.username = 'admin';
+WHERE u.username IN ('admin', 'roathadmin', 'bayadmin');
 
 INSERT IGNORE INTO user_roles (user_id, role_id)
 SELECT u.user_id, r.role_id
 FROM users u
          INNER JOIN roles r ON r.name = 'USER'
-WHERE u.username IN ('admin', 'user');
+WHERE u.username IN ('admin', 'user', 'roathadmin', 'bayadmin');
 
 INSERT IGNORE INTO user_roles (user_id, role_id)
 SELECT u.user_id, r.role_id
@@ -130,6 +163,72 @@ WHERE l.name = 'Test 2 - Bristol'
       AND t.name = 'Test 2 - Bristol Trail'
 );
 
+-- Story #109: three more locations, with an admin for Roath Park and Cardiff Bay.
+-- AI-GENERATED (Claude Code, Claude Opus 5.5).
+-- Code review by Patrick:
+-- - I checked the column names against trailtales.sql, and the coordinates on OpenStreetMap.
+-- - I tested that each new admin only sees the trails at their own location.
+-- - Error handling: ON DUPLICATE KEY UPDATE lets the script run again without creating them twice.
+-- These come after the Bristol insert, because Bristol gets its id (2) automatically.
+-- Coordinates looked up on OpenStreetMap: https://www.openstreetmap.org
+INSERT INTO locations
+(id, name, location, description, latitude, longitude)
+VALUES
+    (3,
+     'Roath Park',
+     'Cardiff, Wales',
+     'A public park in the north of Cardiff with a large lake and gardens.',
+     51.5084,
+     -3.1752),
+    (4,
+     'Cardiff Bay',
+     'Cardiff, Wales',
+     'A waterfront area in the south of Cardiff, around Roald Dahl Plass.',
+     51.4639,
+     -3.1642),
+    (5,
+     'Cathays Campus',
+     'Cardiff, Wales',
+     'The Cardiff University buildings and green spaces around the Main Building.',
+     51.4877,
+     -3.1794)
+ON DUPLICATE KEY UPDATE
+    name = VALUES(name),
+    location = VALUES(location),
+    description = VALUES(description),
+    latitude = VALUES(latitude),
+    longitude = VALUES(longitude);
+
+-- Each admin has a different location. Bristol and Cathays Campus have no admin yet.
+UPDATE users
+SET location_id = 3
+WHERE username = 'roathadmin';
+
+UPDATE users
+SET location_id = 4
+WHERE username = 'bayadmin';
+
+-- Story #109: one trail for each new location. Bristol already has trail 5.
+-- AI-GENERATED (Claude Code, Claude Opus 5.5).
+-- Code review by Patrick:
+-- - I checked that the location ids (3, 4 and 5) match the locations above.
+-- - I tested that all three trails show on the homepage and open their own page.
+-- - Error handling: INSERT IGNORE skips trails that already exist, and a trail with no photo shows an icon in the list.
+INSERT IGNORE INTO trails (id, location_id, name, description, image_path)
+VALUES
+    (6, 3,
+     'Roath Park Lake Trail',
+     'A short walk through Roath Park, from the glasshouse to the lighthouse in the lake.',
+     NULL),
+    (7, 4,
+     'Cardiff Bay Waterfront Trail',
+     'A short waterfront walk from the Water Tower on Roald Dahl Plass to the Norwegian Church.',
+     NULL),
+    (8, 5,
+     'Cathays Campus Trail',
+     'A walk across the Cardiff University campus, from the Main Building to the Julian Hodge Building.',
+     NULL);
+
 INSERT INTO waymarkers
 (id, location_id, name, description, adult_description, access_code,
  latitude, longitude, image_path)
@@ -180,6 +279,93 @@ VALUES
      'Adult test!',
      'CVD111',
      51.4892, -3.2752,
+     NULL),
+
+    -- Story #109: two waymarkers for each new location, and two for Bristol.
+    -- AI-GENERATED (Claude Code, Claude Opus 5.5).
+    -- Code review by Patrick:
+    -- - I checked each location id, that no access code is used twice, and the coordinates on OpenStreetMap.
+    -- - I tested that the new waymarkers open, with their adult text and their Child Mode missions.
+    -- - Error handling: ON DUPLICATE KEY UPDATE lets the script run again without creating them twice.
+    -- Coordinates looked up on OpenStreetMap: https://www.openstreetmap.org
+    (6, 2,
+     'Cabot Tower',
+     'Look up at Cabot Tower. Can you see the very top? Count the windows you can see from where you are standing. Walk a little way along the path and look again. Does the tower look taller or shorter? Tell someone what you think you could see from the top.',
+
+     'A tower on the hill\nCabot Tower stands on Brandon Hill. It was built in the 1890s to mark 400 years since John Cabot sailed from Bristol in 1497. Look at how the colours of the stone change from the base to the top.\n\nLook out over the city\nTurn around and look at the view. See how many other landmarks you can pick out from here.',
+
+     'BRS001',
+     51.4540, -2.6068,
+     NULL),
+
+    (7, 2,
+     'SS Great Britain',
+     'Look at the long ship. Can you find the front and the back? Count the masts. Listen for the sounds of the harbour. What can you hear? Tell someone where you would sail if this was your ship.',
+
+     'A ship made of iron\nThe SS Great Britain was designed by Isambard Kingdom Brunel and launched in 1843. She had an iron hull and a propeller at a time when most ships were still made of wood.\n\nBack where she began\nThe ship now rests in the same dry dock in Bristol where she was built. Look at the shape of the hull and compare it with the modern boats nearby.',
+
+     'BRS002',
+     51.4491, -2.6083,
+     NULL),
+
+    (8, 3,
+     'Roath Park Conservatory',
+     'Look at the big glasshouse. Why do you think it is made of glass? Look for the tallest plant you can see. Count how many different leaf shapes you can spot. Tell someone which plant is your favourite.',
+
+     'A home for warm-weather plants\nThe glass lets in sunlight and helps to keep the air inside warm. This means plants from hotter countries can grow here all year round.\n\nCompare the leaves\nLook at the size and shape of the leaves. Some are wide and flat, and others are long and thin. Think about how each shape might help the plant.',
+
+     'RTH001',
+     51.5038, -3.1749,
+     NULL),
+
+    (9, 3,
+     'Scott Memorial Lighthouse',
+     'Look across the lake and find the white lighthouse. What shape is the top? Look for a small ship near the top of the tower. Count the birds you can see on the water. Listen for a splash. What do you think made it?',
+
+     'A lighthouse in a lake\nThis tower is a memorial to Captain Robert Falcon Scott. His ship, the Terra Nova, left Cardiff in 1910 on its way to Antarctica.\n\nWatch the water\nThe lake is a good place to see water birds. Stand still for a minute and notice which birds stay close to the edge and which prefer the open water.',
+
+     'RTH002',
+     51.5067, -3.1750,
+     NULL),
+
+    (10, 4,
+     'Water Tower',
+     'Look up at the tall, shiny tower. Can you see your reflection? Look for water running down the sides. Listen carefully. Does the water make a sound? Walk around the tower and find your favourite side.',
+
+     'A tower of metal and water\nThe Water Tower stands on Roald Dahl Plass, named after the author who was born in Cardiff. When it is switched on, water runs down its metal surface.\n\nLook at the reflections\nMove a few steps to either side and watch how the reflections change with the light and the weather.',
+
+     'BAY001',
+     51.4645, -3.1643,
+     NULL),
+
+    (11, 4,
+     'Norwegian Church',
+     'Look at the white church. What is it made of? Find the pointed spire on the roof. Count the windows you can see. Listen for seagulls and boats. Tell someone what you can see on the water.',
+
+     'A church for sailors\nThis wooden church was first built in the 1800s for Norwegian sailors whose ships came to the docks in Cardiff. The author Roald Dahl, whose parents were Norwegian, was baptised in it.\n\nLook at the building\nCompare the painted wood with the brick, stone and glass of the other buildings around the bay.',
+
+     'BAY002',
+     51.4614, -3.1619,
+     NULL),
+
+    (12, 5,
+     'Main Building',
+     'Look at the big pale building. Can you find the main entrance? Count the windows in one row. Look for patterns carved into the stone. Tell someone which pattern you like best.',
+
+     'The heart of the campus\nCardiff University''s Main Building opened in the early 1900s. It is made of pale Portland stone, like many of the other buildings in Cathays Park.\n\nLook for the details\nLook closely at the stonework around the windows and doors. Notice which parts are plain and which have been carved.',
+
+     'CTH001',
+     51.4877, -3.1794,
+     NULL),
+
+    (13, 5,
+     'Julian Hodge Building',
+     'Look at the shape of this building. How many floors can you count? Look for something round and something square. Listen to the sounds around you. Can you hear people, birds or cars?',
+
+     'A different style\nThe Julian Hodge Building is much more modern than the Main Building. Compare the materials and the shape of the windows with the stone building where this trail starts.\n\nA place to learn\nNotice how the space around the building is used, and where people choose to stop, sit or meet.',
+
+     'CTH002',
+     51.4918, -3.1851,
      NULL)
 
 ON DUPLICATE KEY UPDATE
@@ -199,11 +385,29 @@ VALUES
     (1, 3, 3),
     (2, 1, 1),
     (3, 2, 1),
-    (3, 3, 2)
+    (3, 3, 2),
+    -- Story #109: Bristol, Roath Park, Cardiff Bay and Cathays Campus
+    -- AI-GENERATED (Claude Code, Claude Opus 5.5).
+    -- Code review by Patrick:
+    -- - I checked that each trail and its waymarkers are at the same location, and that the order starts at 1.
+    -- - I tested that each new trail page shows its two stops in the right order.
+    (5, 6, 1),
+    (5, 7, 2),
+    (6, 8, 1),
+    (6, 9, 2),
+    (7, 10, 1),
+    (7, 11, 2),
+    (8, 12, 1),
+    (8, 13, 2)
 ON DUPLICATE KEY UPDATE
     trail_order = VALUES(trail_order);
 
 -- Story #98: sample waymarker scans so the admin scan tables have data to show.
+-- AI-GENERATED (Claude Code, Claude Opus 5.5): the sample scans query.
+-- Code review by Patrick:
+-- - I checked the table and column names against trailtales.sql, and that waymarkers 1, 2 and 4 exist.
+-- - I tested it by starting the app and comparing the Waymarker scans page with the expected results below.
+-- - Error handling: WHERE NOT EXISTS stops duplicate rows if the script runs again.
 -- A NULL scanned_by_user_id is a guest scan. The WHERE NOT EXISTS stops the samples being
 -- added again if this script is run on a database that already has scans in it.
 -- Expected results:  Old Oak Tree 5 scans / 2 unique users ('user' scans twice, guests not counted)

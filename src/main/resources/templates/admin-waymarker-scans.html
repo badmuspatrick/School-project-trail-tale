@@ -6,17 +6,26 @@
     <title>Waymarker Scans | TrailTales</title>
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
     <!-- Reuses the scan table styles from the admin trail details page -->
     <link rel="stylesheet" th:href="@{/styles/pages/adminTrailDetails.css}">
 </head>
 <body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
 
 <main>
     <h1>Waymarker scans</h1>
 
-    <!-- Story #98: every waymarker at the admin's location, including ones that are not on a trail -->
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin/waymarker-scans')}"></nav>
+
+    <!-- Story #98: every waymarker at the admin's location, including ones that are not on a trail
+         AI-GENERATED (Claude Code, Claude Opus 5.5): this table, including the conditional text and the total row.
+         Code review by Patrick:
+         - I checked that scanTotals is added by AdminWaymarkerScanController and that each name matches WaymarkerScanTotal.
+         - I tested it as admin and compared every row and the total with the sample scans.
+         - Error handling: if there are no waymarkers, a message is shown instead of an empty table.
+         Total row reference: https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html#aggregates -->
     <section class="scan-counts" aria-labelledby="scan-totals-heading">
         <h2 id="scan-totals-heading">Scans for every waymarker</h2>
         <p><strong>Scans</strong> counts every time the QR code was scanned, including guests.
@@ -58,7 +67,6 @@
         </table>
     </section>
 
-    <a th:href="@{/admin}">Back to admin</a>
 </main>
 
 </body>

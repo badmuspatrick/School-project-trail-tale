@@ -1,0 +1,67 @@
+/* Admin dashboard navigation fragment */
+
+#admin-header {
+    --hh-green: #1e5b36;
+    --hh-green-hover: #174a2b;
+    --hh-green-soft: #e4efe7;
+    --hh-text: #1b1f1c;
+    --hh-line: #e2e7e3;
+    --hh-surface: #ffffff;
+
+    margin: var(--spacing-md) 0 var(--spacing-lg);
+    box-sizing: border-box;
+}
+
+#admin-header *,
+#admin-header *::before,
+#admin-header *::after {
+    box-sizing: border-box;
+}
+
+/* Nav tabs */
+
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    margin: 0;
+    padding: 4px;
+    border-radius: 28px;
+    background: var(--hh-surface);
+    list-style: none;
+}
+
+.admin-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: transparent;
+    border: 2px solid transparent;
+    color: var(--hh-text);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-tab:hover {
+    background: #e7eae8;
+}
+
+.admin-tab.is-active {
+    background: var(--hh-green);
+    color: var(--hh-surface);
+    font-weight: 600;
+}
+
+.admin-tab.is-active:hover {
+    background: var(--hh-green-hover);
+}
+
+.admin-tab:not(.is-active):hover {
+    border-color: #9c9c9c;
+}

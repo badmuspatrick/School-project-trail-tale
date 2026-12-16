@@ -6,14 +6,17 @@
     <title>Create Trail | TrailTales</title>
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/admin-trail-form.css}">
 </head>
 <body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
 
 <main class="trail-create">
     <h1>Create Trail</h1>
+
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin/trails')}"></nav>
 
     <p th:if="${error != null}" th:text="${error}" role="alert"></p>
     <form th:action="@{/admin/trails}" method="post">

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+// The original issue report code was pair programmed by Patrick and Dan. Later changes are by Rhys.
 @Repository
 @RequiredArgsConstructor
 public class WaymarkerIssueReportRepository {
