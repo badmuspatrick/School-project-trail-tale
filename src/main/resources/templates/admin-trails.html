@@ -25,7 +25,7 @@
     <a th:href="@{/admin/trails/new}">Create Trail</a>
     
     <p th:if="${#lists.isEmpty(trails)}">No trails are available.</p>
-    <ul th:unless="${#lists.isEmpty(trails)}">
+    <ul class="trail-list" th:unless="${#lists.isEmpty(trails)}">
         <li th:each="trail : ${trails}">
             <a th:href="@{/admin/trails/{id}(id=${trail.id()})}"
             th:text="${trail.name()}"></a>
