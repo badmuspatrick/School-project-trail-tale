@@ -163,6 +163,12 @@
     border-bottom: none;
 }
 
+/* Takes up the spare space in the row, so the right side always ends up at the far end */
+.admin-panel-body-left {
+    flex: 1;
+    min-width: 0;
+}
+
 .admin-panel-body-left p {
     margin: 0;
 }
@@ -212,4 +218,27 @@
 .admin-panel > p {
     margin: var(--spacing-md) 0 0;
     color: #55625a;
+}
+
+/* ---------- Highest scanned panel ---------- */
+
+/* The 1, 2, 3 circles */
+.admin-rank {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e9f1eb;
+    color: #1e5b36;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* Scan count */
+.admin-panel-body-right p {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
 }
