@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+// The original issue report code was pair programmed by Patrick and Dan. Later changes are by Rhys.
 @Service
 @RequiredArgsConstructor
 public class WaymarkerIssueReportService {
