@@ -21,7 +21,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the Mockito set-up and the tests in this class.
+// AI-GENERATED (Claude Code, Claude Opus 5.5): the Mockito set-up and the tests in this class.
+// Code review by Patrick:
+// - I checked that each test calls showWaymarkerScans and checks the right result for that role.
+// - I ran all 4 tests and they pass.
+// - Error handling: an ordinary user and an admin with no location are both tested and refused.
+// - Not covered: the page itself isn't rendered, so I checked the template in the browser.
 // Tests for the admin "Waymarker scans" page (story #98)
 class AdminWaymarkerScanControllerTests {
 

@@ -12,9 +12,16 @@
 // pages/homepage.js uses the results to show matching map pins, and moves the map to the
 // clicked result's pin.
 //
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this browse panel script, including the loading, search and
+// AI-GENERATED (Claude Code, Claude Opus 5.5): this browse panel script, including the loading, search and
 // filtering, building the results and the events sent to the map.
 // The collected/uncollected filter was added by a teammate.
+// Code review by Patrick:
+// - I reviewed the search and filtering, how the results are built and the events sent to the map.
+// - I checked the ids against fragments/browser.html and the two API addresses against their controllers.
+// - I tested the search, the clear button, both toggles and the location filter.
+// - Error handling: I checked the messages for trails or waymarkers that don't load and for no results.
+//   Switching Waymarkers off and on tries again, and a missing photo shows an icon instead.
+// - I found that no other script listens for browser-hover yet, so hovering over a result does nothing on the map.
 (function () {
     const browser = document.getElementById("trail-browser");
     if (!browser) return;
