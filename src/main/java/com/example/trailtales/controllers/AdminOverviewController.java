@@ -1,7 +1,6 @@
 package com.example.trailtales.controllers;
 
-import com.example.trailtales.models.WaymarkerIssueReportCount;
-import com.example.trailtales.models.WaymarkerScanTotal;
+import com.example.trailtales.models.*;
 import com.example.trailtales.repositories.BrowseTrailRepository;
 import com.example.trailtales.services.WaymarkerIssueReportService;
 import com.example.trailtales.services.WaymarkerScanService;
@@ -37,6 +36,9 @@ public class AdminOverviewController {
         List<WaymarkerScanTotal> waymarkerScanTotalList;
         List<Integer> waymarkerIdList = new ArrayList<>();
         List<WaymarkerIssueReportCount> waymarkerIssueReportCountList = waymarkerIssueReportService.findReportCounts();
+        List<WaymarkerIssueReport> waymarkerIssueReportList = waymarkerIssueReportService.findReports(IssueReportStatus.OPEN);
+        List<String> waymarkerIssueReportAccessCodeList = new ArrayList<>();
+        List<WaymarkerIssueReport> recentReports = new ArrayList<>();
 
         int overviewTotalScans = 0;
         int overviewFirstTimeScans = 0;
@@ -57,13 +59,30 @@ public class AdminOverviewController {
         for (WaymarkerIssueReportCount waymarkerIssueReportCount : waymarkerIssueReportCountList) {
             if (waymarkerIdList.contains(waymarkerIssueReportCount.waymarkerId().intValue())) {
                 totalIssueReports += waymarkerIssueReportCount.totalReportCount();
+                waymarkerIssueReportAccessCodeList.add(waymarkerIssueReportCount.accessCode());
             }
         }
+
+        for (WaymarkerIssueReport waymarkerIssueReport : waymarkerIssueReportList) {
+            if (recentReports.size() == 3) {
+                break;
+            }
+
+            if (waymarkerIssueReportAccessCodeList.contains(waymarkerIssueReport.accessCode())) {
+                recentReports.add(waymarkerIssueReport);
+            }
+        }
+
+        // getScanTotalsFor... in the WaymarkerScanService already returns a list ordered by the most scanned,
+        // so waymarkerScanTotalList is already ordered from highest scanned to least, making the sublist easy:
+        List<WaymarkerScanTotal> topScannedWaymarkerList = waymarkerScanTotalList.subList(0, Math.min(3, waymarkerScanTotalList.size()));
 
         model.addAttribute("totalScans", overviewTotalScans);
         model.addAttribute("firstTimeScans", overviewFirstTimeScans);
         model.addAttribute("totalWaymarkers", waymarkerScanTotalList.size());
         model.addAttribute("totalIssueReports", totalIssueReports);
+        model.addAttribute("topScannedWaymarkers", topScannedWaymarkerList);
+        model.addAttribute("recentReports", recentReports);
         return "admin";
     }
 
