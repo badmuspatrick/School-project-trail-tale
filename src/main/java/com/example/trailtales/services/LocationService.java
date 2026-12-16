@@ -27,10 +27,10 @@ public class LocationService {
 
     public Location createLocation(Location location) {
         if(location == null){
-            throw new IllegalArgumentException("location can't be null");
+            throw new IllegalArgumentException("Location cannot be null.");
         }
         if(location.getId() != null){
-            throw new IllegalArgumentException("a new location must not already have an id");
+            throw new IllegalArgumentException("A new Location must not already have an ID.");
         }
 
         validateLocationDetails(location);
@@ -41,11 +41,11 @@ public class LocationService {
     public Location updateLocation(Integer id, Location updatedLocation) {
 
         if (updatedLocation == null) {
-            throw new IllegalArgumentException("updated location can't be null");
+            throw new IllegalArgumentException("Updated Location cannot be null.");
         }
 
         Location existingLocation = locationRepository.findById(id).orElseThrow(()
-                -> new IllegalArgumentException("location not found with id: " + id));
+                -> new IllegalArgumentException("Location not found with ID:" + id));
 
 
         validateLocationDetails(updatedLocation);
@@ -65,17 +65,17 @@ public class LocationService {
     @Transactional
     public void deleteLocation(Integer id) {
         if (id == null) {
-            throw new IllegalArgumentException("location id can't be null");
+            throw new IllegalArgumentException("Location ID cannot be null.");
         }
 
         Location existingLocation = locationRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("location not found with id: " + id)
+                        new IllegalArgumentException("Location not found with ID:" + id)
                 );
 
         if (locationRepository.hasRelatedRecords(id)) {
             throw new IllegalArgumentException(
-                    "Cannot delete this location because it is still in use."
+                    "Cannot delete this Location because it is still in use."
             );
         }
         locationRepository.delete(existingLocation);
@@ -85,11 +85,11 @@ public class LocationService {
     private void validateLocationDetails(Location location) {
 
         if (location.getName() == null || location.getName().isBlank()) {
-            throw new IllegalArgumentException("location name is can't be null or empty");
+            throw new IllegalArgumentException("Location name cannot be empty.");
         }
 
         if (location.getLocation() == null || location.getLocation().isBlank()) {
-            throw new IllegalArgumentException("location location can't be null or empty");
+            throw new IllegalArgumentException("Location address cannot be empty.");
         }
 
         String name = location.getName().trim();
@@ -97,7 +97,7 @@ public class LocationService {
 
         if (name.length() > 150 || locationText.length() > 150) {
             throw new IllegalArgumentException(
-                    "location name and location must not be longer than 150 characters"
+                    "Location name and address must not exceed 150 characters."
             );
         }
 
