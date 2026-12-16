@@ -17,38 +17,58 @@
         <nav th:replace="~{fragments/adminNav :: adminNav('admin')}"></nav>
 
         <section class="admin-stats">
-            <div class="admin-stats">
+            <!-- Credits for SVG images: Lucide.dev/icons, ISC License -->
+            <div class="admin-stat">
                 <span class="admin-stat-icon" aria-hidden="true">
-                    <svg></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
                 </span>
                 <div class="admin-stat-details">
                     <p th:text="${totalWaymarkers}">Total Waymarkers Text</p>
                     <p>Waymarkers</p>
                 </div>
             </div>
-            <div class="admin-stats">
+            <div class="admin-stat">
                 <span class="admin-stat-icon" aria-hidden="true">
-                    <svg></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                        <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                        <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="m16 16-1.9-1.9"/>
+                    </svg>
                 </span>
                 <div class="admin-stat-details">
                     <p th:text="${totalScans}">Total Scans Text</p>
                     <p>Total Scans</p>
                 </div>
             </div>
-            <div class="admin-stats">
+            <div class="admin-stat">
                 <span class="admin-stat-icon" aria-hidden="true">
-                    <svg></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="10" cy="8" r="5"/>
+                        <path d="M2 21a8 8 0 0 1 10.434-7.62"/>
+                        <circle cx="18" cy="18" r="3"/>
+                        <path d="m22 22-1.9-1.9"/>
+                    </svg>
                 </span>
                 <div class="admin-stat-details">
                     <p th:text="${firstTimeScans}">First Time Scans Text</p>
                     <p>First Time Scans</p>
                 </div>
             </div>
-            <div class="admin-stats">
+            <div class="admin-stat admin-stat-warning">
                 <span class="admin-stat-icon" aria-hidden="true">
-                    <svg></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+                        <path d="M12 9v4"/>
+                        <path d="M12 17h.01"/>
+                    </svg>
                 </span>
-                <div class="admin-stat-details admin-stat-warning">
+                <div class="admin-stat-details">
                     <p th:text="${totalIssueReports}">Open Reports Text</p>
                     <p>Open Reports</p>
                 </div>
