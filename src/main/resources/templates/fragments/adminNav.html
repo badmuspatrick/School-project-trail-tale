@@ -9,22 +9,49 @@
             <a th:href="@{/admin}" class="admin-tab"
                th:classappend="${activePage == 'admin'} ? 'is-active'"
                th:aria-current="${activePage == 'admin'} ? 'page'">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6z"/>
-                    <path d="m9 12 2 2 4-4"/>
-                </svg>
                 <span>Overview</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/waymarkers}" class="admin-tab"
+               th:classappend="${activePage == 'admin/waymarkers'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/waymarkers'} ? 'page'">
+                <span>Waymarkers</span>
             </a>
         </li>
         <li>
             <a th:href="@{/admin/trails}" class="admin-tab"
                th:classappend="${activePage == 'admin/trails'} ? 'is-active'"
                th:aria-current="${activePage == 'admin/trails'} ? 'page'">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6z"/>
-                    <path d="m9 12 2 2 4-4"/>
-                </svg>
                 <span>Trails</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/generate-qr}" class="admin-tab"
+               th:classappend="${activePage == 'admin/generate-qr'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/generate-qr'} ? 'page'">
+                <span>QR/Access and Issues</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/waymarker-scans}" class="admin-tab"
+               th:classappend="${activePage == 'admin/waymarker-scans'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/waymarker-scans'} ? 'page'">
+                <span>Scans</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/locations}" class="admin-tab"
+               th:classappend="${activePage == 'admin/locations'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/locations'} ? 'page'">
+                <span>Locations</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/register-admin}" class="admin-tab"
+               th:classappend="${activePage == 'admin/register-admin'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/register-admin'} ? 'page'">
+                <span>Register New Admin</span>
             </a>
         </li>
     </ul>
