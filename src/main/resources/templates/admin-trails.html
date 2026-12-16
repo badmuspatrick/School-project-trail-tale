@@ -6,11 +6,12 @@
     <title>View Trails | TrailTales</title>
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/admin-trails.css}">
 </head>
 <body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
 
 <main class="admin-trails">
     <h1>View Trails</h1>
@@ -19,7 +20,8 @@
     th:text="${success}"
     class="success-message" role="status"></p>>
 
-    <!--Error message if trail deletion fails-->
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin/trails')}"></nav>
+
     <p th:if="${error != null}"
     th:text="${error}"
     class="error-message" role="alert"></p>>

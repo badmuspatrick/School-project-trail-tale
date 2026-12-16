@@ -75,7 +75,7 @@ public class BrowseTrailRepository {
 
     public Optional<TrailDetails> findDetailsById(long id) {
         String sql = """
-               SELECT t.id, t.name, t.description, l.location AS location,
+               SELECT t.id, t.name, t.description, t.image_path, l.location AS location,
                    (SELECT COUNT(*) FROM trail_waymarkers tw
                    WHERE tw.trail_id = t.id) AS waymarker_count
                FROM trails t
@@ -88,14 +88,14 @@ public class BrowseTrailRepository {
                         row.getString("name"),
                         row.getString("description"),
                         row.getString("location"),
-                        row.getLong("waymarker_count")
-
+                        row.getLong("waymarker_count"),
+                        row.getString("image_path")
                 ), id).stream().findFirst();
 
     }
     public Optional<TrailDetails> findDetailsByIdAndLocation(long trailId, long locationId) {
         String sql = """
-                SELECT t.id, t.name, t.description, l.location as location,
+                SELECT t.id, t.name, t.description, t.image_path, l.location as location,
                         (SELECT COUNT(*)
                         FROM trail_waymarkers tw
                         WHERE tw.trail_id = t.id) AS waymarker_count
@@ -110,7 +110,8 @@ public class BrowseTrailRepository {
                         row.getString("name"),
                         row.getString("description"),
                         row.getString("location"),
-                        row.getLong("waymarker_count")
+                        row.getLong("waymarker_count"),
+                        row.getString("image_path")
                 ),
                 trailId,
                 locationId
@@ -118,7 +119,7 @@ public class BrowseTrailRepository {
     }
     public List<TrailWaymarker> findWaymarkersByTrailId(long trailId) {
         String sql = """
-                SELECT id, name, description, latitude, longitude
+                SELECT w.id, w.name, w.description, w.latitude, w.longitude, w.image_path, tw.trail_order
                 FROM trail_waymarkers tw
                 JOIN waymarkers w on w.id = tw.waymarker_id
                 WHERE tw.trail_id = ?
@@ -129,8 +130,9 @@ public class BrowseTrailRepository {
                 row.getString("name"),
                 row.getString("description"),
                 row.getObject("latitude", Double.class),
-                row.getObject("longitude", Double.class)
-
+                row.getObject("longitude", Double.class),
+                row.getString("image_path"),
+                row.getInt("trail_order")
                 ), trailId
         );
 
@@ -228,14 +230,21 @@ public class BrowseTrailRepository {
             String name,
             String description,
             String location,
-            long waymarkerCount
+            long waymarkerCount,
+            // Task #103: shown as the photo at the top of the trail page (can be null)
+            String imagePath
     ) {}
     public record TrailWaymarker(
             long id,
             String name,
             String description,
             Double latitude,
-            Double longitude
+            Double longitude,
+            // Task #103: the trail page shows each stop's photo and number.
+            // trail-details.js already used trailOrder for the map labels, but it was
+            // missing here, so the labels said "undefined . Old Oak Tree".
+            String imagePath,
+            int trailOrder
     ){}
 
 }

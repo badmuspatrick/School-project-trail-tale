@@ -37,7 +37,7 @@ class AdminTrailControllerTests {
     @Test
     void trailDetailsPageShowsScanCountsForEachWaymarker() {
         BrowseTrailRepository.TrailDetails buteTrail =
-                new BrowseTrailRepository.TrailDetails(1, "Bute Trail", "A walk", "Cardiff", 2);
+                new BrowseTrailRepository.TrailDetails(1, "Bute Trail", "A walk", "Cardiff", 2, null);
         List<WaymarkerScanCount> counts = List.of(
                 new WaymarkerScanCount(1, "Old Oak Tree", 1, 3, 1),
                 new WaymarkerScanCount(2, "Duck Pond", 2, 0, 0));

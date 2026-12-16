@@ -6,16 +6,21 @@
     <title>Trail Details | TrailTales</title>
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/adminTrailDetails.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/admin-trails.css}">
 </head>
 <body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<p th:if="${success != null}" th:text="${success}" role="status"></p>
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
+<p th:if="${success != null}"
+   th:text="${success}"
+   class="success-message"
+   role="status"></p>
 
 <main>
     <h1 th:text="${trail.name()}">Trail name</h1>
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin/trails')}"></nav>
     <p th:text="${trail.description()}"></p>
     <dl>
         <dt>Location</dt>

@@ -1,61 +1,520 @@
-#trail-details {
-    width: 90%;
-    max-width: 1500px;
-    margin: 20px auto;
+/* Trail page (/trail-details?id=1) */
+/* Colours match the homepage header and the waymarker page so the site feels like one app.
+   Custom properties guide: https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties */
+.trail-page {
+    --tp-green: #1e5b36;
+    --tp-green-dark: #174a2b;
+    --tp-green-soft: #e4efe7;
+    --tp-green-line: #b9d6c2;
+    --tp-text: #1b1f1c;
+    --tp-text-muted: #4d5650;
+    --tp-line: #e2e7e3;
+    --tp-surface-soft: #f6f8f6;
+    --tp-sun: #f4b400;
+
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--spacing-lg) var(--spacing-md) 64px;
+    color: var(--tp-text);
+    line-height: 1.6;
 }
 
-.trail-meta {
+/* Elements with a "display" rule would ignore the hidden attribute, so make hidden always win */
+.trail-page [hidden] {
+    display: none !important;
+}
+
+/* Small line icons. Only these, so Leaflet's own map drawing (also an <svg>) is not shrunk. */
+.trail-back svg,
+.trail-hero svg,
+.stop-map-button svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.trail-status:empty {
+    display: none;
+}
+
+/* ---------- Back link ---------- */
+.trail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: var(--spacing-md);
+    padding: 6px 12px 6px 6px;
+    border-radius: 999px;
+    color: var(--tp-green);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.trail-back:hover {
+    background: var(--tp-green-soft);
+}
+
+/* ---------- Hero: trail photo with the name on top ---------- */
+.trail-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--tp-green);
+    box-shadow: 0 12px 32px rgba(27, 31, 28, 0.14);
+}
+
+.trail-photo {
+    display: block;
+    width: 100%;
+    /* Same shape for every trail photo, cropping the edges if needed:
+       https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio */
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+}
+
+/* Dark fade at the bottom of the photo so the white text is easy to read
+   AI-GENERATED (Claude Code, Claude Opus 5.5).
+   What it generated: a banner with the trail name, location and number of stops placed over the bottom
+   of the trail photo, with a dark gradient behind the text so it stays readable on any photo.
+   Code review by Patrick:
+   - I checked the class names against trail-details.html and showTrailPhoto in trail-details.js.
+   - I tested it at phone and desktop widths, with and without a photo.
+   - I added width: 100%, then box-sizing: border-box because the padding made the banner too wide.
+     I also reordered the position lines.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient */
+.trail-hero-text {
+    bottom: 0;
+    position: absolute;
+    right: 0;
+    width: 100%;
+    box-sizing: border-box;
+    left: 0;
+    padding: 72px var(--spacing-lg) var(--spacing-lg);
+    background: linear-gradient(to top, rgba(10, 20, 13, 0.85), rgba(10, 20, 13, 0));
+    color: #ffffff;
+}
+
+/* No photo: a green banner, with the text in the normal flow */
+.trail-hero-plain {
+    background: linear-gradient(135deg, var(--tp-green), #2f7a4c);
+}
+
+.trail-hero-plain .trail-hero-text {
+    position: static;
+    padding-top: 56px;
+    background: none;
+}
+
+.trail-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 4px 12px 4px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    /* Frosted glass behind the label: https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter */
+    backdrop-filter: blur(6px);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.trail-eyebrow svg {
+    fill: currentColor;
+    stroke: none;
+}
+
+.trail-page h1 {
+    margin: 0;
+    /* clamp() makes the title smaller on phones and larger on desktops:
+       https://developer.mozilla.org/en-US/docs/Web/CSS/clamp */
+    font-size: clamp(30px, 6vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+}
+
+/* Location and number of stops */
+.trail-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-md);
-    margin: 12px 0 20px;
-    font-size: var(--font-size-p);
-}
-
-.trail-map-selection, .trail-waymarkers-section {
-    margin-top: var(--spacing-xl);
-}
-
-.trail-map-selection h2, .trail-waymarkers-section h2 {
-    margin-bottom: var(--spacing-sm);
-}
-
-#waymarker-list {
-    list-style: none;
+    gap: 8px;
+    margin: 12px 0 0;
     padding: 0;
-    counter-reset: waymarker;
+    list-style: none;
 }
 
-#waymarker-list li {
-    counter-increment: waymarker;
-    display: flex;
+.trail-chips li {
+    display: inline-flex;
     align-items: center;
-    gap: var(--spacing-lg);
-    padding: var(--spacing-md) 0;
-    border-bottom: 1px solid #d8d8d8;
-}
-
-#waymarker-list li::before {
-    content: counter(waymarker);
-    display:flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background-color: var(--color-primary);
-    color: var(--color-text-inverted);
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--tp-text);
+    font-size: 14px;
     font-weight: 600;
 }
 
-.back-button {
+.trail-chips svg {
+    color: var(--tp-green);
+}
+
+.trail-description {
+    max-width: 65ch;
+    margin: var(--spacing-lg) 0 0;
+    font-size: 18px;
+    color: #2b322d;
+}
+
+/* ---------- Progress (logged in) ---------- */
+.trail-progress {
+    margin-top: var(--spacing-lg);
+    padding: var(--spacing-md);
+    border: 1px solid var(--tp-line);
+    border-radius: 18px;
+    background: var(--tp-surface-soft);
+}
+
+.trail-progress-text {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 10px;
+}
+
+.trail-progress-text span {
+    color: var(--tp-text-muted);
+    font-weight: 600;
+}
+
+.trail-progress-bar {
+    height: 12px;
+    border-radius: 999px;
+    background: #dde5df;
+    overflow: hidden;
+}
+
+/* The width is set by trail-details.js, e.g. 66% */
+.trail-progress-bar span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--tp-green);
+    transition: width 0.6s ease;
+}
+
+.trail-progress.is-complete {
+    border-color: var(--tp-green-line);
+    background: var(--tp-green-soft);
+}
+
+.trail-progress.is-complete .trail-progress-text span {
+    color: var(--tp-green);
+}
+
+.trail-login-hint {
+    margin: var(--spacing-md) 0 0;
+    padding: 12px var(--spacing-md);
+    border: 1px solid var(--tp-line);
+    border-radius: 16px;
+    background: var(--tp-surface-soft);
+}
+
+.trail-login-hint a {
+    color: var(--tp-green);
+    font-weight: 600;
+}
+
+/* ---------- Stops and map layout ---------- */
+.trail-layout {
+    display: grid;
+    gap: var(--spacing-xl);
+    margin-top: var(--spacing-xl);
+}
+
+.trail-layout h2 {
+    margin: 0 0 var(--spacing-md);
+    font-size: 24px;
+}
+
+#waymarker-status:empty {
+    display: none;
+}
+
+/* ---------- Stop list: numbered stops joined by a dotted line, like the waymarker page ---------- */
+.stop-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: var(--spacing-md);
+}
+
+/* The dotted path down to the next stop (not after the last one)
+   AI-GENERATED (Claude Code, Claude Opus 5.5): the ::after line and the calc() that positions it.
+   Code review by Patrick:
+   - I checked that the stop class is added by createStopCard in trail-details.js.
+   - I tested it at phone and desktop widths, and the line joins up with the next card.
+   - Edge case: the last stop has no line after it.
+   References: https://developer.mozilla.org/en-US/docs/Web/CSS/::after
+               https://developer.mozilla.org/en-US/docs/Web/CSS/calc */
+.stop:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    /* Starts where the card ends and fills the gap down to the next card,
+       lined up with the middle of the photo (1px border + 8px padding + half of 64px) */
+    top: calc(100% - var(--spacing-md));
+    bottom: 0;
+    left: 40px;
+    border-left: 2px dashed var(--tp-green-line);
+}
+
+.stop-card {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--tp-line);
+    border-radius: 18px;
+    background: #ffffff;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stop-card:hover {
+    border-color: var(--tp-green-line);
+    box-shadow: 0 6px 18px rgba(27, 31, 28, 0.08);
+}
+
+.stop-photo {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.stop-photo-empty {
+    display: grid;
+    place-items: center;
+    background: var(--tp-green-soft);
+    font-size: 26px;
+}
+
+.stop-text {
+    display: grid;
+    min-width: 0;
+}
+
+.stop-number {
+    color: var(--tp-green);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.stop-name {
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stop-state {
+    color: var(--tp-text-muted);
+    font-size: 14px;
+}
+
+.stop.is-collected .stop-state {
+    color: var(--tp-green);
+    font-weight: 600;
+}
+
+.stop.is-collected .stop-card {
+    border-color: var(--tp-green-line);
+    background: linear-gradient(90deg, var(--tp-green-soft), #ffffff 60%);
+}
+
+.stop-map-button {
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
-    padding: var(--spacing-sm);
-    border-radius: 4px;
-    background-color: var(--color-primary);
-    color: var(--color-text-inverted);
-    text-decoration: none;
-    font-weight: 500;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--tp-green);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--tp-green);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.stop-map-button:hover {
+    background: var(--tp-green-soft);
+}
+
+.trail-page a:focus-visible,
+.trail-page button:focus-visible {
+    outline: 3px solid var(--tp-green);
+    outline-offset: 2px;
+}
+
+/* ---------- Map ---------- */
+.trail-page .trail-map-container {
+    margin: 0;
+}
+
+.trail-page #trail-map,
+.trail-page #trail-map-placeholder {
+    height: 360px;
+    border: 1px solid var(--tp-line);
+    border-radius: 20px;
+}
+
+/* Numbered pins made with L.divIcon in trail-details.js */
+.trail-pin {
+    display: grid;
+    place-items: center;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: var(--tp-green, #1e5b36);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* A collected stop gets a yellow pin */
+.trail-pin.is-collected {
+    background: #f4b400;
+    color: #1b1f1c;
+}
+
+/* Popup when a pin is clicked */
+.trail-popup {
+    width: 200px;
+}
+
+.trail-popup-photo {
+    display: block;
+    width: 100%;
+    height: 100px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.trail-popup-number {
+    margin: 0 !important;
+    color: #1e5b36;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* Green instead of the black button from trailMap.css, to match the rest of this page */
+.trail-popup .waymarker-popup-link {
+    border-radius: 10px;
+    background: #1e5b36;
+}
+
+.trail-popup h3 {
+    margin: 2px 0 10px;
+    font-size: 18px;
+}
+
+/* ---------- Bigger screens: stops on the left, map on the right ---------- */
+/* AI-GENERATED (Claude Code, Claude Opus 5.5): the two-column grid and the sticky map.
+   Code review by Patrick:
+   - I checked the class names against trail-details.html.
+   - I tested it above and below 900px, and scrolled to see that the map stays in view.
+   - Edge case: below 900px it goes back to one column.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/minmax */
+@media (min-width: 900px) {
+    .trail-page {
+        padding-top: var(--spacing-xl);
+    }
+
+    .trail-hero-text {
+        padding: 96px var(--spacing-xl) var(--spacing-xl);
+    }
+
+    .trail-layout {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        align-items: start;
+    }
+
+    /* The map stays on screen while the stop list scrolls:
+       https://developer.mozilla.org/en-US/docs/Web/CSS/position#sticky_positioning */
+    .trail-map-selection {
+        position: sticky;
+        top: var(--spacing-lg);
+    }
+
+    .trail-page #trail-map,
+    .trail-page #trail-map-placeholder {
+        height: 520px;
+    }
+}
+
+/* ---------- Small phones: the map button becomes a small pin button ---------- */
+@media (max-width: 480px) {
+    .stop-map-button {
+        width: 44px;
+        padding: 0;
+    }
+
+    /* The words are hidden, but the button's aria-label still says "Show Old Oak Tree on the map" */
+    .stop-map-label {
+        display: none;
+    }
+
+    .stop-photo {
+        width: 56px;
+        height: 56px;
+    }
+
+    .stop:not(:last-child)::after {
+        left: 36px;
+    }
+
+    .stop-name {
+        font-size: 17px;
+    }
+
+    .trail-photo {
+        aspect-ratio: 4 / 3;
+    }
+}
+
+/* Turn off the animations for people who ask for less motion:
+   https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    .trail-progress-bar span,
+    .stop-card {
+        transition: none;
+    }
 }

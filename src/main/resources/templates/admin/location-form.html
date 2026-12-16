@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Add Park - TrailTales</title>
+    <title>Add Location - TrailTales</title>
 
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
@@ -18,22 +18,22 @@
 
 <main>
 
-    <h1 th:text="${editMode == true} ? 'Edit Park' : 'Add Park'">
-        Add Park
+    <h1 th:text="${editMode == true} ? 'Edit Location' : 'Add Location'">
+        Add Location
     </h1>
     <p th:if="${errorMessage != null}"
        th:text="${errorMessage}"
        role="alert">
     </p>
-    <p>Enter the details of the park you want to add.</p>
+    <p>Enter the details of the location you want to add.</p>
 
 
-    <form th:action="${editMode == true} ? @{/admin/parks/{id}/edit(id=${parkId})} : @{/admin/parks}"
-          th:object="${park}"
+    <form th:action="${editMode == true} ? @{/admin/locations/{id}/edit(id=${locationId})} : @{/admin/locations}"
+          th:object="${location}"
           method="post">
 
     <div>
-            <label for="name">Park Name *</label>
+            <label for="name">Location Name *</label>
             <input type="text"
                    id="name"
                    th:field="*{name}"
@@ -50,6 +50,7 @@
             <input type="text"
                    id="location"
                    th:field="*{location}"
+                   th:readonly="${editMode == true and isSuperuser == false}"
                    maxlength="150"
                    required>
             <p id="location-error"
@@ -69,6 +70,7 @@
             <input type="number"
                    id="latitude"
                    th:field="*{latitude}"
+                   th:readonly="${editMode == true and isSuperuser == false}"
                    min="-90"
                    max="90"
                    step="any">
@@ -82,6 +84,7 @@
             <input type="number"
                    id="longitude"
                    th:field="*{longitude}"
+                   th:readonly="${editMode == true and isSuperuser == false}"
                    min="-180"
                    max="180"
                    step="any">
@@ -91,11 +94,11 @@
         </div>
 
         <button type="submit"
-                th:text="${editMode == true} ? 'Save Changes' : 'Add Park'">
-            Add Park
+                th:text="${editMode == true} ? 'Save Changes' : 'Add Location'">
+            Add Location
         </button>
 
-        <a th:href="${editMode == true} ? @{/admin/parks/{id}(id=${parkId})} : @{/admin/parks}">
+        <a th:href="${editMode == true} ? @{/admin/locations/{id}(id=${locationId})} : @{/admin/locations}">
             Cancel
         </a>
     </form>
@@ -103,7 +106,7 @@
 </main>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script th:src="@{/scripts/pages/admin/parks.js}"></script>
+<script th:src="@{/scripts/pages/admin/locations.js}"></script>
 
 </body>
 </html>

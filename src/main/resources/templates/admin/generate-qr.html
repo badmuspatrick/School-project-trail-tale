@@ -6,7 +6,8 @@
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
     <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
 
     <title>Generate a QR</title>
@@ -16,8 +17,8 @@
     <script th:src="@{/scripts/pages/admin/generate-qr.js}" defer></script>
 </head>
 <body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<a th:href="@{/admin}">Back to Admin Panel</a>
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
+<nav th:replace="~{fragments/adminNav :: adminNav('admin/generate-qr')}"></nav>
 <ul th:replace="~{fragments/waymarkerQrList :: waymarkerQrList}"></ul>
 </body>
 </html>
