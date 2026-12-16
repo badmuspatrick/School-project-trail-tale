@@ -103,7 +103,8 @@
          data-mode tells the game what to say at the end:
            earn   = logged in and scanned the QR code, so the bonus points are saved
            guest  = scanned the QR code but not logged in
-           browse = opened from the menus, so there is nothing to earn -->
+           browse = opened from the menus, so there is nothing to earn
+         AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this mission game section, including the data-mode condition. -->
     <section id="child-version" class="child-game" hidden
              th:attr="data-access-code=${waymarker.accessCode},
                       data-mode=${hasCollected != null ? 'earn' : (wasFound ? 'guest' : 'browse')},

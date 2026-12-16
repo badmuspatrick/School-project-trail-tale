@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // Tests the SQL in ChildChallengeRepository against a temporary in-memory H2 database,
 // the same set-up as WaymarkerScanRepositoryTests.
 // Embedded database guide: https://docs.spring.io/spring-framework/reference/data-access/jdbc/embedded-database-support.html
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the H2 database set-up and the tests in this class.
 class ChildChallengeRepositoryTests {
 
     private EmbeddedDatabase database;

@@ -6,6 +6,8 @@
 // - After the last mission it shows a trophy and, for a logged-in child who scanned the
 //   QR code, saves the bonus points to their account (ChildChallengeController.java)
 //
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this mission game, including the speech, the star and points
+// updates, saving the points and the confetti.
 // Web Speech API: https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis
 // fetch:          https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
 (() => {

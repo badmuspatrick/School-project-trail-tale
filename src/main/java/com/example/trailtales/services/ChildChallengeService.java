@@ -19,6 +19,7 @@ public class ChildChallengeService {
     private final ChildChallengeRepository childChallengeRepository;
     private final PointsService pointsService;
 
+    // AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this method, including the collected check and the double tap handling.
     public ChildChallengeResult completeChallenge(Long userId, String accessCode) {
         Waymarker waymarker = waymarkerRepository.findWaymarkerByAccessCode(accessCode)
                 .orElseThrow(() -> new IllegalArgumentException("That waymarker code was not found."));
