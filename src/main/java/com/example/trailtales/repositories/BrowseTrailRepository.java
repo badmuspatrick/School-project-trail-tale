@@ -168,6 +168,27 @@ public class BrowseTrailRepository {
                 row.getString("image_path")
         ), parameters).stream().findFirst();
     }
+    public int updateTrail(
+            long trailId,
+            String name,
+            String description,
+            String imagePath,
+            Long assignedLocationId
+    ) {
+        String sql = """
+                UPDATE trails
+                SET name = ?,
+                description = ?,
+                image_path = ?
+                WHERE id = ?
+                """;
+        if (assignedLocationId != null) {
+            sql += " AND location_id = ?";
+
+            return jdbc.update(sql, name, description, imagePath, trailId, assignedLocationId);
+        }
+        return jdbc.update(sql, name, description, imagePath, trailId);
+    }
     public record TrailForEdit(
             long id,
             String name,

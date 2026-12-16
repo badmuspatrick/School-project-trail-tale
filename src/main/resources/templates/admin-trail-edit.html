@@ -13,6 +13,10 @@
 <main class="trail-create">
     <h1>Edit Trail</h1>
 
+    <p th:if="${error != null}"
+    th:text="${error}"
+    class="error-message" role="alert"></p>
+
     <form method="post" th:action="@{/admin/trails/{id}/edit(id=${trail.id()})}">
         <div>
             <label for="name">Trail Name</label>
@@ -25,7 +29,7 @@
             th:text="${trail.description()}"></textarea>
         </div>
         <div>
-            <label for="Location">Location</label>
+            <label for="location">Location</label>
             <input type="text" id="location"
             th:value="${trail.locationName()}" readonly>
         </div>
@@ -35,7 +39,7 @@
             th:value="${trail.imagePath()}" maxlength="255">
         </div>
 
-        <button type="submit" disabled>Save Changes</button>
+        <button type="submit">Save Changes</button>
         <a th:href="@{/admin/trails/{id}(id=${trail.id()})}">Cancel</a>
     </form>
 
