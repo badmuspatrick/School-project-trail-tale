@@ -136,6 +136,27 @@ public class AdminTrailController {
         model.addAttribute("trail", trail);
         return "admin-trail-edit";
     }
+    @PostMapping("/{id}/delete")
+    public String deleteTrail(@PathVariable("id") long id,
+                              Authentication account,
+                              RedirectAttributes redirect
+    ) {
+        try {
+            Long assignedLocationId = hasRole(account, "ROLE_SUPERUSER")
+                    ? null
+                    : requireAssignedLocation(account);
+            int deleted = trails.deleteTrail(id, assignedLocationId);
+
+            if (deleted == 0) {
+                redirect.addFlashAttribute("error", "Trail not found or unavailable.");
+            } else {
+                redirect.addFlashAttribute("success", "Trail deleted successfully");
+            }
+        } catch (DataAccessException ex) {
+            redirect.addFlashAttribute("error", "Could not delete trail. Please try again");
+        }
+        return "redirect:/admin/trails";
+    }
 
     private Long requireAssignedLocation(Authentication account) {
         if (!hasRole(account, "ROLE_ADMIN")) {

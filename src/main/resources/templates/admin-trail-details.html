@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/styles/base.css}">
     <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/adminTrailDetails.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin-trails.css}">
 </head>
 <body>
 <header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
@@ -64,10 +65,27 @@
         </table>
     </section>
 
+    <button type="button" id="delete-trail-button" class="delete-button">Delete Trail</button>
+    <dialog id="delete-trail-dialog" aria-labelledby="delete-title">
+        <h2 id="delete-title">Delete trail</h2>
+        <p>
+            Are you sure you want to delete this trail?
+            <strong th:text="${trail.name()}"></strong>
+        </p>
+        <p>
+            This action cannot be undone. Associate trail sessions
+            will be removed, but waymarker records will be preserved.
+        </p>
+
+        <form method="post" th:action="@{/admin/trails/{id}/delete(id=${trail.id()})}">
+            <button type="button" id="cancel-delete" autofocus>Cancel</button>
+            <button type="submit" class="delete-button">Confirm Delete</button>
+        </form>
+    </dialog>
     <a th:href="@{/admin/trails/{id}/edit(id=${trail.id()})}">Edit Trail</a>
     <a th:href="@{/admin/trails}">Back to trails</a>
 
 </main>
-
+<script th:src="@{/scripts/delete-trail.js}"></script>
 </body>
 </html>
