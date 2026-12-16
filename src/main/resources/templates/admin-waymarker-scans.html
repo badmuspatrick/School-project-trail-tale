@@ -6,15 +6,18 @@
     <title>Waymarker Scans | TrailTales</title>
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
     <!-- Reuses the scan table styles from the admin trail details page -->
     <link rel="stylesheet" th:href="@{/styles/pages/adminTrailDetails.css}">
 </head>
 <body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
 
 <main>
     <h1>Waymarker scans</h1>
+
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin/waymarker-scans')}"></nav>
 
     <!-- Story #98: every waymarker at the admin's location, including ones that are not on a trail -->
     <section class="scan-counts" aria-labelledby="scan-totals-heading">
@@ -58,7 +61,6 @@
         </table>
     </section>
 
-    <a th:href="@{/admin}">Back to admin</a>
 </main>
 
 </body>
