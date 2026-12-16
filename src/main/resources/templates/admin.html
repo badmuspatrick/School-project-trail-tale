@@ -109,7 +109,31 @@
             </section>
 
             <section class="admin-panel">
+                <div class="admin-panel-header">
+                    <span class="admin-panel-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M12.983 21.186a1 1 0 0 1-1.966 0 10 10 0 0 0-8.203-8.203 1 1 0 0 1 0-1.966 10 10 0 0 0 8.203-8.203 1 1 0 0 1 1.966 0 10 10 0 0 0 8.203 8.203 1 1 0 0 1 0 1.966 10 10 0 0 0-8.203 8.203"/>
+                        </svg>
+                    </span>
+                    <h2>Highest Scanned Waymarkers</h2>
+                    <a th:href="@{/admin/waymarker-scans}">View All</a>
+                </div>
 
+                <ul>
+                    <li th:each="waymarker, stat : ${topScannedWaymarkers}">
+                        <span class="admin-rank" th:text="${stat.count}">1</span>
+                        <div class="admin-panel-body-left">
+                            <p th:text="${waymarker.waymarkerName()}"></p>
+                            <!-- Taken from 'admin-waymarker-scans.html' (line 41 - 42) -->
+                            <p th:text="${waymarker.trailCount() == 0} ? 'Not on a trail'
+                            : (${waymarker.trailCount() == 1} ? '1 trail' : ${waymarker.trailCount()} + ' trails')">1 trail</p>
+                        </div>
+                        <div class="admin-panel-body-right">
+                            <p th:text="${waymarker.scanCount()} + ' scans'"></p>
+                        </div>
+                    </li>
+                </ul>
+                <p th:if="${#lists.isEmpty(topScannedWaymarkers)}">No waymarkers yet.</p>
             </section>
         </div>
     </main>
