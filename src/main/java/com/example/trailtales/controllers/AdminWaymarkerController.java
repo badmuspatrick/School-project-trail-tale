@@ -186,7 +186,7 @@ public class AdminWaymarkerController {
 
         redirectAttributes.addFlashAttribute(
                 "successMessage",
-                "waymarker updated successfully "
+                "Waymarker updated successfully."
         );
 
         return "redirect:/admin/waymarkers";
@@ -204,12 +204,12 @@ public class AdminWaymarkerController {
         if (deleted) {
             redirectAttributes.addFlashAttribute(
                     "successMessage",
-                    "waymarker deleted successfully"
+                    "Waymarker deleted successfully."
             );
         } else {
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
-                    "Cannot delete this Waymarker because it is referenced by other records"
+                    "Cannot delete this Waymarker because it is referenced by other records."
             );
         }
 
@@ -243,8 +243,14 @@ public class AdminWaymarkerController {
                         )
                 );
     }
-    private void requireWaymarkerAccess(Integer id, Authentication account) {
 
+    private void requireWaymarkerAccess(Integer id, Authentication account) {
+        if (!waymarkerRepository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Waymarker not found."
+            );
+        }
         if (!hasRole(account, "ROLE_SUPERUSER")
                 && waymarkerRepository.findLocationId(id).longValue()
                 != requireAssignedLocation(account)) {

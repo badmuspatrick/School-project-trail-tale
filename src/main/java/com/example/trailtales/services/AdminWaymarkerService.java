@@ -18,8 +18,7 @@ public class AdminWaymarkerService {
     public void createWaymarker(Waymarker waymarker, Integer locationId) {
 
         if (locationId == null || locationRepository.findById(locationId).isEmpty()) {
-            throw new IllegalArgumentException("select a valid location please");
-        }
+            throw new IllegalArgumentException("Please select a valid Location.");        }
 
         waymarkerRepository.create(waymarker, locationId);
     }
@@ -27,8 +26,7 @@ public class AdminWaymarkerService {
     public void updateWaymarker(Integer id, Waymarker waymarker, Integer locationId) {
 
         if (locationId == null || locationRepository.findById(locationId).isEmpty()) {
-            throw new IllegalArgumentException("select a valid location please");
-        }
+            throw new IllegalArgumentException("Please select a valid Location.");        }
 
         waymarkerRepository.update(id, waymarker, locationId);
     }

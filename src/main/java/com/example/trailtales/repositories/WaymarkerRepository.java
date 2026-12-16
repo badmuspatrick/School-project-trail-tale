@@ -203,4 +203,10 @@ public class WaymarkerRepository {
 
         jdbc.update(sql, id);
     }
+
+    public boolean existsById(Integer id) {
+        String sql = "SELECT COUNT(*) FROM waymarkers WHERE id = ?";
+
+        return jdbc.queryForObject(sql, Integer.class, id) > 0;
+    }
 }

@@ -23,8 +23,10 @@
     <p>
         <a th:href="@{/admin}">Back to Admin page</a>
         <a th:href="@{/admin/waymarkers}">Manage Waymarkers</a>
-        <a th:href="@{/admin/locations/create}">Add Location</a>
-
+        <a th:if="${isSuperuser}"
+           th:href="@{/admin/locations/create}">
+            Create Location
+        </a>
     </p>
 
     <p th:if="${errorMessage != null}"

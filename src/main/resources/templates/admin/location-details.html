@@ -55,11 +55,10 @@
             Edit Location
         </a>
     <form id="delete-location-form"
+          th:if="${isSuperuser}"
           th:action="@{/admin/locations/{id}/delete(id=${location.id})}"
           method="post">
-
-        <button type="submit">Delete Location</button>
-
+        <button type="submit">Delete</button>
     </form>
     </p>
 </main>

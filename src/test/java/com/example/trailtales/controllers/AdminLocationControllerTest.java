@@ -7,7 +7,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.doThrow;
@@ -33,9 +38,16 @@ class AdminLocationControllerTest {
         RedirectAttributesModelMap redirectAttributes =
                 new RedirectAttributesModelMap();
 
+        Authentication account = new UsernamePasswordAuthenticationToken(
+                "superuser",
+                null,
+                List.of(new SimpleGrantedAuthority("ROLE_SUPERUSER"))
+        );
+
         String result = controller.deleteLocation(
                 locationId,
-                redirectAttributes
+                redirectAttributes,
+                account
         );
 
         assertEquals("redirect:/admin/locations", result);
