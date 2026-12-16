@@ -15,10 +15,45 @@
     <main class="admin-page">
         <h1>Admin</h1>
         <nav th:replace="~{fragments/adminNav :: adminNav('admin')}"></nav>
-        <p th:text="${totalWaymarkers}">Total Waymarkers Text</p>
-        <p th:text="${totalScans}">Total Scans Text</p>
-        <p th:text="${firstTimeScans}">First Time Scans Text</p>
-        <p th:text="${totalIssueReports}">Waymarker IDs</p>
+
+        <section class="admin-stats">
+            <div class="admin-stats">
+                <span class="admin-stat-icon" aria-hidden="true">
+                    <svg></svg>
+                </span>
+                <div class="admin-stat-details">
+                    <p th:text="${totalWaymarkers}">Total Waymarkers Text</p>
+                    <p>Waymarkers</p>
+                </div>
+            </div>
+            <div class="admin-stats">
+                <span class="admin-stat-icon" aria-hidden="true">
+                    <svg></svg>
+                </span>
+                <div class="admin-stat-details">
+                    <p th:text="${totalScans}">Total Scans Text</p>
+                    <p>Total Scans</p>
+                </div>
+            </div>
+            <div class="admin-stats">
+                <span class="admin-stat-icon" aria-hidden="true">
+                    <svg></svg>
+                </span>
+                <div class="admin-stat-details">
+                    <p th:text="${firstTimeScans}">First Time Scans Text</p>
+                    <p>First Time Scans</p>
+                </div>
+            </div>
+            <div class="admin-stats">
+                <span class="admin-stat-icon" aria-hidden="true">
+                    <svg></svg>
+                </span>
+                <div class="admin-stat-details admin-stat-warning">
+                    <p th:text="${totalIssueReports}">Open Reports Text</p>
+                    <p>Open Reports</p>
+                </div>
+            </div>
+        </section>
     </main>
 </body>
 </html>
