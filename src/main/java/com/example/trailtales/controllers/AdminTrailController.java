@@ -150,7 +150,7 @@ public class AdminTrailController {
             if (deleted == 0) {
                 redirect.addFlashAttribute("error", "Trail not found or unavailable.");
             } else {
-                redirect.addFlashAttribute("success", "Trail deleted successfully");
+                redirect.addFlashAttribute("success", "Trail deleted successfully.");
             }
         } catch (DataAccessException ex) {
             redirect.addFlashAttribute("error", "Could not delete trail. Please try again");
