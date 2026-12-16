@@ -19,7 +19,9 @@ async function loadTrailDetails() {
     try {
         const response = await fetch('/api/trails/' + id);
 
-        if (response.status === 404) {
+        // Patrick reviewed and edited this because logged-out visitors who open a trail that doesn't exist
+        // are redirected to /login (status 200), so checking for 404 alone is not enough. Fix suggested by Claude.
+        if (response.status === 404 || response.redirected) {
             status.textContent = 'This trail could not be found.';
             return;
         }
@@ -67,10 +69,16 @@ function showTrailPhoto(trail) {
     }
 }
 
+// True if the visitor is logged in (trail-details.html sets data-logged-in).
+// Patrick: reviewed and edited this because the same check was repeated in loadCollectedIds and showProgress.
+function isLoggedIn() {
+    return document.querySelector('.trail-page').dataset.loggedIn === 'true';
+}
+
 // Asks the server which waymarkers the visitor has collected (WaymarkerApiController.java).
 // Guests have no collection, so they get an empty list without asking the server.
 async function loadCollectedIds() {
-    const loggedIn = document.querySelector('.trail-page').dataset.loggedIn === 'true';
+    const loggedIn = isLoggedIn();
     if (!loggedIn) return [];
 
     try {
@@ -120,11 +128,27 @@ async function loadWaymarkers(id, collectedIds) {
     }
 }
 
+// Makes an element with a class and some text. Added by Patrick, based on a helper suggested by Claude.
+function makeElement(tag, className, textContent) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (textContent) element.textContent = textContent;
+    return element;
+}
+
 // Builds one stop in the list:
 // <li class="stop">
 //   <a class="stop-card"> photo, "Stop 1", name, collected or not </a>
 //   <button class="stop-map-button">Show on map</button>
 // </li>
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick.
+// What it generated: a function that turns one waymarker from the API into a stop card. The card links
+// to the waymarker page and shows its photo (or a pin if it has none), stop number, name and whether the
+// visitor has collected it. Stops with a location also get a "Show on map" button with an SVG pin icon
+// and an aria-label for screen readers.
+// Patrick reviewed and edited this because the same createElement steps were repeated for every piece of text,
+// so it now uses makeElement.
+// Reference: https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement
 function createStopCard(waymarker, collected) {
     const item = document.createElement('li');
     item.className = 'stop';
@@ -150,22 +174,10 @@ function createStopCard(waymarker, collected) {
         card.append(placeholder);
     }
 
-    const text = document.createElement('span');
-    text.className = 'stop-text';
-
-    const number = document.createElement('span');
-    number.className = 'stop-number';
-    number.textContent = 'Stop ' + waymarker.trailOrder;
-
-    const name = document.createElement('span');
-    name.className = 'stop-name';
-    name.textContent = waymarker.name;
-
-    const state = document.createElement('span');
-    state.className = 'stop-state';
-    state.textContent = collected ? '✓ Collected' : 'Not collected yet';
-
-    text.append(number, name, state);
+    const text = makeElement('span', 'stop-text');
+    text.append(makeElement('span', 'stop-number', 'Stop ' + waymarker.trailOrder));
+    text.append(makeElement('span', 'stop-name', waymarker.name));
+    text.append(makeElement('span', 'stop-state', collected ? '✓ Collected' : 'Not collected yet'));
     card.append(text);
     item.append(card);
 
@@ -188,8 +200,11 @@ function createStopCard(waymarker, collected) {
 }
 
 // Fills in "2 of 3 collected" and the progress bar for logged-in visitors
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the progress calculation and the aria values
+// that let screen readers announce the progress bar.
+// Reference: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/progressbar_role
 function showProgress(waymarkers, collectedIds) {
-    const loggedIn = document.querySelector('.trail-page').dataset.loggedIn === 'true';
+    const loggedIn = isLoggedIn();
     if (!loggedIn || !waymarkers || waymarkers.length === 0) return;
 
     const total = waymarkers.length;
@@ -214,6 +229,8 @@ function showProgress(waymarkers, collectedIds) {
 // Task #103: numbered pins (L.divIcon) and a dashed line joining the stops in order (L.polyline)
 // divIcon: https://leafletjs.com/reference-1.9.4.html#divicon
 // polyline: https://leafletjs.com/reference-1.9.4.html#polyline
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the numbered pins, the dashed line and saving each
+// marker in markersById. The map setup and the placeholder messages were already here before #103.
 
 async function initialiseMap(waymarkers, collectedIds) {
     const status = document.getElementById('trail-map-message');
@@ -328,6 +345,8 @@ function createPopup(waymarker, collected) {
 
 // "Show on map": scrolls to the map (useful on phones, where the map is below the list),
 // zooms in on the stop and opens its popup
+// flyTo: https://leafletjs.com/reference-1.9.4.html#map-flyto
+// scrollIntoView: https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView
 function showStopOnMap(waymarkerId) {
     const marker = markersById.get(waymarkerId);
     if (!trailMap || !marker) return;

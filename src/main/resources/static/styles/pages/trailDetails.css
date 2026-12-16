@@ -77,12 +77,19 @@
     object-fit: cover;
 }
 
-/* Dark fade at the bottom of the photo so the white text is easy to read */
+/* Dark fade at the bottom of the photo so the white text is easy to read
+   AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick.
+   What it generated: a banner with the trail name, location and number of stops placed over the bottom
+   of the trail photo, with a dark gradient behind the text so it stays readable on any photo.
+   Edited by Patrick: added width: 100% and box-sizing, and reordered the position lines.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient */
 .trail-hero-text {
-    position: absolute;
-    left: 0;
-    right: 0;
     bottom: 0;
+    position: absolute;
+    right: 0;
+    width: 100%;
+    box-sizing: border-box;
+    left: 0;
     padding: 72px var(--spacing-lg) var(--spacing-lg);
     background: linear-gradient(to top, rgba(10, 20, 13, 0.85), rgba(10, 20, 13, 0));
     color: #ffffff;
@@ -254,7 +261,10 @@
     padding-bottom: var(--spacing-md);
 }
 
-/* The dotted path down to the next stop (not after the last one) */
+/* The dotted path down to the next stop (not after the last one)
+   AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the ::after line and the calc() that positions it.
+   References: https://developer.mozilla.org/en-US/docs/Web/CSS/::after
+               https://developer.mozilla.org/en-US/docs/Web/CSS/calc */
 .stop:not(:last-child)::after {
     content: "";
     position: absolute;
@@ -429,6 +439,8 @@
 }
 
 /* ---------- Bigger screens: stops on the left, map on the right ---------- */
+/* AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the two-column grid and the sticky map.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/minmax */
 @media (min-width: 900px) {
     .trail-page {
         padding-top: var(--spacing-xl);

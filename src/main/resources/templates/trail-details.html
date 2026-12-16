@@ -19,16 +19,20 @@
 <!-- Trails are found from the Explore tab, so it stays highlighted here -->
 <header th:replace="~{fragments/homeHeader :: homeHeader('explore')}"></header>
 
-<!-- data-logged-in tells trail-details.js whether it can load the visitor's collected waymarkers -->
+<!-- data-logged-in tells trail-details.js whether it can load the visitor's collected waymarkers
+     AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: passing the login state from Spring Security to the JavaScript.
+     Reference: https://github.com/thymeleaf/thymeleaf-extras-springsecurity -->
 <main class="trail-page" th:attr="data-logged-in=${#authorization.expression('isAuthenticated()')}">
+    <!-- Patrick: the trail ID is passed to the JavaScript from the URL, so it can fetch the trail data from the API. -->
+    <!-- Patrick: reviewed and edited this because the link was inside the hidden section, so it did not show
+         when a trail could not be loaded. Idea suggested by Claude. -->
+    <a th:href="@{/index}" class="trail-back">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
+        Back to explore
+    </a>
     <p id="trail-status" class="trail-status" role="status">Loading trail…</p>
 
     <section id="trail-details" hidden>
-        <a th:href="@{/index}" class="trail-back">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
-            Back to explore
-        </a>
-
         <!-- Trail photo with the name on top. trail-details.js adds the photo, or keeps the green banner if there isn't one. -->
         <div class="trail-hero" id="trail-hero">
             <img id="trail-photo" class="trail-photo" alt="" hidden>
