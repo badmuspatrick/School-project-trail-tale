@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
+// The original issue report code was pair programmed by Patrick and Dan. Later changes are by Rhys.
 @Controller
 @RequiredArgsConstructor
 public class WaymarkerIssueReportController {

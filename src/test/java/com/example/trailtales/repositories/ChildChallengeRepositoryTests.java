@@ -17,6 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // Tests the SQL in ChildChallengeRepository against a temporary in-memory H2 database,
 // the same set-up as WaymarkerScanRepositoryTests.
 // Embedded database guide: https://docs.spring.io/spring-framework/reference/data-access/jdbc/embedded-database-support.html
+// AI-GENERATED (Claude Code, Claude Opus 5.5): the H2 database set-up and the tests in this class.
+// Code review by Patrick:
+// - I checked that the test table has the same columns and UNIQUE key as trailtales.sql.
+// - I ran all 4 tests and they pass.
+// - Error handling: saving the same user and waymarker twice is tested and refused by the database.
 class ChildChallengeRepositoryTests {
 
     private EmbeddedDatabase database;

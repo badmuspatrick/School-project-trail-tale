@@ -1,5 +1,13 @@
 // Shows the user's own location on the homepage map using their device's GPS.
 // The browser's Geolocation API gives us the position, and Leaflet moves the map to it.
+// AI-GENERATED (Claude Code, Claude Opus 5.5): this location script, including watching the GPS position, the
+// accuracy circle, the error handling and the event that tells other scripts the location has changed.
+// Code review by Patrick:
+// - I checked that initialiseLocation is called from homepage.js, requestLocationForDistance from map.js and
+//   homepage.js, and that map-popup.js and scanner.js listen for the location-changed event.
+// - I tested the button with location allowed and with it blocked.
+// - Error handling: blocked, unavailable and timed out each have their own message, and a short loss of GPS
+//   keeps the dot on the map.
 // Resource used: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API
 
 // The blue dot that shows where the user is (null until we know their position)

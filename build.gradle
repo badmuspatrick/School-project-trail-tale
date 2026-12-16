@@ -55,6 +55,7 @@ tasks.named('processResources') {
 	}
 }
 
+// Starting the local MariaDB automatically: written by Patrick, based on the class lecture.
 def localOsName = System.getProperty('os.name').toLowerCase(Locale.ROOT)
 def localDbHost = System.getenv('DB_HOST') ?: '127.0.0.1'
 def localDbPort = Integer.parseInt(System.getenv('DB_PORT') ?: '3306')
