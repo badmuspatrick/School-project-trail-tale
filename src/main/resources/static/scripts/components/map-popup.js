@@ -160,6 +160,7 @@ function createWaymarkerPopup(waymarker, map) {
 
     // Shows how far away the waymarker is, using the user's location from components/location.js
     // (locationStatus and latestUserPosition). Only shown on the waymarker card, not on trail cards.
+    // AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the renderDistance function and its location-changed listener.
     function renderDistance() {
         if (currentIndex !== 0) {
             distance.hidden = true;
