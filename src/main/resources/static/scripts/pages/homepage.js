@@ -24,6 +24,14 @@ document.addEventListener("trailtales:browser-results", event => {
 // - A trail result shows the pin where that trail starts.
 // Each waymarker only keeps the starting trails that are in the results, so with Trails switched
 // off the pins are plain waymarker pins (blue, no trail cards in the popup).
+// AI-GENERATED (Claude Code, Claude Opus 5.5): getWaymarkersForResults and createBrowserSync, which keep the
+// map pins matched to the browse results and only redraw them when they change.
+// Code review by Patrick:
+// - I checked that createBrowserSync is called once in initialiseHomepage, and that the function it returns
+//   runs each time browser.js sends browser-results.
+// - I tested that the pins change when I search and when I switch Trails and Waymarkers on and off.
+// - Error handling: results that arrive before the map is ready are kept and used once it has loaded.
+// - I found that if the waymarkers fail to load, the error only goes to the console and the user sees no message.
 function getWaymarkersForResults(items, waymarkers) {
     const waymarkerIds = new Set();
     const trailIds = new Set();

@@ -17,12 +17,12 @@
     <!--Success message after deletion -->
     <p th:if="${success !=null}"
     th:text="${success}"
-    class="success-message" role="status"></p>">
+    class="success-message" role="status"></p>>
 
     <!--Error message if trail deletion fails-->
     <p th:if="${error != null}"
     th:text="${error}"
-    class="error-message" role="alert"></p>">
+    class="error-message" role="alert"></p>>
 
     <a th:href="@{/admin/trails/new}">Create Trail</a>
     

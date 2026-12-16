@@ -19,6 +19,12 @@ public class BrowseTrailRepository {
     // The homepage panel (browser.js) needs each trail's location, waymarker count and image,
     // not just its id and name, otherwise the trail cards show "undefined waymarkers".
     // Both queries below share these columns and the same row mapper so they stay in step.
+    // AI-GENERATED (Claude Code, Claude Opus 5.5): the shared SQL, the waymarker count subquery and the row mapper below.
+    // Code review by Patrick:
+    // - I checked the table and column names against trailtales.sql, and that findAll and findLocationId are
+    //   called from BrowseTrailController and AdminTrailController.
+    // - I ran BrowseTrailRepositoryTests (2 tests) and checked the trail cards on the homepage.
+    // - Error handling: a trail with no waymarkers counts as 0, and locationId is passed with ?.
     private static final String TRAIL_SUMMARY_COLUMNS = """
             SELECT t.id, t.name, l.location, t.image_path,
             (SELECT COUNT(*)
@@ -181,6 +187,27 @@ public class BrowseTrailRepository {
         return jdbc.update(sql, trailId);
     }
 
+    public int updateTrail(
+            long trailId,
+            String name,
+            String description,
+            String imagePath,
+            Long assignedLocationId
+    ) {
+        String sql = """
+                UPDATE trails
+                SET name = ?,
+                description = ?,
+                image_path = ?
+                WHERE id = ?
+                """;
+        if (assignedLocationId != null) {
+            sql += " AND location_id = ?";
+
+            return jdbc.update(sql, name, description, imagePath, trailId, assignedLocationId);
+        }
+        return jdbc.update(sql, name, description, imagePath, trailId);
+    }
     public record TrailForEdit(
             long id,
             String name,
