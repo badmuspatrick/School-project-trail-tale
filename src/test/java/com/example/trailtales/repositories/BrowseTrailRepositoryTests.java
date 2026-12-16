@@ -19,7 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 // Makes sure the trail APIs keep sending everything the homepage panel (browser.js)
 // and the trail page (trail-details.js) need.
 // Without location, waymarkerCount and imagePath the trail cards showed "undefined waymarkers".
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the H2 in-memory database setup and the tests in this class.
+// AI-GENERATED (Claude Code, Claude Opus 5.5): the H2 in-memory database setup and the tests in this class.
+// Code review by Patrick:
+// - I checked the test table and column names against trailtales.sql, and the expected results by hand.
+// - I ran all 4 tests and they pass.
+// - Not covered: H2 isn't MariaDB, and a trail id that doesn't exist isn't tested here.
 // Embedded database guide: https://docs.spring.io/spring-framework/reference/data-access/jdbc/embedded-database-support.html
 class BrowseTrailRepositoryTests {
 

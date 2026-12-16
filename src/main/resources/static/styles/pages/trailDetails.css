@@ -78,10 +78,14 @@
 }
 
 /* Dark fade at the bottom of the photo so the white text is easy to read
-   AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick.
+   AI-GENERATED (Claude Code, Claude Opus 5.5).
    What it generated: a banner with the trail name, location and number of stops placed over the bottom
    of the trail photo, with a dark gradient behind the text so it stays readable on any photo.
-   Edited by Patrick: added width: 100% and box-sizing, and reordered the position lines.
+   Code review by Patrick:
+   - I checked the class names against trail-details.html and showTrailPhoto in trail-details.js.
+   - I tested it at phone and desktop widths, with and without a photo.
+   - I added width: 100%, then box-sizing: border-box because the padding made the banner too wide.
+     I also reordered the position lines.
    Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient */
 .trail-hero-text {
     bottom: 0;
@@ -262,7 +266,11 @@
 }
 
 /* The dotted path down to the next stop (not after the last one)
-   AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the ::after line and the calc() that positions it.
+   AI-GENERATED (Claude Code, Claude Opus 5.5): the ::after line and the calc() that positions it.
+   Code review by Patrick:
+   - I checked that the stop class is added by createStopCard in trail-details.js.
+   - I tested it at phone and desktop widths, and the line joins up with the next card.
+   - Edge case: the last stop has no line after it.
    References: https://developer.mozilla.org/en-US/docs/Web/CSS/::after
                https://developer.mozilla.org/en-US/docs/Web/CSS/calc */
 .stop:not(:last-child)::after {
@@ -439,7 +447,11 @@
 }
 
 /* ---------- Bigger screens: stops on the left, map on the right ---------- */
-/* AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the two-column grid and the sticky map.
+/* AI-GENERATED (Claude Code, Claude Opus 5.5): the two-column grid and the sticky map.
+   Code review by Patrick:
+   - I checked the class names against trail-details.html.
+   - I tested it above and below 900px, and scrolled to see that the map stays in view.
+   - Edge case: below 900px it goes back to one column.
    Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/minmax */
 @media (min-width: 900px) {
     .trail-page {

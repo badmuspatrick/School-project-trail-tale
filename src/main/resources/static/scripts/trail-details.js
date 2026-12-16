@@ -141,13 +141,16 @@ function makeElement(tag, className, textContent) {
 //   <a class="stop-card"> photo, "Stop 1", name, collected or not </a>
 //   <button class="stop-map-button">Show on map</button>
 // </li>
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick.
+// AI-GENERATED (Claude Code, Claude Opus 5.5).
 // What it generated: a function that turns one waymarker from the API into a stop card. The card links
 // to the waymarker page and shows its photo (or a pin if it has none), stop number, name and whether the
 // visitor has collected it. Stops with a location also get a "Show on map" button with an SVG pin icon
 // and an aria-label for screen readers.
-// Patrick reviewed and edited this because the same createElement steps were repeated for every piece of text,
-// so it now uses makeElement.
+// Code review by Patrick:
+// - I checked that it is called from loadWaymarkers for each waymarker, and that the fields it uses match the API.
+// - I tested it as a guest and as a logged-in user, on a trail with photos.
+// - Error handling: a waymarker with no photo shows a pin, and one with no location gets no map button.
+// - I changed it to use makeElement, because the same createElement steps were repeated for every piece of text.
 // Reference: https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement
 function createStopCard(waymarker, collected) {
     const item = document.createElement('li');
@@ -200,8 +203,13 @@ function createStopCard(waymarker, collected) {
 }
 
 // Fills in "2 of 3 collected" and the progress bar for logged-in visitors
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the progress calculation and the aria values
+// AI-GENERATED (Claude Code, Claude Opus 5.5): the progress calculation and the aria values
 // that let screen readers announce the progress bar.
+// Code review by Patrick:
+// - I checked that it is called from loadTrailDetails after the waymarkers load, and the ids against trail-details.html.
+// - I tested it as a guest (no bar) and logged in (the count and the bar match my collection).
+// - Error handling: it stops early if the waymarkers didn't load or there are none, so it never divides by zero.
+// - I moved the login check into isLoggedIn, because it was repeated.
 // Reference: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/progressbar_role
 function showProgress(waymarkers, collectedIds) {
     const loggedIn = isLoggedIn();
@@ -229,8 +237,13 @@ function showProgress(waymarkers, collectedIds) {
 // Task #103: numbered pins (L.divIcon) and a dashed line joining the stops in order (L.polyline)
 // divIcon: https://leafletjs.com/reference-1.9.4.html#divicon
 // polyline: https://leafletjs.com/reference-1.9.4.html#polyline
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the numbered pins, the dashed line and saving each
+// AI-GENERATED (Claude Code, Claude Opus 5.5): the numbered pins, the dashed line and saving each
 // marker in markersById. The map setup and the placeholder messages were already here before #103.
+// Code review by Patrick:
+// - I checked that markersById uses the waymarker id, which is the id showStopOnMap looks up.
+// - I tested the pin numbers, the dashed line, the popups and the "Show on map" buttons.
+// - Error handling: there is a message for waymarkers that don't load, for none with a location, and for a map error.
+// - I found that "Map loading..." never shows, because #trail-map-message has the hidden attribute.
 
 async function initialiseMap(waymarkers, collectedIds) {
     const status = document.getElementById('trail-map-message');

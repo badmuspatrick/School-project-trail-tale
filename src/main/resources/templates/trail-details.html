@@ -20,7 +20,11 @@
 <header th:replace="~{fragments/homeHeader :: homeHeader('explore')}"></header>
 
 <!-- data-logged-in tells trail-details.js whether it can load the visitor's collected waymarkers
-     AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: passing the login state from Spring Security to the JavaScript.
+     AI-GENERATED (Claude Code, Claude Opus 5.5): passing the login state from Spring Security to the JavaScript.
+     Code review by Patrick:
+     - I checked that isLoggedIn in trail-details.js reads this value.
+     - I tested the page logged in and logged out.
+     - Security: this only changes what the page shows. The server still checks the login for the collection API.
      Reference: https://github.com/thymeleaf/thymeleaf-extras-springsecurity -->
 <main class="trail-page" th:attr="data-logged-in=${#authorization.expression('isAuthenticated()')}">
     <!-- Patrick: the trail ID is passed to the JavaScript from the URL, so it can fetch the trail data from the API. -->
