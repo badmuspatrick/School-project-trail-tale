@@ -85,8 +85,11 @@ Replace `<password-from-.env>` before running the SQL command.
 
 The sample accounts and waymarkers in `database/seed-data.sql` are loaded
 automatically when the application starts. The sample accounts are
-`admin`/`admin`, `user`/`user`, and `superuser`/`user`. These passwords are for
-local development only.
+`admin`/`admin`, `roathadmin`/`admin`, `bayadmin`/`admin`, `user`/`user`, and
+`superuser`/`user`. These passwords are for local development only.
+
+Each admin only sees the trails and waymarkers at their own location: `admin` has
+St Fagans, `roathadmin` has Roath Park and `bayadmin` has Cardiff Bay.
 
 Use a firewall or VPN to restrict access to the MariaDB server. Replace this
 development password before using the database outside the team environment.
