@@ -1,0 +1,102 @@
+.login-page {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 80px var(--spacing-lg) var(--spacing-lg);
+    box-sizing: border-box;
+}
+
+.login-screen .navigation-bar .account-icon {
+    display: none;
+}
+
+.login-screen .navigation-bar .nav-icon-link {
+    display: none;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 360px;
+}
+
+.login-container h1,
+.login-container h2 {
+    text-align: center;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.form-group input {
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.login-form button[type="submit"] {
+    padding: var(--spacing-md);
+    background: var(--color-primary);
+    color: var(--color-text-inverted);
+    border: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.login-error {
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-error-border);
+    margin-bottom: var(--spacing-md);
+}
+
+.account-toggle {
+    display: flex;
+    border: 1px solid var(--color-border);
+    margin-bottom: var(--spacing-lg);
+}
+
+.account-toggle button {
+    flex: 1;
+    padding: var(--spacing-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: none;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.account-toggle button.active {
+    background: var(--color-primary);
+    color: var(--color-text-inverted);
+}
+
+.login-form[hidden] {
+    display: none;
+}
+
+.text-link {
+    background: none;
+    border: none;
+    padding: var(--spacing-sm);
+    color: var(--color-text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.account-switch {
+    text-align: center;
+    justify-content: center;
+}

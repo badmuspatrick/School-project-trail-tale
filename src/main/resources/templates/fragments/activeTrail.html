@@ -1,0 +1,69 @@
+<section th:fragment="activeTrail"
+         id="active-trail-panel"
+         class="active-trail-panel"
+         hidden>
+
+    <button type="button"
+            class="active-trail-handle"
+            aria-label="Expand active trail panel"
+            aria-expanded="false"
+            aria-controls="active-trail-body">
+        <span></span>
+    </button>
+
+    <div class="active-trail-header">
+        <span class="active-trail-label">Active trail</span>
+        <h3 id="active-trail-name">Trail</h3>
+    </div>
+
+    <div class="active-trail-progress">
+        <span id="active-trail-progress-label"></span>
+
+        <progress id="active-trail-progress-bar"
+                  aria-label="Trail progress"
+                  max="100"
+                  value="0">
+        </progress>
+    </div>
+
+    <div id="active-trail-body" class="active-trail-body">
+
+        <p id="active-trail-instruction" aria-live="polite"></p>
+
+        <div id="active-trail-waymarkers"
+             class="active-trail-waymarkers">
+        </div>
+
+    </div>
+
+    <div class="active-trail-actions">
+        <button type="button" id="cancel-trail-button">
+            End trail
+        </button>
+    </div>
+
+    <!-- CANCEL DIALOG -->
+    <dialog id="cancel-trail-dialog"
+            class="cancel-trail-dialog"
+            aria-labelledby="cancel-trail-title">
+
+        <h3 id="cancel-trail-title">Cancel trail?</h3>
+        <p>
+            You will stop following this trail, but any waymarkers
+            you have collected will remain in your collection. You can
+            come back to this trail at any time and continue where you
+            left off.
+        </p>
+        <p id="cancel-trail-error" role="alert"></p>
+
+        <div class="cancel-trail-dialog-actions">
+            <button type="button" id="keep-trail-button">
+                Keep following
+            </button>
+
+            <button type="button" id="confirm-cancel-trail-button">
+                End trail
+            </button>
+        </div>
+    </dialog>
+</section>

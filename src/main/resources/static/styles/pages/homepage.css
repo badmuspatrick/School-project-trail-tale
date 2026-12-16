@@ -1,0 +1,105 @@
+/* Homepage styles */
+
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    margin: 0;
+    overflow: hidden;
+}
+
+#homepage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+#map-component {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: #e4e9df;
+}
+
+#trail-map {
+    width: 100%;
+    height: 100%;
+}
+
+#browser-component {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    bottom: 20px;
+    width: 440px;
+    max-width: calc(100% - 40px);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+}
+
+#browser-component > * {
+    min-height: 0;
+    pointer-events: auto;
+}
+
+#scanner-component {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    z-index: 20;
+}
+
+#trail-browser[hidden],
+#active-trail-panel[hidden] {
+    display: none;
+}
+
+/* Mobile: the browser becomes a bottom sheet and the scan button sits on top of it */
+/* AI-GENERATED (Claude Code, Claude Opus 5.5): the bottom sheet (#browser-component), which grows when it is expanded.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/:has
+   Code review by Patrick:
+   - I checked that is-expanded is the class browser.js adds when the handle is pressed.
+   - I tested opening and closing the sheet at phone width, and that the Scan button doesn't cover the list.
+   - Fallback: without :has() the sheet still works, but stays at its smaller height. */
+@media (max-width: 768px) {
+    #browser-component {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        max-width: none;
+        max-height: 48%;
+        transition: max-height 0.25s ease;
+    }
+
+    #browser-component:has(> .is-expanded:not([hidden])) {
+        max-height: 88%;
+    }
+
+    /* Leave room under the list for the Scan Waymarker button */
+    #trail-browser,
+    #active-trail-panel {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    }
+
+    #scanner-component {
+        left: 16px;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    #scan-open-button {
+        justify-content: center;
+        width: 100%;
+        border-radius: 999px;
+    }
+
+    #scan-open-button .scan-open-label {
+        max-width: none;
+    }
+}

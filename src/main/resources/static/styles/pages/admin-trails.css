@@ -1,0 +1,24 @@
+/*This style was generated on with ChatGPT*/
+.admin-trails {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 36rem;
+    margin: 2rem auto;
+    padding: 1.5rem;
+}
+
+.admin-trails ul {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-trails li a {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid currentColor;
+    border-radius: 0.35rem;
+    color: inherit;
+    overflow-wrap: anywhere;
+}

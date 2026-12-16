@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script th:src="@{/scripts/browsetrails.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/browseTrails.css}">
+    <title>Browse Trails</title>
+</head>
+<body>
+<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<main class="browse-trails-container">
+    <h1>Discover Trails</h1>
+    <p id="trail-status" role="status">Loading Trails...</p>
+    <ul id="trail-list"></ul>
+</main>
+
+</body>
+</html>

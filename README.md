@@ -13,6 +13,9 @@ It creates the `trailtales` database and these tables:
 - `user_groups`: the `ADULT` and `CHILD` user groups.
 - `roles`: the `USER`, `ADMIN`, and `SUPERUSER` roles.
 - `user_roles`: the many-to-many relationship between users and roles.
+- `waymarker_issue_reports`: authenticated reports of missing or damaged QR waymarkers.
+- `waymarker_scans`: one row for every time a waymarker's QR code is scanned
+  (guests included), used to show admins how many scans each waymarker gets.
 
 It also creates the `user_authorities` view, which exposes authorities in the
 `ROLE_USER` format expected by Spring Security.
@@ -42,15 +45,40 @@ FLUSH PRIVILEGES;
 
 Replace `<password-from-.env>` before running the SQL command.
 
-After the schema has been created, run the sample login data as the
-`trailtale` database user:
-
-```bash
-mariadb -h 127.0.0.1 -P 3306 -u trailtale -p trailtales < database/seed-data.sql
-```
-
-The sample accounts are `admin`/`admin`, `user`/`user`, and
-`superuser`/`user`. These passwords are for local development only.
+The sample accounts and waymarkers in `database/seed-data.sql` are loaded
+automatically when the application starts. The sample accounts are
+`admin`/`admin`, `user`/`user`, and `superuser`/`user`. These passwords are for
+local development only.
 
 Use a firewall or VPN to restrict access to the MariaDB server. Replace this
 development password before using the database outside the team environment.
+
+## Waymarker scans (story #98)
+
+Every time someone opens a waymarker through its QR code or typed access code
+(`/waymarker/{accessCode}`), one row is saved in the `waymarker_scans` table.
+
+- Guests are counted too. Their scans are saved with no user (`NULL`).
+- Opening a waymarker from the menus (`/waymarkers/{id}`) is **not** a scan.
+- An unknown access code is **not** recorded.
+- Scanning the same waymarker again counts again. This is different from
+  collecting, which only happens once per user.
+
+Admins see two numbers for each waymarker:
+
+- **Scans**: every scan, guests included.
+- **Unique users**: how many different logged-in users scanned it. A user who
+  scans twice counts once, and guests are not included because they can't be
+  told apart.
+
+They are shown in two places:
+
+- **Admin trail details** (`/admin/trails/{id}`), under **Scans per waymarker**:
+  the waymarkers on that trail, in trail order.
+- **Waymarker scans** (`/admin/waymarker-scans`, linked from the admin panel):
+  every waymarker at the admin's location, including ones that are not on any
+  trail, most scanned first. Superusers see every location.
+
+The code is in `WaymarkerScanRepository` (SQL), `WaymarkerScanService`
+(guest/user logic), `WaymarkerController.showWaymarker` (where a scan is
+recorded) and `AdminWaymarkerScanController` (the Waymarker scans page).

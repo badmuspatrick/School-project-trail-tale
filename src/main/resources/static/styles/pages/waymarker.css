@@ -1,0 +1,718 @@
+/* Individual waymarker page (/waymarker/{code} and /waymarkers/{id}) */
+/* Colours match the homepage header and panel (homeHeader.css, browser.css) so the site feels like one app.
+   Custom properties guide: https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties */
+.waymarker-page {
+    --wm-green: #1e5b36;
+    --wm-green-dark: #174a2b;
+    --wm-green-soft: #e4efe7;
+    --wm-green-ring: rgba(30, 91, 54, 0.18);
+    --wm-text: #1b1f1c;
+    --wm-text-muted: #4d5650;
+    --wm-line: #e2e7e3;
+    --wm-surface-soft: #f6f8f6;
+    --wm-error: #8c0e0e;
+    --wm-error-soft: #fbeaea;
+    /* Extra colours for the Child Mode game */
+    --wm-sun: #f4b400;
+    --wm-sun-soft: #fff6d9;
+
+    /* One centred reading column, with space at the sides on phones */
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--spacing-lg) var(--spacing-md) 64px;
+    color: var(--wm-text);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Classes like .game-button set "display", which would beat the hidden attribute, so make hidden always win */
+.waymarker-page [hidden] {
+    display: none !important;
+}
+
+.waymarker-page svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Hero: photo with the name on top ---------- */
+.waymarker-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--wm-green);
+    box-shadow: 0 12px 32px rgba(27, 31, 28, 0.14);
+}
+
+.waymarker-photo {
+    display: block;
+    width: 100%;
+    /* Keeps every photo the same shape, cropping the edges if needed:
+       https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-ratio */
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+
+/* The name sits on a dark fade at the bottom of the photo so the white text is easy to read.
+   linear-gradient: https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient */
+.waymarker-hero-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 64px var(--spacing-lg) var(--spacing-lg);
+    background: linear-gradient(to top, rgba(10, 20, 13, 0.85), rgba(10, 20, 13, 0));
+    color: #ffffff;
+}
+
+/* No photo: a green banner instead, with the text in the normal flow */
+.waymarker-hero-plain {
+    background: linear-gradient(135deg, var(--wm-green), #2f7a4c);
+}
+
+.waymarker-hero-plain .waymarker-hero-text {
+    position: static;
+    padding: 56px var(--spacing-lg) var(--spacing-lg);
+    background: none;
+}
+
+.waymarker-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 4px 12px 4px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    /* Frosted glass behind the label: https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter */
+    backdrop-filter: blur(6px);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.waymarker-eyebrow svg {
+    width: 16px;
+    height: 16px;
+}
+
+.waymarker-page h1 {
+    margin: 0;
+    /* clamp() makes the title smaller on phones and larger on desktops:
+       https://developer.mozilla.org/en-US/docs/Web/CSS/clamp */
+    font-size: clamp(30px, 7vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Collected / log in / report messages ---------- */
+.waymarker-messages {
+    display: grid;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+}
+
+.message {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 14px var(--spacing-md);
+    border: 1px solid var(--wm-line);
+    border-radius: 16px;
+    background: var(--wm-surface-soft);
+}
+
+.message-text {
+    flex: 1 1 220px;
+}
+
+.message a {
+    color: var(--wm-green);
+    font-weight: 600;
+}
+
+.message-success {
+    border-color: #b9d6c2;
+    background: var(--wm-green-soft);
+}
+
+.message-error {
+    border-color: #e9b8b8;
+    background: var(--wm-error-soft);
+    color: var(--wm-error);
+}
+
+/* Round tick next to "Collected!" */
+.message-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--wm-green);
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.message-icon-muted {
+    background: #c9d3cc;
+}
+
+.message-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 3;
+}
+
+/* The "+10 points" badge */
+.points {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--wm-green);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- Tools: Child Mode switch and read aloud ---------- */
+.waymarker-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: var(--spacing-lg);
+    padding: 10px 10px 10px var(--spacing-md);
+    border: 1px solid var(--wm-line);
+    border-radius: 18px;
+    background: #ffffff;
+}
+
+.read-aloud {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+/* Buttons: 44px tall so they are easy to tap on a phone */
+.waymarker-page .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--wm-green);
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.button-primary {
+    background: var(--wm-green);
+    color: #ffffff;
+}
+
+.button-primary:hover {
+    background: var(--wm-green-dark);
+}
+
+.button-secondary {
+    background: #ffffff;
+    color: var(--wm-green);
+}
+
+.button-secondary:hover {
+    background: var(--wm-green-soft);
+}
+
+.waymarker-page button:focus-visible,
+.waymarker-page summary:focus-visible,
+.waymarker-page select:focus-visible,
+.version-switch input:focus-visible {
+    outline: 3px solid var(--wm-green);
+    outline-offset: 2px;
+}
+
+/* waymarker-read.js disables the buttons if the browser can't read aloud */
+.waymarker-page .button:disabled {
+    border-color: var(--wm-line);
+    background: var(--wm-surface-soft);
+    color: var(--wm-text-muted);
+    cursor: not-allowed;
+}
+
+/* Child Mode on/off switch (a checkbox styled as a switch)
+   AI-GENERATED (Claude Code, Claude Opus 5.5): the switch and its sliding knob.
+   Code review by Patrick:
+   - I checked that the class name matches waymarker.html and that it is still a real checkbox underneath.
+   - I tested it with the mouse and the keyboard (Tab and Space), and against the Child Mode button in the header.
+   - Accessibility: the sliding animation is turned off for reduced motion.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/appearance */
+.version-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.version-switch input {
+    appearance: none;
+    position: relative;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    border-radius: 999px;
+    background: #a7b1aa;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+/* The white knob */
+.version-switch input::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease;
+}
+
+.version-switch input:checked {
+    background: var(--wm-green);
+}
+
+.version-switch input:checked::before {
+    transform: translateX(20px);
+}
+
+.audio-status {
+    min-height: 0;
+    margin: var(--spacing-sm) 0 0;
+    color: var(--wm-text-muted);
+    font-size: 14px;
+}
+
+.audio-status:empty {
+    margin: 0;
+}
+
+/* ---------- Adult text: numbered stops joined by a dotted line, like a trail ---------- */
+/* AI-GENERATED (Claude Code, Claude Opus 5.5): the numbered circles and the dotted line between them.
+   Code review by Patrick:
+   - I checked that the counter starts in .trail-sections and goes up by one for each li in waymarker.html.
+   - I tested it on desktop and phone widths, and the numbers and lines stay in place.
+   - Edge case: the last stop has no line after it. */
+.waymarker-text {
+    margin-top: var(--spacing-lg);
+}
+
+.trail-sections {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    /* A CSS counter numbers the sections 1, 2, 3:
+       https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_counter_styles/Using_CSS_counters */
+    counter-reset: stop;
+}
+
+.trail-sections li {
+    position: relative;
+    padding: 0 0 var(--spacing-lg) 52px;
+    counter-increment: stop;
+}
+
+/* The numbered circle */
+.trail-sections li::before {
+    content: counter(stop);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--wm-green);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* The dotted path down to the next circle (not after the last one) */
+.trail-sections li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 42px;
+    bottom: 6px;
+    left: 16px;
+    border-left: 2px dashed #b9d6c2;
+}
+
+.trail-sections h2 {
+    margin: 2px 0 6px;
+    font-size: 21px;
+    line-height: 1.3;
+}
+
+.trail-sections p,
+.waymarker-text > p {
+    margin: 0;
+    color: #2b322d;
+}
+
+/* ---------- Report a problem ---------- */
+.report-issue {
+    margin-top: var(--spacing-md);
+    border: 1px solid var(--wm-line);
+    border-radius: 16px;
+    background: var(--wm-surface-soft);
+}
+
+.report-issue summary {
+    padding: 14px var(--spacing-md);
+    border-radius: 16px;
+    color: var(--wm-text-muted);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.report-issue form {
+    display: grid;
+    gap: var(--spacing-sm);
+    padding: 0 var(--spacing-md) var(--spacing-md);
+}
+
+.report-issue label {
+    font-weight: 600;
+}
+
+.report-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.report-row select {
+    flex: 1 1 200px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #cdd7d0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+/* =====================================================================
+   Child Mode: a mission game instead of a long description
+   (waymarker-child-game.js shows one mission at a time)
+   AI-GENERATED (Claude Code, Claude Opus 5.5): the Child Mode game styles and animations below.
+   Code review by Patrick:
+   - I checked that is-playing, is-current and is-bumped are the same names waymarker-child-game.js adds.
+   - I tested the game on desktop and phone widths, and with reduced motion turned on.
+   - Error handling: if JavaScript doesn't run, is-playing is never added, so no mission is hidden by this CSS.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes
+   ===================================================================== */
+
+/* In Child Mode the whole-page read aloud is hidden: each mission has its own "Read it to me" */
+body.child-mode .read-aloud,
+body.child-mode .audio-status {
+    display: none;
+}
+
+.child-game {
+    position: relative;
+    margin-top: var(--spacing-lg);
+    padding: var(--spacing-lg) var(--spacing-md);
+    border-radius: 24px;
+    background: linear-gradient(180deg, var(--wm-sun-soft), #ffffff 70%);
+    border: 2px solid #f7e3a1;
+    overflow: hidden;
+}
+
+.game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.game-title {
+    margin: 0;
+    font-size: 24px;
+}
+
+.game-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 2px solid var(--wm-sun);
+    font-weight: 700;
+}
+
+.game-score strong {
+    display: inline-block;
+    font-size: 20px;
+}
+
+/* Small "pop" when points are added */
+.game-score strong.is-bumped {
+    animation: bump 0.35s ease;
+}
+
+@keyframes bump {
+    50% { transform: scale(1.5); color: var(--wm-green); }
+}
+
+/* Progress stars */
+.game-stars {
+    display: flex;
+    gap: 8px;
+    margin: var(--spacing-md) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.game-star {
+    font-size: 30px;
+    line-height: 1;
+    color: #e3dcc6;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.game-star.is-earned {
+    color: var(--wm-sun);
+    transform: scale(1.15) rotate(-8deg);
+}
+
+/* Mission cards */
+.missions {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--spacing-md);
+}
+
+/* Once the game is running, only the current mission is shown */
+.child-game.is-playing .mission:not(.is-current) {
+    display: none;
+}
+
+.mission {
+    padding: var(--spacing-lg) var(--spacing-md);
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(27, 31, 28, 0.08);
+    text-align: center;
+}
+
+.mission.is-current {
+    animation: slide-in 0.3s ease;
+}
+
+@keyframes slide-in {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+.mission-count {
+    margin: 0;
+    color: var(--wm-green);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.mission-icon {
+    display: block;
+    margin: 8px 0;
+    font-size: 56px;
+    line-height: 1.2;
+}
+
+.mission-text {
+    margin: 0 auto var(--spacing-lg);
+    max-width: 30ch;
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.mission-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-sm);
+}
+
+/* Big, friendly buttons for small fingers */
+.game-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--wm-green);
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--wm-green-dark);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+/* Pressing the button pushes it down a little */
+.game-button:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--wm-green-dark);
+}
+
+.game-button-secondary {
+    background: #ffffff;
+    color: var(--wm-green);
+    border: 2px solid var(--wm-green);
+    box-shadow: 0 4px 0 #b9d6c2;
+}
+
+.game-button-secondary:active {
+    box-shadow: 0 1px 0 #b9d6c2;
+}
+
+.mission-points {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--wm-sun);
+    color: var(--wm-text);
+    font-size: 15px;
+}
+
+/* Finished! */
+.game-finish {
+    position: relative;
+    padding: var(--spacing-lg) var(--spacing-md);
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(27, 31, 28, 0.08);
+    text-align: center;
+}
+
+.finish-trophy {
+    margin: 0;
+    font-size: 72px;
+    line-height: 1.1;
+    animation: trophy 0.6s ease;
+}
+
+@keyframes trophy {
+    from { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+    70% { transform: scale(1.15) rotate(6deg); }
+}
+
+.finish-title {
+    margin: 8px 0;
+    font-size: 26px;
+}
+
+.finish-message {
+    margin: 0 auto var(--spacing-lg);
+    max-width: 34ch;
+    font-size: 18px;
+}
+
+/* Confetti pieces are added by waymarker-child-game.js */
+.confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.confetti span {
+    position: absolute;
+    top: -12px;
+    width: 8px;
+    height: 14px;
+    border-radius: 2px;
+    animation: confetti-fall 1.6s ease-in forwards;
+}
+
+@keyframes confetti-fall {
+    to { transform: translateY(420px) rotate(540deg); opacity: 0; }
+}
+
+/* ---------- Bigger screens ---------- */
+@media (min-width: 768px) {
+    .waymarker-page {
+        padding-top: var(--spacing-xl);
+        font-size: 17px;
+    }
+
+    .waymarker-hero-text {
+        padding: 96px var(--spacing-xl) var(--spacing-xl);
+    }
+
+    .child-game {
+        padding: var(--spacing-xl);
+    }
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 420px) {
+    .waymarker-tools {
+        padding: 10px;
+    }
+
+    .read-aloud,
+    .read-aloud .button {
+        flex: 1;
+    }
+
+    .mission-actions .game-button {
+        width: 100%;
+    }
+}
+
+/* Turn off the animations for people who ask for less motion:
+   https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    .version-switch input,
+    .version-switch input::before,
+    .game-star,
+    .game-button {
+        transition: none;
+    }
+
+    .mission.is-current,
+    .finish-trophy,
+    .game-score strong.is-bumped {
+        animation: none;
+    }
+
+    .confetti {
+        display: none;
+    }
+}

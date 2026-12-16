@@ -1,0 +1,29 @@
+/*This style was generated on with ChatGPT*/
+.trail-create {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 36rem;
+    margin: 2rem auto;
+    padding: 1.5rem;
+}
+.trail-create form {
+    display: grid;
+    gap: 1rem;
+}
+.trail-create label {
+    display: block;
+    margin-bottom: 0.35rem;
+}
+.trail-create input,
+.trail-create textarea,
+.trail-create select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+}
+.trail-create button {
+    justify-self: start;
+    padding: 0.6rem 1rem;
+    font: inherit;
+}
