@@ -16,7 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the H2 database set-up and the tests in this class.
+// AI-GENERATED (Claude Code, Claude Opus 5.5): the H2 database set-up and the tests in this class.
+// Code review by Patrick:
+// - I checked the test table and column names against trailtales.sql, and the expected results by hand.
+// - I ran all 3 tests and they pass.
+// - Error handling: a second user is included, to prove that progress isn't mixed up between users.
+// - Not covered: a trail with no waymarkers.
 class WaymarkerCollectionProgressRepositoryTests {
 
     private EmbeddedDatabase database;

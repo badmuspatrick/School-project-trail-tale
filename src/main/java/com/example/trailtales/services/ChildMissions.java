@@ -14,8 +14,13 @@ import java.util.Locale;
 //   - a question ("Does it remind you of a map?") joins the mission before it
 // So "Look at the bark. Does it remind you of a map?" becomes ONE mission.
 //
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the rules that turn sentences into missions and the regex that
+// AI-GENERATED (Claude Code, Claude Opus 5.5): the rules that turn sentences into missions and the regex that
 // splits the sentences.
+// Code review by Patrick:
+// - I checked that fromDescription is called from WaymarkerController (to show the missions) and
+//   ChildChallengeService (to work out the points), so both use the same number of missions.
+// - I ran ChildMissionsTests (6 tests) and compared the missions on the page with the waymarker's description.
+// - Error handling: a missing or blank description gives an empty list, and a question that comes first is kept.
 //
 // Static methods (no Spring bean needed), the same style as AccessCodeParser.
 public final class ChildMissions {

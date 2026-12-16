@@ -389,8 +389,12 @@ Design references (inspiration; implementation customized for TrailTales):
 }
 
 /* ---------- Desktop / laptop: curtain menu ---------- */
-/* AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the curtain animation and the menu items that appear one after another.
-   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_transitions/Using_CSS_transitions */
+/* AI-GENERATED (Claude Code, Claude Opus 5.5): the curtain animation and the menu items that appear one after another.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_transitions/Using_CSS_transitions
+   Code review by Patrick:
+   - I checked that nav-open and nav-locked are the classes navigationBar.js adds.
+   - I tested opening and closing it with the button and the Esc key at desktop width.
+   - Accessibility: the hidden menu can't be reached with Tab, and reduced motion removes the animation. */
 @media (min-width: 1025px) {
     body.nav-locked {
         overflow: hidden;

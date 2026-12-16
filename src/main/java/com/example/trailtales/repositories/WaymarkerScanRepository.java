@@ -38,7 +38,12 @@ public class WaymarkerScanRepository {
     // Returns every waymarker on a trail (in trail order) with its total number of scans
     // and the number of different logged-in users who scanned it.
     // A LEFT JOIN is used so waymarkers that have never been scanned are still listed, with a count of 0.
-    // AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the LEFT JOIN query with the total and unique user counts.
+    // AI-GENERATED (Claude Code, Claude Opus 5.5): the LEFT JOIN query with the total and unique user counts.
+    // Code review by Patrick:
+    // - I checked the table and column names against trailtales.sql, and that the method is called from
+    //   WaymarkerScanService for the admin trail details page.
+    // - I ran WaymarkerScanRepositoryTests, which covers the trail order, zero scans and guest scans.
+    // - Error handling: trailId is passed with ?, which prevents SQL injection. No matches gives an empty list.
     // Help from: https://www.w3schools.com/sql/sql_join_left.asp
     // and https://www.w3schools.com/sql/sql_groupby.asp
     public List<WaymarkerScanCount> findScanCountsForTrail(long trailId) {
@@ -72,7 +77,12 @@ public class WaymarkerScanRepository {
 
     // ---------- Scan totals for every waymarker (not only the ones on a trail) ----------
 
-    // AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the shared SQL, the subquery and the RowMapper in this section.
+    // AI-GENERATED (Claude Code, Claude Opus 5.5): the shared SQL, the subquery and the RowMapper in this section.
+    // Code review by Patrick:
+    // - I checked that the column names in the RowMapper match the names in the SELECT, and that both methods
+    //   are called from WaymarkerScanService for the Waymarker scans page.
+    // - I ran WaymarkerScanRepositoryTests, which covers one location, all locations and waymarkers not on a trail.
+    // - Error handling: locationId is passed with ?, and a location with no waymarkers gives an empty list.
     // The start of the SQL is the same for both methods below, so it is written once here.
     // It starts FROM waymarkers (not trail_waymarkers), so waymarkers that are not on any trail are included.
     // The subquery counts how many trails each waymarker is on.

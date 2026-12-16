@@ -19,7 +19,12 @@ import java.util.List;
 // Shows every waymarker at the admin's location (park) with its total scans and unique logged-in users,
 // including waymarkers that are not part of any trail, so park owners can see all of their data.
 // /admin/** is already limited to admins in SecurityConfig.
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this controller, including the role and location checks.
+// AI-GENERATED (Claude Code, Claude Opus 5.5): this controller
+// Code review by Patrick:
+// - I checked the role and location rules against AdminTrailController, and the service methods it calls.
+// - I tested the page as admin and as user, and ran AdminWaymarkerScanControllerTests (4 tests).
+// - Error handling: a non-admin, or an admin with no location, gets a 403 instead of another park's data.
+// - I found that SecurityConfig only lets ADMIN into /admin/**, so a superuser gets a 403 before this code runs.
 // The checks follow the same rules as AdminTrailController.
 @Controller
 @RequestMapping("/admin/waymarker-scans")

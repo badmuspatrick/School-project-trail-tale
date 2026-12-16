@@ -59,8 +59,12 @@ body {
 }
 
 /* Mobile: the browser becomes a bottom sheet and the scan button sits on top of it */
-/* AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the bottom sheet (#browser-component), which grows when it is expanded.
-   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/:has */
+/* AI-GENERATED (Claude Code, Claude Opus 5.5): the bottom sheet (#browser-component), which grows when it is expanded.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/:has
+   Code review by Patrick:
+   - I checked that is-expanded is the class browser.js adds when the handle is pressed.
+   - I tested opening and closing the sheet at phone width, and that the Scan button doesn't cover the list.
+   - Fallback: without :has() the sheet still works, but stays at its smaller height. */
 @media (max-width: 768px) {
     #browser-component {
         top: auto;

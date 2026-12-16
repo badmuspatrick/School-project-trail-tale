@@ -17,7 +17,11 @@
     <h1>Waymarker scans</h1>
 
     <!-- Story #98: every waymarker at the admin's location, including ones that are not on a trail
-         AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this table, including the conditional text and the total row.
+         AI-GENERATED (Claude Code, Claude Opus 5.5): this table, including the conditional text and the total row.
+         Code review by Patrick:
+         - I checked that scanTotals is added by AdminWaymarkerScanController and that each name matches WaymarkerScanTotal.
+         - I tested it as admin and compared every row and the total with the sample scans.
+         - Error handling: if there are no waymarkers, a message is shown instead of an empty table.
          Total row reference: https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html#aggregates -->
     <section class="scan-counts" aria-labelledby="scan-totals-heading">
         <h2 id="scan-totals-heading">Scans for every waymarker</h2>

@@ -6,8 +6,14 @@
 // - After the last mission it shows a trophy and, for a logged-in child who scanned the
 //   QR code, saves the bonus points to their account (ChildChallengeController.java)
 //
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this mission game, including the speech, the star and points
+// AI-GENERATED (Claude Code, Claude Opus 5.5): this mission game, including the speech, the star and points
 // updates, saving the points and the confetti.
+// Code review by Patrick:
+// - I checked the ids and class names against waymarker.html, and that savePoints sends accessCode to
+//   ChildChallengeController.
+// - I tested the whole game as a guest, logged in, and a second time to see the "already won" message.
+// - Error handling: I checked the messages for an expired login, an error from the server and no internet.
+//   The read button is hidden if the browser can't speak.
 // Web Speech API: https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis
 // fetch:          https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
 (() => {

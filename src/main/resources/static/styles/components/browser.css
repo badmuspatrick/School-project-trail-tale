@@ -143,9 +143,13 @@
     white-space: nowrap;
 }
 
-/* AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the toggle styles that change when the checkbox inside is ticked,
+/* AI-GENERATED (Claude Code, Claude Opus 5.5): the toggle styles that change when the checkbox inside is ticked,
    and the SVG tick drawn inside the CSS.
-   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/:has */
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/:has
+   Code review by Patrick:
+   - I checked that the class name matches the two labels in fragments/browser.html.
+   - I tested both toggles on and off, with the mouse and the keyboard.
+   - Fallback: the tick doesn't use :has(), so an older browser still shows what is selected. */
 .browser-toggle:has(input:checked) {
     background: var(--br-green-soft);
     border-color: #c6dccd;

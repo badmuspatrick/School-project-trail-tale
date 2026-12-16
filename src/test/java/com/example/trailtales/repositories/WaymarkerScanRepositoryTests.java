@@ -14,7 +14,12 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the H2 database set-up and the tests in this class.
+// AI-GENERATED (Claude Code, Claude Opus 5.5): the H2 database set-up and the tests in this class.
+// Code review by Patrick:
+// - I checked the test table and column names against trailtales.sql, and the expected counts by hand.
+// - I ran all 11 tests and they pass.
+// - Error handling: zero scans, guest scans and waymarkers at another location are all tested.
+// - Not covered: H2 isn't MariaDB, and these small tables have no foreign keys.
 // Tests the SQL in WaymarkerScanRepository against a small in-memory H2 database,
 // using the same set-up as WaymarkerCollectionRepositoryTests.
 // Embedded database guide: https://docs.spring.io/spring-framework/reference/data-access/jdbc/embedded-database-support.html

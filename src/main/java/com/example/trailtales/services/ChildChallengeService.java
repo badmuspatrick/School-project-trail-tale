@@ -19,7 +19,13 @@ public class ChildChallengeService {
     private final ChildChallengeRepository childChallengeRepository;
     private final PointsService pointsService;
 
-    // AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this method, including the collected check and the double tap handling.
+    // AI-GENERATED (Claude Code, Claude Opus 5.5): this method, including the collected check and the double tap handling.
+    // Code review by Patrick:
+    // - I checked that it is called from ChildChallengeController (POST /account/child-challenges) with the
+    //   logged-in user's id, and followed each repository method it calls.
+    // - I tested it by finishing the missions twice, and ran ChildChallengeServiceTests (5 tests).
+    // - Error handling: an unknown code gives a 404, a waymarker that isn't collected gives a 403, and
+    //   DuplicateKeyException stops a double tap from earning the points twice.
     public ChildChallengeResult completeChallenge(Long userId, String accessCode) {
         Waymarker waymarker = waymarkerRepository.findWaymarkerByAccessCode(accessCode)
                 .orElseThrow(() -> new IllegalArgumentException("That waymarker code was not found."));
