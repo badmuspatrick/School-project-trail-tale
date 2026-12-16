@@ -10,12 +10,10 @@
     <link rel="stylesheet" th:href="@{/styles/pages/admin.css}">
     <title>Admin Overview</title>
 </head>
-<body>
+<body class="admin-body">
     <header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
     <main class="admin-page">
-        <h1>
-            Admin test!
-        </h1>
+        <h1>Admin</h1>
         <nav th:replace="~{fragments/adminNav :: adminNav('admin')}"></nav>
         <p th:text="${totalWaymarkers}">Total Waymarkers Text</p>
         <p th:text="${totalScans}">Total Scans Text</p>

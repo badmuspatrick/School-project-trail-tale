@@ -1,0 +1,21 @@
+/* Admin page styles. */
+
+/* ---------- Page layout ---------- */
+
+.admin-body {
+    background: #f4f7f5;
+}
+
+.admin-page {
+    box-sizing: border-box;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xl);
+    color: #1b1f1c;
+}
+
+.admin-page h1 {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.15;
+}

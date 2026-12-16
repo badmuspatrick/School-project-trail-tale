@@ -8,6 +8,7 @@
     --hh-line: #e2e7e3;
     --hh-surface: #ffffff;
 
+    margin: var(--spacing-md) 0 var(--spacing-lg);
     box-sizing: border-box;
 }
 
@@ -35,8 +36,11 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    width: fit-content;
     margin: 0;
-    padding: 0;
+    padding: 4px;
+    border-radius: 28px;
+    background: var(--hh-surface);
     list-style: none;
 }
 
@@ -46,7 +50,7 @@
     gap: 10px;
     padding: 10px 22px;
     border-radius: 999px;
-    background: #f2f5f3;
+    background: transparent;
     border: 2px solid transparent;
     color: var(--hh-text);
     font-size: 16px;
