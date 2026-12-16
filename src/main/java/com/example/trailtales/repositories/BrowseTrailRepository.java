@@ -153,6 +153,55 @@ public class BrowseTrailRepository {
         }, keyHolder);
         return keyHolder.getKey().longValue();
     }
+    public Optional<TrailForEdit> findTrailForEdit(long trailId, Long assignedLocationId) {
+        String sql = """
+                SELECT t.id, t.name, t.description, l.name AS location_name, t.image_path
+                FROM trails t
+                JOIN locations l ON l.id = t.location_id
+                WHERE t.id = ?
+                """;
+        Object[] parameters = {trailId};
+
+        if (assignedLocationId != null) {
+            sql += "AND t.location_id = ?";
+            parameters = new Object[] {trailId, assignedLocationId};
+        }
+        return jdbc.query(sql, (row, rowNumber) -> new TrailForEdit(
+                row.getLong("id"),
+                row.getString("name"),
+                row.getString("description"),
+                row.getString("location_name"),
+                row.getString("image_path")
+        ), parameters).stream().findFirst();
+    }
+    public int updateTrail(
+            long trailId,
+            String name,
+            String description,
+            String imagePath,
+            Long assignedLocationId
+    ) {
+        String sql = """
+                UPDATE trails
+                SET name = ?,
+                description = ?,
+                image_path = ?
+                WHERE id = ?
+                """;
+        if (assignedLocationId != null) {
+            sql += " AND location_id = ?";
+
+            return jdbc.update(sql, name, description, imagePath, trailId, assignedLocationId);
+        }
+        return jdbc.update(sql, name, description, imagePath, trailId);
+    }
+    public record TrailForEdit(
+            long id,
+            String name,
+            String description,
+            String locationName,
+            String imagePath
+    ) {}
     // id and name are used by the admin trails page; location, waymarkerCount and imagePath
     // are used by the homepage panel (GET /api/trails)
     public record TrailSummary(long id,
