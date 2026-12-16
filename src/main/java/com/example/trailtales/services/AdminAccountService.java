@@ -7,6 +7,9 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.trailtales.models.LocationAdminSummary;
+import com.example.trailtales.repositories.BrowseTrailRepository;
+import com.example.trailtales.repositories.BrowseTrailRepository.LocationOption;
 
 import java.util.List;
 
@@ -17,6 +20,7 @@ public class AdminAccountService {
 
     private static final String LOCATION_REQUIRED = "Select an existing location.";
 
+    private final BrowseTrailRepository browseTrailRepository;
     private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -54,7 +58,7 @@ public class AdminAccountService {
             created = accountRepository.createAdminUser(username, encodedPassword, locationId);
         } catch (DuplicateKeyException exception) {
             // It could be possible that another request takes this username since validation
-            // This is reused from TrailSessionService
+            // This is an idea reused from TrailSessionService
             return List.of(AccountCredentialValidator.USERNAME_TAKEN);
         }
 
@@ -64,5 +68,15 @@ public class AdminAccountService {
 
         accountRepository.assignRole(username, "ADMIN");
         return List.of();
+    }
+
+    // Load locations that a super user can assign to a new admin
+    public List<LocationOption> findRegistrationLocations() {
+        return browseTrailRepository.findLocations();
+    }
+
+    // Load the saved location admins for the management list
+    public List<LocationAdminSummary> findLocationAdmins() {
+        return accountRepository.findLocationAdmins();
     }
 }

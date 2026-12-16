@@ -1,16 +1,11 @@
 package com.example.trailtales.repositories;
 
 import com.example.trailtales.models.*;
-import com.example.trailtales.security.DatabaseUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
+import com.example.trailtales.models.LocationAdminSummary;
 
-import java.time.LocalDate;
-import java.time.Period;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -131,5 +126,24 @@ public class AccountRepository {
                 """;
         // Only first session can clear the flag
         return jdbc.update(sql, encodedPassword, userId) == 1;
+    }
+
+    // Lists accounts with the admin role and an assigned location
+    public List<LocationAdminSummary> findLocationAdmins() {
+        String sql = """
+                SELECT u.username, l.name AS location_name, r.name AS role_name
+                FROM users u
+                JOIN locations l ON l.id = u.location_id
+                JOIN user_roles ur ON ur.user_id = u.user_id
+                JOIN roles r ON r.role_id = ur.role_id
+                WHERE r.name = 'ADMIN'
+                ORDER BY u.username
+                """;
+
+        return jdbc.query(sql, (row, rowNumber) -> new LocationAdminSummary(
+                row.getString("username"),
+                row.getString("location_name"),
+                row.getString("role_name")
+        ));
     }
 }

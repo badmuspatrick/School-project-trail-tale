@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,6 +19,8 @@
 <a th:href="@{/admin/trails}">View Trails</a>
 <a th:href="@{/admin/waymarker-scans}">View Waymarker Scans</a>
 <a th:href="@{/admin/waymarker-reports}">View Waymarker Reports</a>
+<!-- Move this to the new admin dashboard when it is finished! -->
+<a sec:authorize="hasRole('SUPERUSER')" th:href="@{/admin/accounts}">Manage admin accounts</a>
 </header>
 </body>
 </html>
