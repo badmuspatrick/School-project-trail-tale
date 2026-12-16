@@ -206,6 +206,8 @@
 }
 
 /* One row: thumb | name + description | count | progress + badge | chevron */
+/* AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the grid layout for each trail row, and the tablet version of it below.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template-areas */
 .collection-summary {
     display: grid;
     grid-template-columns: 112px minmax(0, 1fr) 150px minmax(160px, 320px) 24px;

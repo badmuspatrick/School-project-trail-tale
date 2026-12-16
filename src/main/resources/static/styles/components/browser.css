@@ -143,6 +143,9 @@
     white-space: nowrap;
 }
 
+/* AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the toggle styles that change when the checkbox inside is ticked,
+   and the SVG tick drawn inside the CSS.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/:has */
 .browser-toggle:has(input:checked) {
     background: var(--br-green-soft);
     border-color: #c6dccd;

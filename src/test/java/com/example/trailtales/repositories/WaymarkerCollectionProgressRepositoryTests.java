@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the H2 database set-up and the tests in this class.
 class WaymarkerCollectionProgressRepositoryTests {
 
     private EmbeddedDatabase database;

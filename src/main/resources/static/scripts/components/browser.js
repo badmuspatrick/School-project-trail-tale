@@ -11,6 +11,10 @@
 // "trailtales:browser-select" when a result is clicked, so other components can stay in sync.
 // pages/homepage.js uses the results to show matching map pins, and moves the map to the
 // clicked result's pin.
+//
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this browse panel script, including the loading, search and
+// filtering, building the results and the events sent to the map.
+// The collected/uncollected filter was added by a teammate.
 (function () {
     const browser = document.getElementById("trail-browser");
     if (!browser) return;

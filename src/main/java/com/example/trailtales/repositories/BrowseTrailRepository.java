@@ -19,6 +19,7 @@ public class BrowseTrailRepository {
     // The homepage panel (browser.js) needs each trail's location, waymarker count and image,
     // not just its id and name, otherwise the trail cards show "undefined waymarkers".
     // Both queries below share these columns and the same row mapper so they stay in step.
+    // AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the shared SQL, the waymarker count subquery and the row mapper below.
     private static final String TRAIL_SUMMARY_COLUMNS = """
             SELECT t.id, t.name, l.location, t.image_path,
             (SELECT COUNT(*)

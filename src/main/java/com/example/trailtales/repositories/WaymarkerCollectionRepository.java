@@ -75,6 +75,7 @@ public class WaymarkerCollectionRepository {
 
     // Takes a user ID and a trail ID and returns every waymarker on that trail, in trail order,
     // with whether the user has collected it (for the account page's waymarker grid)
+    // AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: this method, including the EXISTS subquery.
     public List<TrailWaymarkerProgress> findTrailWaymarkersWithProgress(Long user_id, Integer trail_id) {
         String sql = """
                 SELECT w.id, w.name, w.image_path, tw.trail_order,
