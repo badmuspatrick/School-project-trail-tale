@@ -21,6 +21,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the Mockito set-up and the tests in this class.
 // Mockito tests for WaymarkerScanRepository. JdbcTemplate (the class that talks to the database)
 // is replaced with a mock, so these tests check WHAT the repository sends to the database
 // without needing a database. WaymarkerScanRepositoryTests checks the real SQL against H2.

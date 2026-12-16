@@ -21,6 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the Mockito set-up and the tests in this class.
 // Tests for the admin "Waymarker scans" page (story #98)
 class AdminWaymarkerScanControllerTests {
 

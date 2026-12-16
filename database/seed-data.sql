@@ -204,6 +204,7 @@ ON DUPLICATE KEY UPDATE
     trail_order = VALUES(trail_order);
 
 -- Story #98: sample waymarker scans so the admin scan tables have data to show.
+-- AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the sample scans query.
 -- A NULL scanned_by_user_id is a guest scan. The WHERE NOT EXISTS stops the samples being
 -- added again if this script is run on a database that already has scans in it.
 -- Expected results:  Old Oak Tree 5 scans / 2 unique users ('user' scans twice, guests not counted)

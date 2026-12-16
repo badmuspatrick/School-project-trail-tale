@@ -38,6 +38,7 @@ public class WaymarkerScanRepository {
     // Returns every waymarker on a trail (in trail order) with its total number of scans
     // and the number of different logged-in users who scanned it.
     // A LEFT JOIN is used so waymarkers that have never been scanned are still listed, with a count of 0.
+    // AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the LEFT JOIN query with the total and unique user counts.
     // Help from: https://www.w3schools.com/sql/sql_join_left.asp
     // and https://www.w3schools.com/sql/sql_groupby.asp
     public List<WaymarkerScanCount> findScanCountsForTrail(long trailId) {
@@ -71,6 +72,7 @@ public class WaymarkerScanRepository {
 
     // ---------- Scan totals for every waymarker (not only the ones on a trail) ----------
 
+    // AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the shared SQL, the subquery and the RowMapper in this section.
     // The start of the SQL is the same for both methods below, so it is written once here.
     // It starts FROM waymarkers (not trail_waymarkers), so waymarkers that are not on any trail are included.
     // The subquery counts how many trails each waymarker is on.

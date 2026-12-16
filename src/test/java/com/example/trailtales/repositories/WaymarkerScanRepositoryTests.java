@@ -14,6 +14,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+// AI-GENERATED (Claude Code, Claude Opus 5.5), reviewed by Patrick: the H2 database set-up and the tests in this class.
 // Tests the SQL in WaymarkerScanRepository against a small in-memory H2 database,
 // using the same set-up as WaymarkerCollectionRepositoryTests.
 // Embedded database guide: https://docs.spring.io/spring-framework/reference/data-access/jdbc/embedded-database-support.html
