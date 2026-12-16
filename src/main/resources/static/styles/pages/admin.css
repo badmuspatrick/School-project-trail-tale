@@ -242,3 +242,77 @@
     font-size: 17px;
     font-weight: 600;
 }
+
+/* ---------- Cards and tables (any admin page) ---------- */
+
+/* White card, the same look as the overview's stat cards and panels.
+   overflow-x lets a wide table scroll sideways on a phone instead of spilling out */
+.admin-card {
+    padding: 20px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+}
+
+.admin-card h2 {
+    margin: 0 0 var(--spacing-md);
+    font-size: 20px;
+}
+
+/* e.g. "There are no waymarkers at your location yet." */
+.admin-card > p {
+    margin: 0;
+    color: #55625a;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e9eeea;
+    text-align: left;
+}
+
+/* Column headings */
+.admin-table thead th {
+    color: #55625a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* First column (e.g. the waymarker name) */
+.admin-table tbody td:first-child {
+    font-weight: 600;
+}
+
+.admin-table tbody tr:hover {
+    background: #f6f9f7;
+}
+
+/* Numbers sit centred under their headings, like the mockup.
+   tabular-nums gives every digit the same width so the columns stay neat */
+.admin-table .number {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Total row */
+.admin-table tfoot th,
+.admin-table tfoot td {
+    border-top: 2px solid #e2e7e3;
+    border-bottom: none;
+    font-weight: 700;
+}
+
+/* Small grey note under a table */
+.admin-card .admin-table-note {
+    margin: var(--spacing-md) 0 0;
+    color: #55625a;
+    font-size: 14px;
+}
