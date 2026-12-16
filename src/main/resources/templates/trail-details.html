@@ -1,53 +1,111 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Trail Details | TrailTales</title>
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
-    <link rel="stylesheet" th:href="@{/styles/pages/trailDetails.css}">
+    <!-- Same header as the homepage, account and waymarker pages -->
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
     <!-- Leaflet (maps) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" th:href="@{/styles/components/trailMap.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/trailDetails.css}">
     <script th:src="@{/scripts/trail-details.js}" defer></script>
 </head>
 <body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<main>
-    <p id="trail-status" role="status">Loading trail…</p>
+<!-- Trails are found from the Explore tab, so it stays highlighted here -->
+<header th:replace="~{fragments/homeHeader :: homeHeader('explore')}"></header>
+
+<!-- data-logged-in tells trail-details.js whether it can load the visitor's collected waymarkers
+     AI-GENERATED (Claude Code, Claude Opus 5.5): passing the login state from Spring Security to the JavaScript.
+     Code review by Patrick:
+     - I checked that isLoggedIn in trail-details.js reads this value.
+     - I tested the page logged in and logged out.
+     - Security: this only changes what the page shows. The server still checks the login for the collection API.
+     Reference: https://github.com/thymeleaf/thymeleaf-extras-springsecurity -->
+<main class="trail-page" th:attr="data-logged-in=${#authorization.expression('isAuthenticated()')}">
+    <!-- Patrick: the trail ID is passed to the JavaScript from the URL, so it can fetch the trail data from the API. -->
+    <!-- Patrick: reviewed and edited this because the link was inside the hidden section, so it did not show
+         when a trail could not be loaded. Idea suggested by Claude. -->
+    <a th:href="@{/index}" class="trail-back">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
+        Back to explore
+    </a>
+    <p id="trail-status" class="trail-status" role="status">Loading trail…</p>
+
     <section id="trail-details" hidden>
-        <a th:href="@{/browsetrails}" class="back-button">← Back to trails</a>
-        <h1 id="trail-name"></h1>
-        <div class="trail-meta">
-            <span id="trail-location"></span>
-            <span>
-                <span id="waymarker-count"></span> waymarkers
-            </span>
+        <!-- Trail photo with the name on top. trail-details.js adds the photo, or keeps the green banner if there isn't one. -->
+        <div class="trail-hero" id="trail-hero">
+            <img id="trail-photo" class="trail-photo" alt="" hidden>
+            <div class="trail-hero-text">
+                <p class="trail-eyebrow">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M11 3 4.5 13H8l-4.5 7H10v6h2v-6h6.5L14 13h3.5z"/>
+                    </svg>
+                    Trail
+                </p>
+                <h1 id="trail-name"></h1>
+                <ul class="trail-chips">
+                    <li>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/>
+                            <circle cx="12" cy="10" r="2.3"/>
+                        </svg>
+                        <span id="trail-location"></span>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M5 21V4M5 4h11l-2 4 2 4H5"/>
+                        </svg>
+                        <span id="waymarker-count"></span>
+                    </li>
+                </ul>
+            </div>
         </div>
-        <p id="trail-description"></p>
-        <section class="trail-map-selection">
-            <h2>Explore the trail</h2>
-            <div class="trail-map-container">
-                <div id="trail-map"></div>
-                <div id="trail-map-placeholder" hidden>
-                    <div class="map-empty-message">
-                        <img id="no-waymarkers-icon" th:src="@{/assets/icons/unavailable-location-svgrepo-com.svg}" alt="No waymarkers found">
-                        <h2 id="map-placeholder-title"></h2>
-                        <p id="map-placeholder-description"></p>
-                    </div>
-                </div>
-                <p id="trail-map-message" role="status" hidden></p>
+
+        <p id="trail-description" class="trail-description"></p>
+
+        <!-- Logged in: how many of this trail's waymarkers the visitor has collected -->
+        <section id="trail-progress" class="trail-progress" hidden>
+            <div class="trail-progress-text">
+                <strong id="trail-progress-title">Your progress</strong>
+                <span id="trail-progress-count"></span>
+            </div>
+            <div class="trail-progress-bar" id="trail-progress-bar" role="progressbar" aria-valuemin="0"
+                 aria-labelledby="trail-progress-title">
+                <span id="trail-progress-fill"></span>
             </div>
         </section>
-        <section class="trail-waymarkers-section">
-            <h2>Waymarkers</h2>
-            <p id="waymarker-status" role="status"></p>
-            <ul id="waymarker-list" aria-label="Waymarkers on this trail"></ul>
-        </section>
+        <p class="trail-login-hint" sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Log in</a> to see which stops you have already collected.
+        </p>
+
+        <!-- Phones: stops then map. Bigger screens: stops on the left, map on the right. -->
+        <div class="trail-layout">
+            <section class="trail-waymarkers-section" aria-labelledby="stops-heading">
+                <h2 id="stops-heading">Stops on this trail</h2>
+                <p id="waymarker-status" role="status"></p>
+                <ol id="waymarker-list" class="stop-list" aria-label="Waymarkers on this trail"></ol>
+            </section>
+
+            <section class="trail-map-selection" id="trail-map-section" aria-labelledby="map-heading">
+                <h2 id="map-heading">Trail map</h2>
+                <div class="trail-map-container">
+                    <div id="trail-map"></div>
+                    <div id="trail-map-placeholder" hidden>
+                        <div class="map-empty-message">
+                            <img id="no-waymarkers-icon" th:src="@{/assets/icons/unavailable-location-svgrepo-com.svg}" alt="No waymarkers found">
+                            <h2 id="map-placeholder-title"></h2>
+                            <p id="map-placeholder-description"></p>
+                        </div>
+                    </div>
+                    <p id="trail-map-message" role="status" hidden></p>
+                </div>
+            </section>
+        </div>
     </section>
 </main>
 

@@ -17,6 +17,11 @@
     <h1>View Trails</h1>
 
     <nav th:replace="~{fragments/adminNav :: adminNav('admin/trails')}"></nav>
+
+    <p th:if="${error != null}"
+       th:text="${error}"
+       class="error-message" role="alert"></p>
+
     <a th:href="@{/admin/trails/new}">Create Trail</a>
     
     <p th:if="${#lists.isEmpty(trails)}">No trails are available.</p>

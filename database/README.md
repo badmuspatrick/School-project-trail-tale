@@ -84,11 +84,13 @@ waymarkers during startup. No separate seed command is required.
 
 The sample accounts are:
 
-| Username | Password | Group | Roles |
-|---|---|---|---|
-| `admin` | `admin` | ADULT | ADMIN, USER |
-| `user` | `user` | CHILD | USER |
-| `superuser` | `user` | ADULT | SUPERUSER |
+| Username | Password | Group | Roles | Location |
+|---|---|---|---|---|
+| `admin` | `admin` | ADULT | ADMIN, USER | St Fagans |
+| `roathadmin` | `admin` | ADULT | ADMIN, USER | Roath Park |
+| `bayadmin` | `admin` | ADULT | ADMIN, USER | Cardiff Bay |
+| `user` | `user` | CHILD | USER | none |
+| `superuser` | `user` | ADULT | SUPERUSER | none |
 
 ## 5. Configure the application environment
 

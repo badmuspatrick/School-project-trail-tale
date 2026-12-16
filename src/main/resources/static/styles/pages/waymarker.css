@@ -252,7 +252,13 @@
     cursor: not-allowed;
 }
 
-/* Child Mode on/off switch (a checkbox styled as a switch) */
+/* Child Mode on/off switch (a checkbox styled as a switch)
+   AI-GENERATED (Claude Code, Claude Opus 5.5): the switch and its sliding knob.
+   Code review by Patrick:
+   - I checked that the class name matches waymarker.html and that it is still a real checkbox underneath.
+   - I tested it with the mouse and the keyboard (Tab and Space), and against the Child Mode button in the header.
+   - Accessibility: the sliding animation is turned off for reduced motion.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/appearance */
 .version-switch {
     display: inline-flex;
     align-items: center;
@@ -308,6 +314,11 @@
 }
 
 /* ---------- Adult text: numbered stops joined by a dotted line, like a trail ---------- */
+/* AI-GENERATED (Claude Code, Claude Opus 5.5): the numbered circles and the dotted line between them.
+   Code review by Patrick:
+   - I checked that the counter starts in .trail-sections and goes up by one for each li in waymarker.html.
+   - I tested it on desktop and phone widths, and the numbers and lines stay in place.
+   - Edge case: the last stop has no line after it. */
 .waymarker-text {
     margin-top: var(--spacing-lg);
 }
@@ -410,6 +421,12 @@
 /* =====================================================================
    Child Mode: a mission game instead of a long description
    (waymarker-child-game.js shows one mission at a time)
+   AI-GENERATED (Claude Code, Claude Opus 5.5): the Child Mode game styles and animations below.
+   Code review by Patrick:
+   - I checked that is-playing, is-current and is-bumped are the same names waymarker-child-game.js adds.
+   - I tested the game on desktop and phone widths, and with reduced motion turned on.
+   - Error handling: if JavaScript doesn't run, is-playing is never added, so no mission is hidden by this CSS.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes
    ===================================================================== */
 
 /* In Child Mode the whole-page read aloud is hidden: each mission has its own "Read it to me" */

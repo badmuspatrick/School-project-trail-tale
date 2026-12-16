@@ -1,5 +1,8 @@
 -- TrailTales database setup
 -- Run this script as a MariaDB user with permission to create databases.
+-- The original set-up (users, groups, roles and the user_authorities view) was written by Patrick,
+-- based on the class lecture. The team added the other tables later. Of those, waymarker_scans and
+-- child_challenge_completions are AI-GENERATED (Claude Code, Claude Opus 5.5).
 
 CREATE DATABASE IF NOT EXISTS trailtales
     CHARACTER SET utf8mb4
