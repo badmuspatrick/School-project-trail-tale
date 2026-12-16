@@ -23,7 +23,11 @@
     <main class="admin-page">
         <h1>Waymarker QR Codes</h1>
         <nav th:replace="~{fragments/adminNav :: adminNav('admin/generate-qr')}"></nav>
-        <ul th:replace="~{fragments/waymarkerQrList :: waymarkerQrList}"></ul>
+        <section class="admin-card">
+            <h2>Generate QR codes</h2>
+            <p>Select a waymarker to create its QR code, then download it to print it.</p>
+            <ul th:replace="~{fragments/waymarkerQrList :: waymarkerQrList}"></ul>
+        </section>
     </main>
 </body>
 </html>

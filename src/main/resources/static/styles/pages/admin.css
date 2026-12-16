@@ -316,3 +316,83 @@
     color: #55625a;
     font-size: 14px;
 }
+
+/* ---------- Simple lists inside a card (QR codes, issue reports) ---------- */
+
+.admin-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* flex-wrap lets a generated QR code drop onto its own line under the button */
+.admin-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px var(--spacing-md);
+    padding: 12px 0;
+    border-bottom: 1px solid #e9eeea;
+}
+
+.admin-list li:last-child {
+    border-bottom: none;
+}
+
+.admin-list button {
+    padding: 8px 16px;
+    border: 1px solid #cfe3d4;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1e5b36;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-list button:hover {
+    background: #e9f1eb;
+}
+
+/* Pushes the "Mark as Resolved" button to the right-hand end of its row */
+.admin-list form {
+    margin: 0 0 0 auto;
+}
+
+/* Where generate-qr.js puts the QR code and its download link.
+   Hidden until something is added, so empty rows don't get extra space */
+.admin-list .waymarker-qr {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    flex-basis: 100%;
+}
+
+.admin-list .waymarker-qr:empty {
+    display: none;
+}
+
+.admin-list .waymarker-qr canvas {
+    max-width: 100%;
+    border: 1px solid #e9eeea;
+    border-radius: 8px;
+}
+
+.admin-list .waymarker-qr a {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #1e5b36;
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-list .waymarker-qr a:hover {
+    background: #174a2b;
+}
+
+/* e.g. "No open issue reports." */
+.admin-empty {
+    margin: 0;
+    color: #55625a;
+}
