@@ -48,13 +48,6 @@
             </a>
         </li>
         <li sec:authorize="hasRole('SUPERUSER')">
-            <a th:href="@{/admin/locations}" class="admin-tab"
-               th:classappend="${activePage == 'admin/locations'} ? 'is-active'"
-               th:aria-current="${activePage == 'admin/locations'} ? 'page'">
-                <span>Locations</span>
-            </a>
-        </li>
-        <li sec:authorize="hasRole('SUPERUSER')">
             <a th:href="@{/admin/accounts}" class="admin-tab"
                th:classappend="${activePage == 'admin/accounts'} ? 'is-active'"
                th:aria-current="${activePage == 'admin/accounts'} ? 'page'">
