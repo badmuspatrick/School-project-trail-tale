@@ -24,6 +24,7 @@
 
     <nav th:replace="~{fragments/adminNav :: adminNav('admin/locations')}"></nav>
 
+
     <p th:if="${errorMessage != null}"
        th:text="${errorMessage}"
        role="alert">
@@ -36,6 +37,11 @@
 
     <p>View and manage the locations on TrailTales.</p>
 
+    <p th:if="${isSuperuser}">
+        <a th:href="@{/admin/locations/create}">
+            Create Location
+        </a>
+    </p>
     <p th:if="${#lists.isEmpty(locations)}">
         No locations have been added yet!!
     </p>
