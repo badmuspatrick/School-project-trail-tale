@@ -46,7 +46,16 @@ public class SecurityConfig {
     // Admin only pages
     private static final String[] ENDPOINTS_ADMIN = {
             "/admin",
-            "/admin/**"
+            "/admin/waymarker-scans",
+            "/admin/waymarker-scans/**",
+            "/admin/generate-qr",
+            "/admin/generate-qr/**",
+            "/admin/trails",
+            "/admin/trails/**",
+            "/admin/waymarkers",
+            "/admin/waymarkers/**",
+            "/admin/locations",
+            "/admin/locations/**",
     };
 
     private static final String[] ENDPOINTS_SUPERUSER = {
