@@ -56,6 +56,8 @@ public class SecurityConfig {
             "/admin/waymarkers/**",
             "/admin/locations",
             "/admin/locations/**",
+            "/admin/waymarker-reports",
+            "/admin/resolve-issues",
     };
 
     private static final String[] ENDPOINTS_SUPERUSER = {
