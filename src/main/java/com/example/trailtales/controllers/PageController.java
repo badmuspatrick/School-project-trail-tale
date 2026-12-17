@@ -13,17 +13,17 @@ public class PageController {
 
     @GetMapping("/discover")
     public String discover() {
-        return "discover";
+        return "maintenance";
     }
 
     @GetMapping("/leaderboard")
     public String leaderboard() {
-        return "leaderboard";
+        return "maintenance";
     }
 
     @GetMapping("/myTrails")
     public String myTrails() {
-        return "myTrails";
+        return "maintenance";
     }
 
     @GetMapping("/browsetrails")

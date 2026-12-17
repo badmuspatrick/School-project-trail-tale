@@ -1,0 +1,134 @@
+/* Copied, trimmed, and adapted from waymarker.css */
+
+/* Colours match the homepage header and panel (homeHeader.css, browser.css) so the site feels like one app.
+   Custom properties guide: https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties */
+.maintenance-page {
+    --wm-green: #1e5b36;
+    --wm-green-dark: #174a2b;
+    --wm-green-soft: #e4efe7;
+    --wm-text: #1b1f1c;
+    --wm-text-muted: #4d5650;
+    --wm-line: #e2e7e3;
+    --wm-surface-soft: #f6f8f6;
+
+    /* One centred reading column, with space at the sides on phones */
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--spacing-lg) var(--spacing-md) 64px;
+    color: var(--wm-text);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.maintenance-page svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.maintenance-page h1 {
+    margin: 0;
+    /* clamp() makes the title smaller on phones and larger on desktops:
+       https://developer.mozilla.org/en-US/docs/Web/CSS/clamp */
+    font-size: clamp(30px, 7vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Messages ---------- */
+.maintenance-messages {
+    display: grid;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+}
+
+.message {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 14px var(--spacing-md);
+    border: 1px solid var(--wm-line);
+    border-radius: 16px;
+    background: var(--wm-surface-soft);
+}
+
+.message-text {
+    flex: 1 1 220px;
+}
+
+.message a {
+    color: var(--wm-green);
+    font-weight: 600;
+}
+
+/* Round icon at the start of a message */
+.message-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--wm-green);
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.message-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 3;
+}
+
+/* Buttons: 44px tall so they are easy to tap on a phone */
+.maintenance-page .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--wm-green);
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.button-primary {
+    background: var(--wm-green);
+    color: #ffffff;
+}
+
+.button-primary:hover {
+    background: var(--wm-green-dark);
+}
+
+.button-secondary {
+    background: #ffffff;
+    color: var(--wm-green);
+}
+
+.button-secondary:hover {
+    background: var(--wm-green-soft);
+}
+
+.maintenance-page .button:focus-visible {
+    outline: 3px solid var(--wm-green);
+    outline-offset: 2px;
+}
+
+/* ---------- Bigger screens ---------- */
+@media (min-width: 768px) {
+    .maintenance-page {
+        padding-top: var(--spacing-xl);
+        font-size: 17px;
+    }
+}
