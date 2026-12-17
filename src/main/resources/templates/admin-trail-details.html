@@ -78,8 +78,8 @@
             <strong th:text="${trail.name()}"></strong>
         </p>
         <p>
-            This action cannot be undone. Associated trail sessions
-            will be removed, but waymarker records will be preserved.
+            This action cannot be undone. Only trails without associated waymarkers
+            or existing trail sessions can be deleted.
         </p>
 
         <form method="post" th:action="@{/admin/trails/{id}/delete(id=${trail.id()})}">

@@ -14,6 +14,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @Controller
 @RequestMapping("/admin/trails")
@@ -195,8 +196,11 @@ public class AdminTrailController {
             } else {
                 redirect.addFlashAttribute("success", "Trail deleted successfully.");
             }
+        } catch (DataIntegrityViolationException ex) {
+            redirect.addFlashAttribute("error", "This trail cannot be deleted because it has associated waymarkers or existing trail sessions.");
+
         } catch (DataAccessException ex) {
-            redirect.addFlashAttribute("error", "Could not delete the trail. Please try again");
+            redirect.addFlashAttribute("error", "Could not delete the trail. Please try again.");
         }
         return "redirect:/admin/trails";
     }

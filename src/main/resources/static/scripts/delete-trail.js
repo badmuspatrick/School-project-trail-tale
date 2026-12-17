@@ -5,6 +5,6 @@ const cancelButton = document.getElementById('cancel-delete');
 deleteButton.addEventListener('click', (e) => {
     deleteDialog.showModal();
 });
-deleteDialog.addEventListener('click', (e) => {
+cancelButton.addEventListener('click', (e) => {
     deleteDialog.close();
 });
