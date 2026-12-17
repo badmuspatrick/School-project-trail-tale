@@ -310,6 +310,26 @@
     font-weight: 700;
 }
 
+.admin-table form {
+    margin: 0;
+}
+
+/* Access codes sit in a pale green capsule */
+.admin-code {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #e9f1eb;
+    color: #1e5b36;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* "Needs review" tag next to a name in a table */
+.admin-table .admin-issue-status {
+    margin-left: 8px;
+    white-space: nowrap;
+}
+
 /* Small grey note under a table */
 .admin-card .admin-table-note {
     margin: var(--spacing-md) 0 0;
@@ -339,7 +359,8 @@
     border-bottom: none;
 }
 
-.admin-list button {
+.admin-list button,
+.admin-table button {
     padding: 8px 16px;
     border: 1px solid #cfe3d4;
     border-radius: 999px;
@@ -349,7 +370,8 @@
     cursor: pointer;
 }
 
-.admin-list button:hover {
+.admin-list button:hover,
+.admin-table button:hover {
     background: #e9f1eb;
 }
 
@@ -389,6 +411,22 @@
 
 .admin-list .waymarker-qr a:hover {
     background: #174a2b;
+}
+
+/* ---------- Success and error messages ---------- */
+
+.admin-message {
+    margin: 0 0 var(--spacing-md);
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #e9f1eb;
+    color: #1e5b36;
+    font-weight: 600;
+}
+
+.admin-message-error {
+    background: #fde8e7;
+    color: #c0392b;
 }
 
 /* e.g. "No open issue reports." */

@@ -3,18 +3,39 @@
       xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="waymarkerReportList">
-    <p th:if="${reportLoadError}" th:text="${reportLoadError}">There was an issue loading the report counts.</p>
-    <p th:if="${resolveSuccess}" th:text="${resolveSuccess}">Issues successfully resolved.</p>
-    <p th:if="${resolveError}" th:text="${resolveError}">Something went wrong, please try again.</p>
-    <ul>
-        <li th:each="reportCount : ${reportCounts}">
-            <span th:text="|${reportCount.waymarkerName} - ${reportCount.accessCode}: ${reportCount.totalReportCount} active report(s) (${reportCount.damagedReportCount} damaged, ${reportCount.missingReportCount} missing)|"></span>
-            <span th:if="${reportCount.totalReportCount} >= 3">⚠ Waymarker has substantial reports, please review. ⚠</span>
-            <form th:action="@{/admin/resolve-issues/{id}(id=${reportCount.waymarkerId})}" method="post">
-                <button type="submit">Mark as Resolved</button>
-            </form>
-        </li>
-    </ul>
+    <p class="admin-message admin-message-error" th:if="${reportLoadError}" role="alert" th:text="${reportLoadError}">There was an issue loading the report counts.</p>
+    <p class="admin-message" th:if="${resolveSuccess}" role="status" th:text="${resolveSuccess}">Issues successfully resolved.</p>
+    <p class="admin-message admin-message-error" th:if="${resolveError}" role="alert" th:text="${resolveError}">Something went wrong, please try again.</p>
+    <table class="admin-table" th:unless="${#lists.isEmpty(reportCounts)}">
+        <thead>
+        <tr>
+            <th scope="col">Waymarker</th>
+            <th scope="col">Access Code</th>
+            <th class="number" scope="col">Damaged</th>
+            <th class="number" scope="col">Missing</th>
+            <th class="number" scope="col">Total Reports</th>
+            <th scope="col">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="report : ${reportCounts}">
+            <td>
+                <span th:text="${report.waymarkerName}">Old Oak</span>
+                <span class="admin-issue-status" th:if="${report.totalReportCount >= 3}">Needs review</span>
+            </td>
+            <td><span class="admin-code" th:text="${report.accessCode}">ABC123</span></td>
+            <td class="number" th:text="${report.damagedReportCount}">5</td>
+            <td class="number" th:text="${report.missingReportCount}">0</td>
+            <td class="number" th:text="${report.totalReportCount}">5</td>
+            <td>
+                <form th:action="@{/admin/resolve-issues/{id}(id=${report.waymarkerId})}" method="post">
+                    <button type="submit">Mark as Resolved</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="admin-empty" th:if="${reportCounts != null and #lists.isEmpty(reportCounts)}">No open issue reports.</p>
 </div>
 </body>
 </html>

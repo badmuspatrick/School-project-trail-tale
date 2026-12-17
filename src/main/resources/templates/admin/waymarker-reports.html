@@ -18,8 +18,11 @@
 <header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
     <main class="admin-page">
         <h1>Waymarker Issue Reports</h1>
-        <nav th:replace="~{fragments/adminNav :: adminNav('admin/generate-qr')}"></nav>
-        <ul th:replace="~{fragments/waymarkerReportList :: waymarkerReportList}"></ul>
+        <nav th:replace="~{fragments/adminNav :: adminNav('admin/waymarker-reports')}"></nav>
+        <section class="admin-card">
+            <h2>Open issue reports</h2>
+            <div th:replace="~{fragments/waymarkerReportList :: waymarkerReportList}"></div>
+        </section>
     </main>
 </body>
 </html>
