@@ -49,6 +49,10 @@ public class SecurityConfig {
             "/admin/**"
     };
 
+    private static final String[] ENDPOINTS_SUPERUSER = {
+            "/admin/accounts", "/admin/accounts/**", "/admin/**", "/account/**"
+    };
+
 
     // Disables the default Spring Security form and enforces the ENDPOINTS_WHITELIST
     // Taken and modified from 7 Security-1 Tutorial.
@@ -75,10 +79,9 @@ public class SecurityConfig {
                         // A user has to sign in before changing the temp password
                         .requestMatchers(changePasswordPath).authenticated()
                         .requestMatchers(ENDPOINTS_WHITELIST).permitAll()
-                        .requestMatchers(ENDPOINTS_MEMBER).hasRole("USER")
-                        .requestMatchers("/admin/accounts", "/admin/accounts/**").hasRole("SUPERUSER")
-                        .requestMatchers("/admin").hasAnyRole("ADMIN", "SUPERUSER")
-                        .requestMatchers(ENDPOINTS_ADMIN).hasRole("ADMIN")
+                        .requestMatchers(ENDPOINTS_MEMBER).hasAnyRole("USER", "ADMIN", "SUPERUSER")
+                        .requestMatchers(ENDPOINTS_ADMIN).hasAnyRole("ADMIN", "SUPERUSER")
+                        .requestMatchers(ENDPOINTS_SUPERUSER).hasRole("SUPERUSER")
                         .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login")
                     .defaultSuccessUrl("/index?loginSuccess", true)
