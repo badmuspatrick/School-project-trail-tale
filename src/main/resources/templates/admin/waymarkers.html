@@ -34,6 +34,12 @@
     </p>
     <p>View and manage the waymarkers on TrailTales.</p>
 
+    <p>
+        <a th:href="@{/admin/waymarkers/create}">
+            Create Waymarker
+        </a>
+    </p>
+
     <p th:if="${#lists.isEmpty(waymarkers)}">
         No waymarkers have been added yet.
     </p>
