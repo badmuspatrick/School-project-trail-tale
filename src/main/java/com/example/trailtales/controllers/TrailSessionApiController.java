@@ -80,6 +80,9 @@ public class TrailSessionApiController {
     // Used: https://spring.io/blog/2013/11/01/exception-handling-in-spring-mvc
     //... to discover the @ExceptionHandler method
 
+    /* CHATGPT: Used to discuss why invalid input and conflicting actions were reaching the client as
+    * http 500 errors, and why it is important to translate them.*/
+
     // TrailSessionService throws IllegalArgument and IllegalState
     // These two translate those exceptions to HTTP responses
     // If this is not done it returns a 500 for everything

@@ -39,7 +39,15 @@ public class TrailSessionService {
             );
         }
 
-        // Reference: https://www.itechguides.com/how-to-save-an-entity-in-spring-only-if-it-does-not-exist/
+        /* CHATGPT: I used ChatGPT here to understand race conditions, particularly the race between
+        * checking for an active session and inserting one. I learned that two requests for the same user
+        * can both see no active session before either reaches the insert.
+        *
+        * I then asked for a reference to further understand this concept:
+        Reference: https://www.itechguides.com/how-to-save-an-entity-in-spring-only-if-it-does-not-exist/
+        * Because the database's unique constraint only allows one insert to succeed, I translated it to the
+        * same active-trail conflict above. */
+
         // Handle an event where two requests passing the existingSession.isPresent check
         // This can happen if someone clicks the start trail button very quickly
         try {
