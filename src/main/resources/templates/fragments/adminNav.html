@@ -30,7 +30,14 @@
             <a th:href="@{/admin/generate-qr}" class="admin-tab"
                th:classappend="${activePage == 'admin/generate-qr'} ? 'is-active'"
                th:aria-current="${activePage == 'admin/generate-qr'} ? 'page'">
-                <span>QR/Access and Issues</span>
+                <span>Generate QRs</span>
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/admin/waymarker-reports}" class="admin-tab"
+               th:classappend="${activePage == 'admin/waymarker-reports'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/waymarker-reports'} ? 'page'">
+                <span>Issues</span>
             </a>
         </li>
         <li>
