@@ -46,7 +46,22 @@ public class SecurityConfig {
     // Admin only pages
     private static final String[] ENDPOINTS_ADMIN = {
             "/admin",
-            "/admin/**"
+            "/admin/waymarker-scans",
+            "/admin/waymarker-scans/**",
+            "/admin/generate-qr",
+            "/admin/generate-qr/**",
+            "/admin/trails",
+            "/admin/trails/**",
+            "/admin/waymarkers",
+            "/admin/waymarkers/**",
+            "/admin/locations",
+            "/admin/locations/**",
+            "/admin/waymarker-reports",
+            "/admin/resolve-issues",
+    };
+
+    private static final String[] ENDPOINTS_SUPERUSER = {
+            "/admin/accounts", "/admin/accounts/**", "/admin/**", "/account/**"
     };
 
 
@@ -75,10 +90,9 @@ public class SecurityConfig {
                         // A user has to sign in before changing the temp password
                         .requestMatchers(changePasswordPath).authenticated()
                         .requestMatchers(ENDPOINTS_WHITELIST).permitAll()
-                        .requestMatchers(ENDPOINTS_MEMBER).hasRole("USER")
-                        .requestMatchers("/admin/accounts", "/admin/accounts/**").hasRole("SUPERUSER")
-                        .requestMatchers("/admin").hasAnyRole("ADMIN", "SUPERUSER")
-                        .requestMatchers(ENDPOINTS_ADMIN).hasRole("ADMIN")
+                        .requestMatchers(ENDPOINTS_MEMBER).hasAnyRole("USER", "ADMIN", "SUPERUSER")
+                        .requestMatchers(ENDPOINTS_ADMIN).hasAnyRole("ADMIN", "SUPERUSER")
+                        .requestMatchers(ENDPOINTS_SUPERUSER).hasRole("SUPERUSER")
                         .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login")
                     .defaultSuccessUrl("/index?loginSuccess", true)

@@ -147,21 +147,21 @@ VALUES
     'Easy city-center walking with cafes and visitor facilities nearby.', '/assets/waymarkers/pontcanna.jpg');
 
 INSERT INTO locations (name, location)
-SELECT 'Test 2 - Bristol', 'Bristol'
+SELECT 'Bristol', 'Bristol'
 WHERE NOT EXISTS (
-    SELECT 1 FROM locations WHERE name = 'Test 2 - Bristol'
+    SELECT 1 FROM locations WHERE name = 'Bristol'
 );
 
 INSERT INTO trails (location_id, name, description)
-SELECT l.id, 'Test 2 - Bristol Trail',
+SELECT l.id, 'Bristol Trail',
        'Sample trail for testing location access.'
 FROM locations l
-WHERE l.name = 'Test 2 - Bristol'
+WHERE l.name = 'Bristol'
   AND NOT EXISTS (
     SELECT 1
     FROM trails t
     WHERE t.location_id = l.id
-      AND t.name = 'Test 2 - Bristol Trail'
+      AND t.name = 'Bristol Trail'
 );
 
 -- Story #109: three more locations, with an admin for Roath Park and Cardiff Bay.

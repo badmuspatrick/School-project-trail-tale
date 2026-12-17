@@ -8,12 +8,15 @@
     <link rel="stylesheet" th:href="@{/styles/base.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/account-forms.css}">
     <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
     <script th:src="@{/scripts/status-message.js}" defer></script>
 </head>
-<body>
+<body class="account-creation-page">
 <header th:replace="~{fragments/homeHeader :: homeHeader('explore')}"></header>
+
 <main class="admin-accounts-page">
     <h1>Admin accounts</h1>
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin/accounts')}"></nav>
 
     <!-- Confirmation message after successful registration -->
     <p th:if="${adminCreatedMessage != null}"
