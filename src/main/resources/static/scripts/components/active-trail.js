@@ -92,8 +92,11 @@ function announceTrailSession() {
 }
 
 // CHATGPT method level implementation
-// PROMPT: create a javascript method to manage the expansion and collapse of the trail component on mobile
-// ... devices.
+/* CHATGPT helped create this method. I provided the panel ID 'active-trail-panel', the '.active-trail-handle'
+selector, and the '.is-expanded' class that controls the panel's open state.
+
+ I verified the functionality worked on mobile. After a swipe, 'wasDragged' prevents a follow-up click from reversing
+ the change. I also checked that 'setExpanded()' updates the CSS class and accessibility attributes.*/
 function initialiseActiveTrailHandle() {
     const panel = document.getElementById("active-trail-panel");
 
