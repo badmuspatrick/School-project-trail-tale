@@ -50,6 +50,7 @@ CREATE TABLE users
     enabled  BOOLEAN NOT NULL DEFAULT TRUE,
     group_id SMALLINT UNSIGNED NOT NULL,
     location_id INT NULL,
+    must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (user_id),
     UNIQUE KEY uq_users_username (username),
     CONSTRAINT fk_users_group

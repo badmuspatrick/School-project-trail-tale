@@ -56,7 +56,7 @@
                         <span>Log in</span>
                     </a>
                 </li>
-                <li sec:authorize="hasRole('ADMIN')">
+                <li sec:authorize="hasAnyRole('ADMIN', 'SUPERUSER')">
                     <a th:href="@{/admin}" class="home-tab"
                        th:classappend="${activePage == 'admin'} ? 'is-active'"
                        th:aria-current="${activePage == 'admin'} ? 'page'">

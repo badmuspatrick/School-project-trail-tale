@@ -6,15 +6,16 @@
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
     <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/account-forms.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
     <script th:src="@{/scripts/pages/login.js}" defer></script>
     <script th:src="@{/scripts/status-message.js}" defer></script>
     <script th:src="@{/scripts/get-present-date.js}" defer></script>
     <title>Log in or Sign up</title>
 </head>
 <body class="login-screen">
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<header th:replace="~{fragments/homeHeader :: homeHeader('explore')}"></header>
 <main class="login-page">
     <div th:data-show-register="${showRegisterForm == true}" class="login-container">
         <h1>TrailTales</h1>
@@ -41,6 +42,11 @@
             <ul>
                 <li th:each="error : ${registrationErrors}" th:text="${error}"></li>
             </ul>
+        </div>
+
+        <!-- confirm password change on next sign in screen -->
+        <div th:if="${param.passwordChanged}" class="status-message">
+            Password changed. Sign in with your new password.
         </div>
 
         <!-- In case the automatic log in doesnt work, tell the user the account was created -->

@@ -1,5 +1,6 @@
 package com.example.trailtales.security;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -8,6 +9,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
@@ -51,13 +54,32 @@ public class SecurityConfig {
     // Taken and modified from 7 Security-1 Tutorial.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, DatabaseUserDetailsService userDetailsService) throws Exception {
+        // Use the same password change URL for the redirect
+        String changePasswordPath = RequiredPasswordChangeFilter.CHANGE_PASSWORD_PATH;
+
+        //Check incoming requests have the http method and url path specified
+        var paths = PathPatternRequestMatcher.withDefaults();
+        // Change password
+        var changePasswordPost = paths.matcher(HttpMethod.POST, changePasswordPath);
+        // Admin account creation
+        var createAdminPost = paths.matcher(HttpMethod.POST, "/admin/accounts");
+
         return http
                 .userDetailsService(userDetailsService)
-                .csrf(csrf -> csrf.disable())
+                // We will require a CSRF token when submitting password changes or the admin creation form
+                .csrf(csrf -> csrf.requireCsrfProtectionMatcher(request ->
+                        changePasswordPost.matches(request) || createAdminPost.matches(request)))
+                // Check a signed in user's password flag before authorising request
+                .addFilterBefore(new RequiredPasswordChangeFilter(), AuthorizationFilter.class)
                 .authorizeHttpRequests(request -> request
-                .requestMatchers(ENDPOINTS_WHITELIST).permitAll()
-                .requestMatchers(ENDPOINTS_MEMBER).hasRole("USER")
-                        .requestMatchers(ENDPOINTS_ADMIN).hasAnyRole("ADMIN", "SUPERUSER")                .anyRequest().authenticated())
+                        // A user has to sign in before changing the temp password
+                        .requestMatchers(changePasswordPath).authenticated()
+                        .requestMatchers(ENDPOINTS_WHITELIST).permitAll()
+                        .requestMatchers(ENDPOINTS_MEMBER).hasRole("USER")
+                        .requestMatchers("/admin/accounts", "/admin/accounts/**").hasRole("SUPERUSER")
+                        .requestMatchers("/admin").hasAnyRole("ADMIN", "SUPERUSER")
+                        .requestMatchers(ENDPOINTS_ADMIN).hasRole("ADMIN")
+                        .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login")
                     .defaultSuccessUrl("/index?loginSuccess", true)
                     .failureUrl("/login?error"))

@@ -22,15 +22,11 @@ public class SignUpService {
     public List<String> validateRegistration(RegistrationForm registrationForm) {
 
         List<String> errors = new ArrayList<>();
-
         LocalDate dateOfBirth = registrationForm.getDateOfBirth();
 
         // Using: https://stackoverflow.com/questions/14892536/to-check-if-the-date-is-after-the-specified-date
         ZoneId zone = ZoneId.of("Europe/London");
         LocalDate today = LocalDate.now(zone);
-        String username = registrationForm.getUsername();
-        String password = registrationForm.getPassword();
-        String confirmPassword = registrationForm.getConfirmPassword();
 
         // Validate DOB.
         if(dateOfBirth == null) {
@@ -39,26 +35,13 @@ public class SignUpService {
             errors.add("Date cannot be in the future.");
         }
 
-        // Validate username
-        if (username == null || username.isBlank()) {
-            errors.add("Username is required.");
-        } else if (username.length() < 3 || username.length() > 40) {
-            errors.add("Username must be between 3 and 40 characters.");
-        } else if (accountRepository.usernameExists(username)) {
-            errors.add("Username is already taken, try a different variation.");
-        }
-
-        // Validate password
-        if (password == null || password.isBlank()) {
-            errors.add("Password is required.");
-        } else if (password.length() < 8) {
-            errors.add("Password is too simple, use more than 8 characters.");
-        }
-
-        // Validate the confirmation password input
-        if (password == null || !password.equals(confirmPassword)) {
-            errors.add("Passwords do not match.");
-        }
+        // Account validation migrated to AccountCredentialValidator
+        errors.addAll(AccountCredentialValidator.validate(
+                registrationForm.getUsername(),
+                registrationForm.getPassword(),
+                registrationForm.getConfirmPassword(),
+                accountRepository::usernameExists
+        ));
 
         return errors;
     }

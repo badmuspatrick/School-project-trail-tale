@@ -1,0 +1,63 @@
+<section th:fragment="registrationForm"
+         xmlns:th="http://www.thymeleaf.org"
+         xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+         sec:authorize="hasRole('SUPERUSER')"
+         class="admin-registration">
+
+    <ul th:if="${registrationErrors != null}" class="admin-registration-errors" role="alert">
+        <li th:each="error : ${registrationErrors}" th:text="${error}"></li>
+    </ul>
+
+    <!-- Admin registration form -->
+    <form th:action="@{/admin/accounts}" method="post">
+
+        <!-- Location selection -->
+        <fieldset>
+            <legend>Select location</legend>
+
+            <label for="admin-location">Location</label>
+            <select id="admin-location" name="locationId" required>
+                <option value="">Choose a location</option>
+                <option th:each="location : ${locations}"
+                        th:value="${location.id()}"
+                        th:text="${location.name()}"
+                        th:selected="${adminRegistrationForm.locationId == location.id()}">
+                </option>
+            </select>
+
+            <p th:if="${#lists.isEmpty(locations)}">No locations are available.</p>
+        </fieldset>
+
+        <!-- Account details - username, password, confirm password -->
+        <fieldset>
+            <legend>Account details</legend>
+
+            <div class="admin-registration-fields">
+                <div>
+                    <label for="admin-username">Username</label>
+                    <input id="admin-username" name="username" type="text"
+                           th:value="${adminRegistrationForm.username}"
+                           minlength="3" maxlength="40" required>
+                </div>
+
+                <div>
+                    <label for="admin-password">Temporary password</label>
+                    <input id="admin-password" name="password" type="password"
+                           autocomplete="new-password" minlength="8" required>
+                </div>
+
+                <div>
+                    <label for="admin-confirm-password">Confirm password</label>
+                    <input id="admin-confirm-password" name="confirmPassword" type="password"
+                           autocomplete="new-password" minlength="8" required>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Submission button -->
+        <button type="submit" th:disabled="${#lists.isEmpty(locations)}">
+            Register admin.
+        </button>
+
+    </form>
+</section>

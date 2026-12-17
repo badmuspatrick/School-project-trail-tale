@@ -19,11 +19,12 @@ VALUES ('USER'),
        ('ADMIN'),
        ('SUPERUSER');
 
-INSERT INTO users (username, password, enabled, group_id)
+INSERT INTO users (username, password, enabled, group_id, must_change_password)
 SELECT 'admin',
        '$2a$12$zKMHlbOC7UXOLCdq5ZibC.ANCzcxgpoGbode97Dc2Fi1zakG2fP6O',
        TRUE,
-       group_id
+       group_id,
+       TRUE
 FROM user_groups
 WHERE name = 'ADULT'
 ON DUPLICATE KEY UPDATE

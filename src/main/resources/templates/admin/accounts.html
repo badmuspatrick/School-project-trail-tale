@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register an Admin Account | TrailTales</title>
+    <link rel="stylesheet" th:href="@{/styles/tokens.css}">
+    <link rel="stylesheet" th:href="@{/styles/base.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/account-forms.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <script th:src="@{/scripts/status-message.js}" defer></script>
+</head>
+<body>
+<header th:replace="~{fragments/homeHeader :: homeHeader('explore')}"></header>
+<main class="admin-accounts-page">
+    <h1>Admin accounts</h1>
+
+    <!-- Confirmation message after successful registration -->
+    <p th:if="${adminCreatedMessage != null}"
+       th:text="${adminCreatedMessage}"
+       class="admin-accounts-confirmation"
+       role="status"></p>
+
+    <!-- Registration form -->
+    <section class="admin-registration-panel" aria-labelledby="register-admin-heading">
+        <h2 id="register-admin-heading">Register new admin</h2>
+        <div th:replace="~{fragments/admin-registration :: registrationForm}"></div>
+    </section>
+
+    <!-- Existing admins and their locations -->
+    <section aria-labelledby="location-admins-heading">
+        <h2 id="location-admins-heading">Existing location admins</h2>
+        <p th:if="${#lists.isEmpty(locationAdmins)}">No location admins have been registered.</p>
+
+        <table th:unless="${#lists.isEmpty(locationAdmins)}" class="location-admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Username</th>
+                    <th scope="col">Location</th>
+                    <th scope="col">Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="admin : ${locationAdmins}">
+                    <td th:text="${admin.username()}"></td>
+                    <td th:text="${admin.locationName()}"></td>
+                    <td th:text="${admin.role()}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
