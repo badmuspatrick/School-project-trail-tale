@@ -6,14 +6,20 @@
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin.css}">
     <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
 
     <title>Waymarker Reports</title>
 </head>
-<body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
-<a th:href="@{/admin}">Back to Admin Panel</a>
-<ul th:replace="~{fragments/waymarkerReportList :: waymarkerReportList}"></ul>
+
+<body class="admin-body">
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
+    <main class="admin-page">
+        <h1>Waymarker Issue Reports</h1>
+        <nav th:replace="~{fragments/adminNav :: adminNav('admin/generate-qr')}"></nav>
+        <ul th:replace="~{fragments/waymarkerReportList :: waymarkerReportList}"></ul>
+    </main>
 </body>
 </html>

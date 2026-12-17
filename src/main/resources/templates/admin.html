@@ -1,26 +1,142 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:sec="http://www.w3.org/1999/xhtml">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
-    <link rel="stylesheet" th:href="@{/styles/pages/login.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
-    <title>Admin Panel</title>
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin.css}">
+    <title>Admin Overview</title>
 </head>
-<body>
-<header th:fragment="navigationBar" class="navigation-bar">
-<h1>
-    Admin test!
-</h1>
-<a th:href="@{/admin/generate-qr}">Generate Waymarker QR Codes</a>
-<a th:href="@{/admin/trails}">View Trails</a>
-<a th:href="@{/admin/waymarker-scans}">View Waymarker Scans</a>
-<a th:href="@{/admin/waymarker-reports}">View Waymarker Reports</a>
-<!-- Move this to the new admin dashboard when it is finished! -->
-<a sec:authorize="hasRole('SUPERUSER')" th:href="@{/admin/accounts}">Manage admin accounts</a>
-</header>
+<body class="admin-body">
+    <header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
+    <main class="admin-page">
+        <h1>Admin Overview</h1>
+
+        <nav th:replace="~{fragments/adminNav :: adminNav('admin')}"></nav>
+
+        <section class="admin-stats">
+            <!-- Credits for SVG images: Lucide.dev/icons, ISC License -->
+            <div class="admin-stat">
+                <span class="admin-stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                </span>
+                <div class="admin-stat-details">
+                    <p th:text="${totalWaymarkers}">Total Waymarkers Text</p>
+                    <p>Waymarkers</p>
+                </div>
+            </div>
+
+            <div class="admin-stat">
+                <span class="admin-stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                        <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                        <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="m16 16-1.9-1.9"/>
+                    </svg>
+                </span>
+                <div class="admin-stat-details">
+                    <p th:text="${totalScans}">Total Scans Text</p>
+                    <p>Total Scans</p>
+                </div>
+            </div>
+
+            <div class="admin-stat">
+                <span class="admin-stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="10" cy="8" r="5"/>
+                        <path d="M2 21a8 8 0 0 1 10.434-7.62"/>
+                        <circle cx="18" cy="18" r="3"/>
+                        <path d="m22 22-1.9-1.9"/>
+                    </svg>
+                </span>
+                <div class="admin-stat-details">
+                    <p th:text="${firstTimeScans}">First Time Scans Text</p>
+                    <p>First Time Scans</p>
+                </div>
+            </div>
+
+            <div class="admin-stat admin-stat-warning">
+                <span class="admin-stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+                        <path d="M12 9v4"/>
+                        <path d="M12 17h.01"/>
+                    </svg>
+                </span>
+                <div class="admin-stat-details">
+                    <p th:text="${totalIssueReports}">Open Reports Text</p>
+                    <p>Open Reports</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="admin-panels">
+            <section class="admin-panel">
+                <div class="admin-panel-header">
+                    <span class="admin-panel-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M12 6v6l4 2"/>
+                            <path d="M20 12v5"/>
+                            <path d="M20 21h.01"/>
+                            <path d="M21.25 8.2A10 10 0 1 0 16 21.16"/>
+                        </svg>
+                    </span>
+                    <h2>Recent Issue Reports</h2>
+                    <a th:href="@{/admin/waymarker-reports}">View All</a>
+                </div>
+
+                <ul>
+                    <li th:each="report : ${recentReports}">
+                        <div class="admin-panel-body-left">
+                            <p th:text="${report.waymarkerName()}"></p>
+                            <p th:text="${report.issueType()}"></p>
+                        </div>
+                        <div class="admin-panel-body-right">
+                            <span class="admin-issue-status">Open</span>
+                            <span th:text="${#temporals.format(report.createdAt(), 'd MMM yyyy')}">1 Jan 2026</span>
+                        </div>
+                    </li>
+                </ul>
+                <p th:if="${#lists.isEmpty(recentReports)}">No open issue reports.</p>
+            </section>
+
+            <section class="admin-panel">
+                <div class="admin-panel-header">
+                    <span class="admin-panel-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M12.983 21.186a1 1 0 0 1-1.966 0 10 10 0 0 0-8.203-8.203 1 1 0 0 1 0-1.966 10 10 0 0 0 8.203-8.203 1 1 0 0 1 1.966 0 10 10 0 0 0 8.203 8.203 1 1 0 0 1 0 1.966 10 10 0 0 0-8.203 8.203"/>
+                        </svg>
+                    </span>
+                    <h2>Highest Scanned Waymarkers</h2>
+                    <a th:href="@{/admin/waymarker-scans}">View All</a>
+                </div>
+
+                <ul>
+                    <li th:each="waymarker, stat : ${topScannedWaymarkers}">
+                        <span class="admin-rank" th:text="${stat.count}">1</span>
+                        <div class="admin-panel-body-left">
+                            <p th:text="${waymarker.waymarkerName()}"></p>
+                            <!-- Taken from 'admin-waymarker-scans.html' (line 41 - 42) -->
+                            <p th:text="${waymarker.trailCount() == 0} ? 'Not on a trail'
+                            : (${waymarker.trailCount() == 1} ? '1 trail' : ${waymarker.trailCount()} + ' trails')">1 trail</p>
+                        </div>
+                        <div class="admin-panel-body-right">
+                            <p th:text="${waymarker.scanCount()} + ' scans'"></p>
+                        </div>
+                    </li>
+                </ul>
+                <p th:if="${#lists.isEmpty(topScannedWaymarkers)}">No waymarkers yet.</p>
+            </section>
+        </div>
+    </main>
 </body>
 </html>

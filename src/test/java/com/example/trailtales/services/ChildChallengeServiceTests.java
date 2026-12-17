@@ -25,6 +25,11 @@ import static org.mockito.Mockito.when;
 
 // Mockito tests for ChildChallengeService: the repositories are fakes, so no database is needed.
 // Mockito guide: https://site.mockito.org/
+// AI-GENERATED (Claude Code, Claude Opus 5.5): the Mockito set-up and the tests in this class.
+// Code review by Patrick:
+// - I checked that the mocked methods are the ones completeChallenge really calls, and worked out the points by hand.
+// - I ran all 5 tests and they pass.
+// - Error handling: an unknown code, a waymarker that isn't collected and a double tap are all tested.
 class ChildChallengeServiceTests {
 
     private final WaymarkerRepository waymarkerRepository = mock(WaymarkerRepository.class);

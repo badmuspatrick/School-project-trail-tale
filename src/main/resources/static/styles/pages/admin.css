@@ -1,0 +1,398 @@
+/* Admin page styles. */
+
+/* ---------- Page layout ---------- */
+
+.admin-body {
+    background: #f4f7f5;
+}
+
+.admin-page {
+    box-sizing: border-box;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-xl);
+    color: #1b1f1c;
+}
+
+.admin-page h1 {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.15;
+}
+
+/* ---------- Overview numbers ---------- */
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.admin-stat {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: 20px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.admin-stat-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #e9f1eb;
+    color: #1e5b36;
+}
+
+.admin-stat-icon svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.admin-stat-details p {
+    margin: 0;
+}
+
+/* The number */
+.admin-stat-details p:first-child {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #1e5b36;
+}
+
+/* The label underneath */
+.admin-stat-details p:last-child {
+    font-size: 16px;
+    color: #55625a;
+}
+
+/* Open Reports card is orange instead of green */
+.admin-stat-warning .admin-stat-icon {
+    background: #fdf0e1;
+    color: #e2820f;
+}
+
+.admin-stat-warning .admin-stat-details p:first-child {
+    color: #e2820f;
+}
+
+/* ---------- Panels ---------- */
+
+/* Two panels side by side, or stacked when there isn't room for both */
+.admin-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.admin-panel {
+    padding: 20px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.admin-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid #e9eeea;
+}
+
+.admin-panel-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+/* margin-left: auto pushes the link to the right-hand end */
+.admin-panel-header a {
+    margin-left: auto;
+    color: #1e5b36;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-panel-header a:hover {
+    text-decoration: underline;
+}
+
+.admin-panel-icon {
+    display: flex;
+    color: #1e5b36;
+}
+
+.admin-panel-icon svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.admin-panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-panel li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid #e9eeea;
+}
+
+.admin-panel li:last-child {
+    border-bottom: none;
+}
+
+/* Takes up the spare space in the row, so the right side always ends up at the far end */
+.admin-panel-body-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-panel-body-left p {
+    margin: 0;
+}
+
+/* Waymarker name */
+.admin-panel-body-left p:first-child {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* Second line, e.g. the issue type. DAMAGED shows as Damaged */
+.admin-panel-body-left p:last-child {
+    margin-top: 2px;
+    color: #55625a;
+    font-size: 15px;
+    text-transform: lowercase;
+}
+
+.admin-panel-body-left p:last-child::first-letter {
+    text-transform: uppercase;
+}
+
+.admin-panel-body-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+/* Date */
+.admin-panel-body-right span:last-child {
+    color: #55625a;
+    font-size: 15px;
+}
+
+.admin-issue-status {
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: #fde8e7;
+    color: #c0392b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* "No open issue reports." */
+.admin-panel > p {
+    margin: var(--spacing-md) 0 0;
+    color: #55625a;
+}
+
+/* ---------- Highest scanned panel ---------- */
+
+/* The 1, 2, 3 circles */
+.admin-rank {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e9f1eb;
+    color: #1e5b36;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* Scan count */
+.admin-panel-body-right p {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* ---------- Cards and tables (any admin page) ---------- */
+
+/* White card, the same look as the overview's stat cards and panels.
+   overflow-x lets a wide table scroll sideways on a phone instead of spilling out */
+.admin-card {
+    padding: 20px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+}
+
+.admin-card h2 {
+    margin: 0 0 var(--spacing-md);
+    font-size: 20px;
+}
+
+/* e.g. "There are no waymarkers at your location yet." */
+.admin-card > p {
+    margin: 0;
+    color: #55625a;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e9eeea;
+    text-align: left;
+}
+
+/* Column headings */
+.admin-table thead th {
+    color: #55625a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* First column (e.g. the waymarker name) */
+.admin-table tbody td:first-child {
+    font-weight: 600;
+}
+
+.admin-table tbody tr:hover {
+    background: #f6f9f7;
+}
+
+/* Numbers sit centred under their headings, like the mockup.
+   tabular-nums gives every digit the same width so the columns stay neat */
+.admin-table .number {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Total row */
+.admin-table tfoot th,
+.admin-table tfoot td {
+    border-top: 2px solid #e2e7e3;
+    border-bottom: none;
+    font-weight: 700;
+}
+
+/* Small grey note under a table */
+.admin-card .admin-table-note {
+    margin: var(--spacing-md) 0 0;
+    color: #55625a;
+    font-size: 14px;
+}
+
+/* ---------- Simple lists inside a card (QR codes, issue reports) ---------- */
+
+.admin-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* flex-wrap lets a generated QR code drop onto its own line under the button */
+.admin-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px var(--spacing-md);
+    padding: 12px 0;
+    border-bottom: 1px solid #e9eeea;
+}
+
+.admin-list li:last-child {
+    border-bottom: none;
+}
+
+.admin-list button {
+    padding: 8px 16px;
+    border: 1px solid #cfe3d4;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1e5b36;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-list button:hover {
+    background: #e9f1eb;
+}
+
+/* Pushes the "Mark as Resolved" button to the right-hand end of its row */
+.admin-list form {
+    margin: 0 0 0 auto;
+}
+
+/* Where generate-qr.js puts the QR code and its download link.
+   Hidden until something is added, so empty rows don't get extra space */
+.admin-list .waymarker-qr {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    flex-basis: 100%;
+}
+
+.admin-list .waymarker-qr:empty {
+    display: none;
+}
+
+.admin-list .waymarker-qr canvas {
+    max-width: 100%;
+    border: 1px solid #e9eeea;
+    border-radius: 8px;
+}
+
+.admin-list .waymarker-qr a {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #1e5b36;
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-list .waymarker-qr a:hover {
+    background: #174a2b;
+}
+
+/* e.g. "No open issue reports." */
+.admin-empty {
+    margin: 0;
+    color: #55625a;
+}

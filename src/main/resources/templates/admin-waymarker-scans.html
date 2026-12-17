@@ -6,32 +6,37 @@
     <title>Waymarker Scans | TrailTales</title>
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
-    <!-- Reuses the scan table styles from the admin trail details page -->
-    <link rel="stylesheet" th:href="@{/styles/pages/adminTrailDetails.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin.css}">
 </head>
-<body>
-<header th:replace="~{fragments/navigationBar :: navigationBar}"></header>
+<body class="admin-body">
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
 
-<main>
-    <h1>Waymarker scans</h1>
+<main class="admin-page">
+    <h1>Waymarker Scans</h1>
 
-    <!-- Story #98: every waymarker at the admin's location, including ones that are not on a trail -->
-    <section class="scan-counts" aria-labelledby="scan-totals-heading">
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin/waymarker-scans')}"></nav>
+
+    <!-- Story #98: every waymarker at the admin's location, including ones that are not on a trail
+         AI-GENERATED (Claude Code, Claude Opus 5.5): this table, including the conditional text and the total row.
+         Code review by Patrick:
+         - I checked that scanTotals is added by AdminWaymarkerScanController and that each name matches WaymarkerScanTotal.
+         - I tested it as admin and compared every row and the total with the sample scans.
+         - Error handling: if there are no waymarkers, a message is shown instead of an empty table.
+         Total row reference: https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html#aggregates -->
+    <section class="admin-card" aria-labelledby="scan-totals-heading">
         <h2 id="scan-totals-heading">Scans for every waymarker</h2>
-        <p><strong>Scans</strong> counts every time the QR code was scanned, including guests.
-            <strong>Unique users</strong> counts each logged-in user once, so guests are not included.
-            Most scanned waymarkers are listed first.</p>
 
         <p th:if="${#lists.isEmpty(scanTotals)}">There are no waymarkers at your location yet.</p>
 
-        <table th:unless="${#lists.isEmpty(scanTotals)}">
+        <table class="admin-table" th:unless="${#lists.isEmpty(scanTotals)}">
             <thead>
             <tr>
                 <th scope="col">Waymarker</th>
                 <th scope="col">On a trail</th>
-                <th scope="col">Scans</th>
-                <th scope="col">Unique users</th>
+                <th class="number" scope="col">Scans</th>
+                <th class="number" scope="col">Unique users</th>
             </tr>
             </thead>
             <tbody>
@@ -56,9 +61,12 @@
             </tr>
             </tfoot>
         </table>
+
+        <p class="admin-table-note"><strong>Scans</strong> counts every time the QR code was scanned, including guests.
+            <strong>Unique users</strong> counts each logged-in user once, so guests are not included.
+            Most scanned waymarkers are listed first.</p>
     </section>
 
-    <a th:href="@{/admin}">Back to admin</a>
 </main>
 
 </body>

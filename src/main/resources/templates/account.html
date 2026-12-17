@@ -55,7 +55,15 @@
             </p>
         </div>
     </section>
-    <!-- Waymarker collection: one expandable row per trail -->
+    <!-- Waymarker collection: one expandable row per trail
+         AI-GENERATED (Claude Code, Claude Opus 5.5): this section, including the progress calculation, the expandable
+         rows and the links that only appear on collected waymarkers.
+         Code review by Patrick:
+         - I checked that trailCollections is added by AccountController and that each name matches TrailCollection
+           and TrailWaymarkerProgress.
+         - I tested it as user: the counts and progress bars are right, and only collected waymarkers are links.
+         - Error handling: no trails, no waymarkers and no photo each have a fallback, and totalCount > 0 prevents
+           dividing by zero. -->
     <section class="account-collection" aria-labelledby="collection-heading">
         <h2 id="collection-heading">Waymarker Collection</h2>
         <p class="account-collection-intro">Here's how many waymarkers you've discovered on each trail.</p>
