@@ -72,7 +72,7 @@
 #location-message {
     position: absolute;
     top: 72px;
-    right: 68px;
+    right: 20px;
     z-index: 1000;
     max-width: 260px;
     margin: 0;
