@@ -10,6 +10,8 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.Optional;
@@ -62,6 +64,7 @@ class AdminTrailControllerTests {
                 () -> controller.viewTrail(5, admin, new ConcurrentModel()));
         verifyNoInteractions(scanService);
     }
+    //Test that shows admin can view trails the trail adit form
     @Test
     void adminCanViewExistingTrailInEditForm() {
 
@@ -86,6 +89,7 @@ class AdminTrailControllerTests {
         assertEquals(trail, model.getAttribute("trail"));
 
     }
+    //Test to show that admin can view the trails in its assigned location
     @Test
     void adminCanViewTrailsWithinAssignedLocation() {
 
@@ -111,5 +115,25 @@ class AdminTrailControllerTests {
 
         verify(trails).findLocationId(1L);
 
+    }
+    //Test that sprove admin can delete a trail
+    @Test
+    void adminCanDeleteTrailSuccessfully() {
+        when(trails.findAssignedLocationId("admin"))
+                .thenReturn(Optional.of(1L));
+
+        when(trails.deleteTrail(5L, 1L))
+                .thenReturn(1);
+
+        RedirectAttributesModelMap redirect =
+                new RedirectAttributesModelMap();
+
+        String result = controller.deleteTrail(5L, admin, redirect);
+
+        verify(trails).deleteTrail(5L, 1L);
+
+        assertEquals("redirect:/admin/trails", result);
+        assertEquals("Trail deleted successfully.",
+                redirect.getFlashAttributes().get("success"));
     }
 }

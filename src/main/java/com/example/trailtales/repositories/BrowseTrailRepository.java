@@ -176,6 +176,19 @@ public class BrowseTrailRepository {
                 row.getString("image_path")
         ), parameters).stream().findFirst();
     }
+    public int deleteTrail(long trailId, Long assignedLocationId) {
+        String sql = """
+                DELETE FROM trails
+                WHERE id = ?
+                """;
+
+        if (assignedLocationId != null) {
+            sql += "AND location_id = ?";
+            return jdbc.update(sql, trailId, assignedLocationId);
+        }
+        return jdbc.update(sql, trailId);
+    }
+
     public int updateTrail(
             long trailId,
             String name,

@@ -15,12 +15,16 @@
 <header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
 <main class="admin-page admin-trails">
     <h1>View Trails</h1>
+    <!--Success message after deletion -->
+    <p th:if="${success !=null}"
+    th:text="${success}"
+    class="success-message" role="status"></p>>
 
     <nav th:replace="~{fragments/adminNav :: adminNav('admin/trails')}"></nav>
 
     <p th:if="${error != null}"
-       th:text="${error}"
-       class="error-message" role="alert"></p>
+    th:text="${error}"
+    class="error-message" role="alert"></p>>
 
     <a th:href="@{/admin/trails/new}">Create Trail</a>
     

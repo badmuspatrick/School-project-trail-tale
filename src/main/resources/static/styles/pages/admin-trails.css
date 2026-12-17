@@ -18,3 +18,69 @@
     color: inherit;
     overflow-wrap: anywhere;
 }
+/*Delete trail button and confirmation dialog(not done with AI) */
+.delete-button {
+    background-color: #b42318;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 10px 0;
+}
+.delete-button:hover {
+    background-color: #8a1c13;
+}
+#delete-trail-dialog {
+    width: 90%;
+    max-width: 420px;
+    box-sizing: border-box;
+    padding: 25px;
+    border: none;
+    border-radius: 12px;
+    text-align: center;
+    font: inherit;
+}
+#delete-trail-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+#delete-trail-dialog form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+#cancel-delete {
+    padding: 10px 20px;
+    background-color: #e5e7eb;
+    color: #222;
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}
+#cancel-delete:hover {
+    background-color: #d1d5db;
+}
+/* Success and error messages(not done with AI)*/
+.success-message, .error-message {
+    padding: 12px 20px;
+    margin: 15px 0;
+    text-align: center;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 500;
+}
+.success-message {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #6ee7b7;
+}
+.error-message {
+    background-color: #f44336;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}

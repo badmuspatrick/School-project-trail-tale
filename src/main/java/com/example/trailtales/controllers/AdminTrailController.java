@@ -14,6 +14,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @Controller
 @RequestMapping("/admin/trails")
@@ -102,7 +103,7 @@ public class AdminTrailController {
             model.addAttribute("error", "Could not save the trail. Please try again.");
             return formView;
         }
-        redirect.addFlashAttribute("success", "Trail created sucessfully.");
+        redirect.addFlashAttribute("success", "Trail created successfully.");
         return "redirect:/admin/trails/" + trailId;
     }
     @GetMapping("/{id}")
@@ -178,6 +179,30 @@ public class AdminTrailController {
             redirect.addFlashAttribute("error", "Could not update the trail.");
             return "redirect:/admin/trails";
         }
+    }
+    @PostMapping("/{id}/delete")
+    public String deleteTrail(@PathVariable("id") long id,
+                              Authentication account,
+                              RedirectAttributes redirect
+    ) {
+        try {
+            Long assignedLocationId = hasRole(account, "ROLE_SUPERUSER")
+                    ? null
+                    : requireAssignedLocation(account);
+            int deleted = trails.deleteTrail(id, assignedLocationId);
+
+            if (deleted == 0) {
+                redirect.addFlashAttribute("error", "Trail not found or unavailable.");
+            } else {
+                redirect.addFlashAttribute("success", "Trail deleted successfully.");
+            }
+        } catch (DataIntegrityViolationException ex) {
+            redirect.addFlashAttribute("error", "This trail cannot be deleted because it has associated waymarkers or existing trail sessions.");
+
+        } catch (DataAccessException ex) {
+            redirect.addFlashAttribute("error", "Could not delete the trail. Please try again.");
+        }
+        return "redirect:/admin/trails";
     }
 
     private Long requireAssignedLocation(Authentication account) {
