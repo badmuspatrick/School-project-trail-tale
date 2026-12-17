@@ -118,7 +118,7 @@ CREATE TABLE trail_waymarkers (
      PRIMARY KEY (trail_id, waymarker_id),
      UNIQUE (trail_id, trail_order),
      FOREIGN KEY (trail_id) REFERENCES trails(id)
-        ON DELETE CASCADE,
+        ON DELETE RESTRICT,
      FOREIGN KEY (waymarker_id) REFERENCES waymarkers(id)
         ON DELETE RESTRICT,
      CHECK (trail_order >= 1)
@@ -245,5 +245,5 @@ CREATE TABLE IF NOT EXISTS user_trail_sessions (
 
     FOREIGN KEY (trail_id)
         REFERENCES trails(id)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
 );
