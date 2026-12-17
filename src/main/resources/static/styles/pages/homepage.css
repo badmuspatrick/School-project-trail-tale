@@ -48,7 +48,7 @@ body {
 
 #scanner-component {
     position: absolute;
-    right: 24px;
+    right: 56px;
     bottom: 24px;
     z-index: 20;
 }
