@@ -13,6 +13,13 @@
             </a>
         </li>
         <li>
+            <a th:href="@{/admin/locations}" class="admin-tab"
+               th:classappend="${activePage == 'admin/locations'} ? 'is-active'"
+               th:aria-current="${activePage == 'admin/locations'} ? 'page'">
+                <span>Locations</span>
+            </a>
+        </li>
+        <li>
             <a th:href="@{/admin/waymarkers}" class="admin-tab"
                th:classappend="${activePage == 'admin/waymarkers'} ? 'is-active'"
                th:aria-current="${activePage == 'admin/waymarkers'} ? 'page'">
@@ -45,13 +52,6 @@
                th:classappend="${activePage == 'admin/waymarker-scans'} ? 'is-active'"
                th:aria-current="${activePage == 'admin/waymarker-scans'} ? 'page'">
                 <span>Scans</span>
-            </a>
-        </li>
-        <li sec:authorize="hasRole('SUPERUSER')">
-            <a th:href="@{/admin/locations}" class="admin-tab"
-               th:classappend="${activePage == 'admin/locations'} ? 'is-active'"
-               th:aria-current="${activePage == 'admin/locations'} ? 'page'">
-                <span>Locations</span>
             </a>
         </li>
         <li sec:authorize="hasRole('SUPERUSER')">

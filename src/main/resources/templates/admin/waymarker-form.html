@@ -9,14 +9,18 @@
 
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
 </head>
 
-<body>
+<body class="admin-body">
 
-<div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
 
-<main>
+<main class="admin-page">
+
 
     <h1 th:text="${waymarkerId == null} ? 'Add Waymarker' : 'Edit Waymarker'">
         Add Waymarker

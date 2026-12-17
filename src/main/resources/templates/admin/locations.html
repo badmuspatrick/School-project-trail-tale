@@ -9,25 +9,21 @@
 
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin.css}">
     <link rel="stylesheet" th:href="@{/styles/components/dialog.css}">
 </head>
 
-<body>
+<body class="admin-body">
 
-<div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
 
-<main>
+<main class="admin-page">
     <h1>Manage Locations</h1>
 
-    <p>
-        <a th:href="@{/admin}">Back to Admin page</a>
-        <a th:href="@{/admin/waymarkers}">Manage Waymarkers</a>
-        <a th:if="${isSuperuser}"
-           th:href="@{/admin/locations/create}">
-            Create Location
-        </a>
-    </p>
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin/locations')}"></nav>
+
 
     <p th:if="${errorMessage != null}"
        th:text="${errorMessage}"
@@ -41,6 +37,11 @@
 
     <p>View and manage the locations on TrailTales.</p>
 
+    <p th:if="${isSuperuser}">
+        <a th:href="@{/admin/locations/create}">
+            Create Location
+        </a>
+    </p>
     <p th:if="${#lists.isEmpty(locations)}">
         No locations have been added yet!!
     </p>
