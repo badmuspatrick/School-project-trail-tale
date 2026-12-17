@@ -1,21 +1,27 @@
 package com.example.trailtales.services;
 
-import net.sf.geographiclib.Geodesic;
-import net.sf.geographiclib.GeodesicData;
-
-// INITIALLY TAKEN FROM: https://www.baeldung.com/java-find-distance-between-points
-
-// REWORKED TO USE GEOGRAPHICLIB, USING THIS PYTHON GUIDE AND MANUALLY ADJUSTED FOR JAVA BY ME:
-// https://en.moonbooks.org/Articles/How-to-calculate-the-distance-between-two-geographical-points-defined-by-latitudes-and-longitudes-using-Python/
+// TAKEN FROM: https://www.baeldung.com/java-find-distance-between-points
 
 public class UserToWaymarkerDistanceCheck {
 
+    // Guide value given is 6371, in kilometers, so it has been converted to output measurements in meters.
+    static int EARTH_RADIUS = 6371000;
+
+    static double haversine(double val) {
+        return Math.pow(Math.sin(val / 2), 2);
+    }
+
     public static Double calculateDistanceToWaymarker(Double userLatitude, Double userLongitude, Double waymarkerLatitude, Double waymarkerLongitude) {
 
-        GeodesicData geoData = Geodesic.WGS84.Inverse(userLatitude, userLongitude, waymarkerLatitude, waymarkerLongitude);
+        double dLat = Math.toRadians((waymarkerLatitude - userLatitude));
+        double dLong = Math.toRadians((waymarkerLongitude - userLongitude));
 
-        double dist = geoData.s12;
+        userLatitude = Math.toRadians(userLatitude);
+        waymarkerLatitude = Math.toRadians(waymarkerLatitude);
 
-        return dist;
+        double a = haversine(dLat) + Math.cos(userLatitude) * Math.cos(waymarkerLatitude) * haversine(dLong);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+        return EARTH_RADIUS * c;
     }
 }
