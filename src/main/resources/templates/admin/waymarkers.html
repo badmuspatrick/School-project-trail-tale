@@ -10,21 +10,18 @@
 
     <link rel="stylesheet" th:href="@{/styles/tokens.css}">
     <link rel="stylesheet" th:href="@{/styles/base.css}">
-    <link rel="stylesheet" th:href="@{/styles/components/navigationBar.css}">
-</head>
+    <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
+    <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin.css}"></head>
 
-<body>
+<body class="admin-body">
 
-<div th:replace="~{fragments/navigationBar :: navigationBar}"></div>
+<header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
 
-<main>
+<main class="admin-page">
     <h1>Manage Waymarkers</h1>
 
-    <p>
-        <a th:href="@{/admin}">Back to Admin page</a>
-        <a th:href="@{/admin/locations}">Manage Locations</a>
-        <a th:href="@{/admin/waymarkers/create}">Add Waymarker</a>
-    </p>
+    <nav th:replace="~{fragments/adminNav :: adminNav('admin/waymarkers')}"></nav>
 
     <p th:if="${errorMessage != null}"
        th:text="${errorMessage}"
