@@ -2,8 +2,8 @@
 
 #location-button {
     position: absolute;
-    top: 20px;
-    right: 20px;
+    top: 12px;
+    right: 68px;
     /* Leaflet's own map controls use z-index 1000, so this keeps the button above the map */
     z-index: 1000;
     display: flex;
@@ -71,7 +71,7 @@
 /* Message shown under the button when we can't get the user's location */
 #location-message {
     position: absolute;
-    top: 80px;
+    top: 72px;
     right: 20px;
     z-index: 1000;
     max-width: 260px;

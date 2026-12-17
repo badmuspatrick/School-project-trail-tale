@@ -33,12 +33,12 @@ public class SecurityConfig {
             "/trail-map/**",
             "/waymarkers/**",
             "/assets/**",
-            "/api/waymarkers"
+            "/api/waymarkers",
+            "/myTrails"
     };
 
     private static final String[] ENDPOINTS_MEMBER = {
             "/account/**",
-            "/myTrails",
             "/api/me/trail-session",
             "/api/me/trail-session/**"
     };
