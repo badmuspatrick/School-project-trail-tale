@@ -2,7 +2,7 @@
 <html lang="en"
       xmlns:th="http://www.thymeleaf.org">
 <body>
-<ul th:fragment="waymarkerQrList">
+<ul class="admin-list" th:fragment="waymarkerQrList">
     <li th:each="waymarker : ${waymarkers}">
         <button class="qr-button" type="button" th:text="|${waymarker.name} - ${waymarker.accessCode}|"></button>
         <span class="waymarker-qr" th:data-access-code="${waymarker.accessCode}"></span>

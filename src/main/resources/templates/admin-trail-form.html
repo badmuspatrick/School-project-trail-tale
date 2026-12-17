@@ -8,12 +8,12 @@
     <link rel="stylesheet" th:href="@{/styles/base.css}">
     <link rel="stylesheet" th:href="@{/styles/components/homeHeader.css}">
     <link rel="stylesheet" th:href="@{/styles/components/adminNav.css}">
+    <link rel="stylesheet" th:href="@{/styles/pages/admin.css}">
     <link rel="stylesheet" th:href="@{/styles/pages/admin-trail-form.css}">
 </head>
-<body>
+<body class="admin-body">
 <header th:replace="~{fragments/homeHeader :: homeHeader('admin')}"></header>
-
-<main class="trail-create">
+<main class="admin-page trail-create">
     <h1>Create Trail</h1>
 
     <nav th:replace="~{fragments/adminNav :: adminNav('admin/trails')}"></nav>
